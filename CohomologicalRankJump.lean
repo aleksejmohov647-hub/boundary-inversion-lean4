@@ -1824,7 +1824,7 @@ private theorem compressedR_block7_val {n : Nat} (hn : 4 ≤ n) (b : Fin n) (i j
   · rw [ite_eq_right hcond, ite_eq_right hcond]
 
 
--- === [RANKJUMP-BLOCK 23F START: Изоляция дефекта D_n (масштаб +1) и критерий Шевалле для n ≥ 4] ===
+-- === [RANKJUMP-BLOCK 23F START: Изоляция дефекта D_n (масштаб -1) и критерий Шевалле для n ≥ 4] ===
 
 private def l0Model7 : Mat 7 := fun i j =>
   if ((1 <<< 0) ^^^ (j.val + 1)) = i.val + 1 then
@@ -1848,26 +1848,26 @@ private def dModel7 : Mat 7 := matComm r2Model7 (matComm l0Model7 r1Model7)
 
 private theorem dModel7_cross_spec (i j : Fin 7)
     (h : i = ⟨2, by decide⟩ ∨ i = ⟨3, by decide⟩ ∨ j = ⟨2, by decide⟩ ∨ j = ⟨3, by decide⟩) :
-    dModel7 i j = matSmul 1 (elemSym ⟨2, by decide⟩ ⟨3, by decide⟩) i j := by
+    dModel7 i j = matSmul (-1) (elemSym ⟨2, by decide⟩ ⟨3, by decide⟩) i j := by
   have hall : ∀ (a b : Fin 7),
       (a = ⟨2, by decide⟩ ∨ a = ⟨3, by decide⟩ ∨ b = ⟨2, by decide⟩ ∨ b = ⟨3, by decide⟩) →
-      dModel7 a b = matSmul 1 (elemSym ⟨2, by decide⟩ ⟨3, by decide⟩) a b := by decide
+      dModel7 a b = matSmul (-1) (elemSym ⟨2, by decide⟩ ⟨3, by decide⟩) a b := by decide
   exact hall i j h
 
 theorem defectMat_isolated (n : Nat) (hn : 4 ≤ n) :
     ∀ a b : WorkIdx n,
       (a = defectU0 n hn ∨ a = defectV0 n hn ∨ b = defectU0 n hn ∨ b = defectV0 n hn) →
-      defectMat n hn a b = matSmul 1 (elemSym (defectU0 n hn) (defectV0 n hn)) a b := by
+      defectMat n hn a b = matSmul (-1) (elemSym (defectU0 n hn) (defectV0 n hn)) a b := by
   have hm : 7 ≤ workDim n := by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega
   let L0 := compressedL (slTwistCochain n) ⟨0, by omega⟩
   let R1 := compressedR (slTwistCochain n) ⟨1, by omega⟩
   let R2 := compressedR (slTwistCochain n) ⟨2, by omega⟩
-  have hL0_r := compressedL_block7_row_zero ⟨0, by omega⟩ (by decide)
-  have hR1_r := compressedR_block7_row_zero ⟨1, by omega⟩ (by decide)
-  have hR2_r := compressedR_block7_row_zero ⟨2, by omega⟩ (by decide)
-  have hL0_c := compressedL_block7_col_zero ⟨0, by omega⟩ (by decide)
-  have hR1_c := compressedR_block7_col_zero ⟨1, by omega⟩ (by decide)
-  have hR2_c := compressedR_block7_col_zero ⟨2, by omega⟩ (by decide)
+  have hL0_r := @compressedL_block7_row_zero n ⟨0, by omega⟩ (by decide)
+  have hR1_r := @compressedR_block7_row_zero n ⟨1, by omega⟩ (by decide)
+  have hR2_r := @compressedR_block7_row_zero n ⟨2, by omega⟩ (by decide)
+  have hL0_c := @compressedL_block7_col_zero n ⟨0, by omega⟩ (by decide)
+  have hR1_c := @compressedR_block7_col_zero n ⟨1, by omega⟩ (by decide)
+  have hR2_c := @compressedR_block7_col_zero n ⟨2, by omega⟩ (by decide)
   have hD_r := matComm_block7_row_zero R2 (matComm L0 R1) hR2_r (matComm_block7_row_zero L0 R1 hL0_r hR1_r)
   have hD_c := matComm_block7_col_zero R2 (matComm L0 R1) hR2_c (matComm_block7_col_zero L0 R1 hL0_c hR1_c)
   have hD_7 : ∀ (i j : Fin 7),
@@ -1898,6 +1898,7 @@ theorem defectMat_isolated (n : Nat) (hn : 4 ≤ n) :
         intro h; have hv := congrArg Fin.val h; dsimp only [defectU0] at hv; omega
       have hb_ne_v : b ≠ defectV0 n hn := by
         intro h; have hv := congrArg Fin.val h; dsimp only [defectV0] at hv; omega
+      change matComm R2 (matComm L0 R1) a b = _
       rw [hD_r a b ha7 hb_ge]; symm; dsimp only [matSmul, elemSym, matAdd, elemE]
       rw [ite_eq_right (fun h => hb_ne_v h.2), ite_eq_right (fun h => hb_ne_u h.2)]
       rfl
@@ -1912,6 +1913,7 @@ theorem defectMat_isolated (n : Nat) (hn : 4 ≤ n) :
       intro h; have hv := congrArg Fin.val h; dsimp only [defectU0] at hv; omega
     have ha_ne_v : a ≠ defectV0 n hn := by
       intro h; have hv := congrArg Fin.val h; dsimp only [defectV0] at hv; omega
+    change matComm R2 (matComm L0 R1) a b = _
     rw [hD_c a b ha_ge hb_lt]; symm; dsimp only [matSmul, elemSym, matAdd, elemE]
     rw [ite_eq_right (fun h => ha_ne_u h.1), ite_eq_right (fun h => ha_ne_v h.1)]
     rfl
@@ -1929,5 +1931,3 @@ theorem chevalley_of_skew_reach_sl (n : Nat) (hn : 4 ≤ n)
   exact ⟨hchev, unitary_cascade_of_chevalley hchev⟩
 
 -- === [RANKJUMP-BLOCK 23F END] ===
-
-
