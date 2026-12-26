@@ -1824,7 +1824,7 @@ private theorem compressedR_block7_val {n : Nat} (hn : 4 ≤ n) (b : Fin n) (i j
   · rw [ite_eq_right hcond, ite_eq_right hcond]
 
 
--- === [RANKJUMP-BLOCK 23F START: Изоляция дефекта D_n (масштаб -1) и критерий Шевалле для n ≥ 4] ===
+ -- === [RANKJUMP-BLOCK 23F START: Изоляция дефекта D_n (масштаб -1) и критерий Шевалле для n ≥ 4] ===
 
 private def l0Model7 : Mat 7 := fun i j =>
   if ((1 <<< 0) ^^^ (j.val + 1)) = i.val + 1 then
