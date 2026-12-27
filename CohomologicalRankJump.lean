@@ -3772,32 +3772,31 @@ private theorem stripEq_mem_span_of_axis_gen (n : Nat) (hn : 4 ≤ n)
   obtain ⟨M2, hM2_span, hM2_eq, _, _, _, _⟩ :=
     sub_eqCrossTerm_mem_span n hn hlow hup k M1 hM1_span hM1_diag hM1_sym hM1_supp hM1_blk hhi_is
   have heq : M2 = stripEq n hn M := by
-    funext i j
-    rw [hM2_eq i j, hM1_eq i j]
-    dsimp only [stripEq, isEqIdx]
-    by_cases hhi : i = eqHighIdx n (by omega) ∨ j = eqHighIdx n (by omega)
-    · rw [ite_eq_left hhi]
-      have hor : (decide (i = eqLowIdx n (by omega) ∨ i = eqHighIdx n (by omega)) ||
-                  decide (j = eqLowIdx n (by omega) ∨ j = eqHighIdx n (by omega))) = true := by
-        rcases hhi with hi | hj
-        · rw [decide_eq_true (Or.inr hi), Bool.true_or]
-        · rw [decide_eq_true (Or.inr hj), Bool.or_true]
-      rw [ite_eq_left hor]
-    · rw [ite_eq_right hhi]
-      by_cases hlo : i = eqLowIdx n (by omega) ∨ j = eqLowIdx n (by omega)
-      · rw [ite_eq_left hlo]
-        have hor : (decide (i = eqLowIdx n (by omega) ∨ i = eqHighIdx n (by omega)) ||
-                    decide (j = eqLowIdx n (by omega) ∨ j = eqHighIdx n (by omega))) = true := by
-          rcases hlo with hi | hj
-          · rw [decide_eq_true (Or.inl hi), Bool.true_or]
-          · rw [decide_eq_true (Or.inl hj), Bool.or_true]
-        rw [ite_eq_left hor]
-      · rw [ite_eq_right hlo]
-        have hni : decide (i = eqLowIdx n (by omega) ∨ i = eqHighIdx n (by omega)) = false :=
-          decide_eq_false (fun h => h.elim (fun h1 => hlo (Or.inl h1)) (fun h2 => hhi (Or.inl h2)))
-        have hnj : decide (j = eqLowIdx n (by omega) ∨ j = eqHighIdx n (by omega)) = false :=
-          decide_eq_false (fun h => h.elim (fun h1 => hlo (Or.inr h1)) (fun h2 => hhi (Or.inr h2)))
-        rw [hni, hnj, Bool.false_or, ite_eq_right Bool.false_ne_true]
+    funext i j; rw [hM2_eq i j, hM1_eq i j]; dsimp only [stripEq]
+    by_cases hor : (isEqIdx n hn i || isEqIdx n hn j) = true
+    · rw [ite_eq_left hor]; dsimp only [isEqIdx] at hor
+      by_cases hhi : i = eqHighIdx n (by omega) ∨ j = eqHighIdx n (by omega)
+      · rw [ite_eq_left hhi]
+      · rw [ite_eq_right hhi]
+        have hlo : i = eqLowIdx n (by omega) ∨ j = eqLowIdx n (by omega) := by
+          rcases Bool.or_eq_true_iff.mp hor with hi | hj
+          · rcases of_decide_eq_true hi with h1 | h2
+            · exact Or.inl h1
+            · exact absurd (Or.inl h2) hhi
+          · rcases of_decide_eq_true hj with h1 | h2
+            · exact Or.inr h1
+            · exact absurd (Or.inr h2) hhi
+        rw [ite_eq_left hlo]
+    · rw [ite_eq_right hor]; dsimp only [isEqIdx] at hor
+      have hhi : ¬(i = eqHighIdx n (by omega) ∨ j = eqHighIdx n (by omega)) := fun h => hor (by
+        rcases h with h1 | h2
+        · rw [decide_eq_true (Or.inr h1), Bool.true_or]
+        · rw [decide_eq_true (Or.inr h2), Bool.or_true])
+      have hlo : ¬(i = eqLowIdx n (by omega) ∨ j = eqLowIdx n (by omega)) := fun h => hor (by
+        rcases h with h1 | h2
+        · rw [decide_eq_true (Or.inl h1), Bool.true_or]
+        · rw [decide_eq_true (Or.inl h2), Bool.or_true])
+      rw [ite_eq_right hhi, ite_eq_right hlo]
   rwa [← heq]
 
 -- === [RANKJUMP-BLOCK 26-2-7-3B-2 END] ===
