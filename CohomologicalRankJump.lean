@@ -3949,5 +3949,48 @@ private theorem lift_sum_elemSkew_of_cascade (n : Nat) (hn : 4 ≤ n)
   have hlift := lift_sum_mem_span_of_dyadicLieSpan n hn hlow hup hreach
   rwa [liftLower_elemSkew, liftUpper_elemSkew] at hlift
 
--- === [RANKJUMP-BLOCK 26-3B END] ===
+-- === [RANKJUMP-BLOCK 27-2B START: Универсальное ядро CoreGen4_15 (d ≤ 15) и ограничения L_a, R_b] ===
+
+private def coreL15 (d : Nat) (hd15 : d ≤ 15) (a : Fin 4) : Mat d :=
+  fun i j =>
+    if ((1 <<< a.val) ^^^ (j.val + 1)) = i.val + 1 then
+      slTwistCochain 4 ⟨1 <<< a.val, one_shiftLeft_lt16 a.isLt⟩
+                       ⟨j.val + 1, by have := j.isLt; omega⟩
+    else 0
+
+private def coreR15 (d : Nat) (hd15 : d ≤ 15) (b : Fin 4) : Mat d :=
+  fun i j =>
+    if ((j.val + 1) ^^^ (1 <<< b.val)) = i.val + 1 then
+      slTwistCochain 4 ⟨j.val + 1, by have := j.isLt; omega⟩
+                       ⟨1 <<< b.val, one_shiftLeft_lt16 b.isLt⟩
+    else 0
+
+private inductive CoreGen4_15 (d : Nat) (hd15 : d ≤ 15) : Mat d → Prop where
+  | genL (a : Fin 4) : CoreGen4_15 d hd15 (coreL15 d hd15 a)
+  | genR (b : Fin 4) : CoreGen4_15 d hd15 (coreR15 d hd15 b)
+
+private theorem restrictTopLeft_compressedL_eq_coreL15 {n d : Nat} (hn : 4 ≤ n)
+    (hd : d ≤ workDim n) (hd15 : d ≤ 15) (a : Fin 4) :
+    restrictTopLeft hd (compressedL (slTwistCochain n) ⟨a.val, Nat.lt_of_lt_of_le a.isLt hn⟩) =
+    coreL15 d hd15 a := by
+  have _ := hd15
+  funext i j; dsimp only [restrictTopLeft, compressedL, coreL15, basisCubeIdx, workToCubeIdx]
+  by_cases heq : ((1 <<< a.val) ^^^ (j.val + 1)) = i.val + 1
+  · rw [ite_eq_left heq, ite_eq_left heq]
+    exact slTwistCochain_eq_four hn _ _ (one_shiftLeft_lt16 a.isLt) (by have := j.isLt; omega)
+  · rw [ite_eq_right heq, ite_eq_right heq]
+
+private theorem restrictTopLeft_compressedR_eq_coreR15 {n d : Nat} (hn : 4 ≤ n)
+    (hd : d ≤ workDim n) (hd15 : d ≤ 15) (b : Fin 4) :
+    restrictTopLeft hd (compressedR (slTwistCochain n) ⟨b.val, Nat.lt_of_lt_of_le b.isLt hn⟩) =
+    coreR15 d hd15 b := by
+  have _ := hd15
+  funext i j; dsimp only [restrictTopLeft, compressedR, coreR15, basisCubeIdx, workToCubeIdx]
+  by_cases heq : ((j.val + 1) ^^^ (1 <<< b.val)) = i.val + 1
+  · rw [ite_eq_left heq, ite_eq_left heq]
+    exact slTwistCochain_eq_four hn _ _ (by have := j.isLt; omega) (one_shiftLeft_lt16 b.isLt)
+  · rw [ite_eq_right heq, ite_eq_right heq]
+
+-- === [RANKJUMP-BLOCK 27-2B END] ===
+
 
