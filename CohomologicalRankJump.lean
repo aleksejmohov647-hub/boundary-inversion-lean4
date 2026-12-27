@@ -3714,39 +3714,41 @@ private theorem lift_pureLieSpan_exists {n d : Nat} (hd : d ≤ workDim n)
 
 -- === [RANKJUMP-BLOCK 27-2A START: Инвариантность ограничения 4 младших генераторов на блок Fin d] ===
 
-private def coreL (d : Nat) (hd16 : d < 16) (a : Fin 4) : Mat d :=
+private theorem one_shiftLeft_lt16 {a : Nat} (ha : a < 4) : (1 <<< a) < 16 := by
+  revert a; decide
+
+private def coreL (d : Nat) (hd14 : d ≤ 14) (a : Fin 4) : Mat d :=
   fun i j =>
     if ((1 <<< a.val) ^^^ (j.val + 1)) = i.val + 1 then
-      slTwistCochain 4 ⟨1 <<< a.val, one_shiftLeft_lt_sixteen a.isLt⟩
+      slTwistCochain 4 ⟨1 <<< a.val, one_shiftLeft_lt16 a.isLt⟩
                        ⟨j.val + 1, by have := j.isLt; omega⟩
     else 0
 
-private def coreR (d : Nat) (hd16 : d < 16) (b : Fin 4) : Mat d :=
+private def coreR (d : Nat) (hd14 : d ≤ 14) (b : Fin 4) : Mat d :=
   fun i j =>
     if ((1 <<< b.val) ^^^ (j.val + 1)) = i.val + 1 then
       slTwistCochain 4 ⟨j.val + 1, by have := j.isLt; omega⟩
-                       ⟨1 <<< b.val, one_shiftLeft_lt_sixteen b.isLt⟩
+                       ⟨1 <<< b.val, one_shiftLeft_lt16 b.isLt⟩
     else 0
 
-private inductive CoreGen4 (d : Nat) (hd16 : d < 16) : Mat d → Prop where
-  | genL (a : Fin 4) : CoreGen4 d hd16 (coreL d hd16 a)
-  | genR (b : Fin 4) : CoreGen4 d hd16 (coreR d hd16 b)
+private inductive CoreGen4 (d : Nat) (hd14 : d ≤ 14) : Mat d → Prop where
+  | genL (a : Fin 4) : CoreGen4 d hd14 (coreL d hd14 a)
+  | genR (b : Fin 4) : CoreGen4 d hd14 (coreR d hd14 b)
 
 private theorem slTwistCochain_eq_four {n : Nat} (hn : 4 ≤ n) (x y : Nat) (hx : x < 16) (hy : y < 16) :
-    slTwistCochain n ⟨x, Nat.lt_of_lt_of_le hx (Nat.pow_le_pow_right (by decide : 1 ≤ 2) hn)⟩
-                     ⟨y, Nat.lt_of_lt_of_le hy (Nat.pow_le_pow_right (by decide : 1 ≤ 2) hn)⟩ =
+    slTwistCochain n ⟨x, Nat.lt_of_lt_of_le hx (Nat.pow_le_pow_right (by decide : 0 < 2) hn)⟩
+                     ⟨y, Nat.lt_of_lt_of_le hy (Nat.pow_le_pow_right (by decide : 0 < 2) hn)⟩ =
     slTwistCochain 4 ⟨x, hx⟩ ⟨y, hy⟩ := by
-  dsimp only [slTwistCochain, phase3Twist, cubeBit]; rfl
+  dsimp only [slTwistCochain]; rfl
 
 private theorem restrictTopLeft_compressedL_eq_coreL {n d : Nat} (hn : 4 ≤ n)
-    (hd : d ≤ workDim n) (hd16 : d < 16) (a : Fin 4) :
+    (hd : d ≤ workDim n) (hd14 : d ≤ 14) (a : Fin 4) :
     restrictTopLeft hd (compressedL (slTwistCochain n) ⟨a.val, Nat.lt_of_lt_of_le a.isLt hn⟩) =
-    coreL d hd16 a := by
-  funext i j; dsimp only [restrictTopLeft, compressedL, coreL, workToCube]
+    coreL d hd14 a := by
+  funext i j; dsimp only [restrictTopLeft, compressedL, coreL]
   by_cases heq : ((1 <<< a.val) ^^^ (j.val + 1)) = i.val + 1
   · rw [ite_eq_left heq, ite_eq_left heq]
-    exact slTwistCochain_eq_four hn _ _ (one_shiftLeft_lt_sixteen a.isLt) (by have := j.isLt; omega)
+    exact slTwistCochain_eq_four hn _ _ (one_shiftLeft_lt16 a.isLt) (by have := j.isLt; omega)
   · rw [ite_eq_right heq, ite_eq_right heq]
 
 -- === [RANKJUMP-BLOCK 27-2A END] ===
-
