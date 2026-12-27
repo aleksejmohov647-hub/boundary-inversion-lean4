@@ -2062,4 +2062,34 @@ theorem sl_compressedL_top_eq_zero {n : Nat} (hn : 4 ≤ n) (p q : WorkIdx (n + 
   · dsimp only [eqHighIdx] at hxor; rw [hsub2] at hxor
     rw [Nat.xor_self] at hxor; omega
 
--- === [RANKJUMP-BLOCK 24B-1 END] ===
+-- === [RANKJUMP-BLOCK 24B-2 START: Перестановка полукубов оператором L_n] ===
+
+theorem sl_compressedL_top_lower_upper {n : Nat} (hn : 4 ≤ n) (u v : WorkIdx n) :
+    let top : Fin (n + 1) := ⟨n, Nat.lt_succ_self n⟩
+    compressedL (slTwistCochain (n + 1)) top (embedLower u) (embedUpper v) =
+      if u = v then 1 else 0 := by
+  intro top; rw [sl_compressedL_top_apply (by omega : 1 ≤ n)]
+  dsimp only [embedLower, embedUpper]
+  have hv : v.val + 1 < 2 ^ n := by have := v.isLt; dsimp only [workDim] at this; omega
+  have hadd : v.val + 2 ^ n + 1 = (v.val + 1) + 2 ^ n := by omega
+  rw [hadd, xor_two_pow_add_two_pow hv]
+  by_cases huv : u = v
+  · rw [ite_eq_left huv, ite_eq_left (by rw [huv])]
+  · have hne : v.val + 1 ≠ u.val + 1 := fun h => huv (Fin.ext (by omega))
+    rw [ite_eq_right huv, ite_eq_right hne]
+
+theorem sl_compressedL_top_upper_lower {n : Nat} (hn : 4 ≤ n) (u v : WorkIdx n) :
+    let top : Fin (n + 1) := ⟨n, Nat.lt_succ_self n⟩
+    compressedL (slTwistCochain (n + 1)) top (embedUpper u) (embedLower v) =
+      if u = v then 1 else 0 := by
+  intro top; rw [sl_compressedL_top_apply (by omega : 1 ≤ n)]
+  dsimp only [embedLower, embedUpper]
+  have hv : v.val + 1 < 2 ^ n := by have := v.isLt; dsimp only [workDim] at this; omega
+  rw [xor_two_pow_of_lt hv]
+  by_cases huv : u = v
+  · rw [ite_eq_left huv, ite_eq_left (by rw [huv]; omega)]
+  · have hne : v.val + 1 + 2 ^ n ≠ u.val + 2 ^ n + 1 := fun h => huv (Fin.ext (by omega))
+    rw [ite_eq_right huv, ite_eq_right hne]
+
+-- === [RANKJUMP-BLOCK 24B-2 END] ===
+
