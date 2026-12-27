@@ -2598,7 +2598,7 @@ private theorem double_comm_elemDiag_eqLow_axis0 (n : Nat) (hn : 4 ≤ n) :
     let ulow : WorkIdx (n + 1) := embedLower ⟨2 ^ n - 3, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
     let w : WorkIdx (n + 1) := embedLower ⟨0, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
     matComm (elemDiag ulow w) (matComm (elemDiag ulow w) (compressedL (slTwistCochain (n + 1)) a0)) =
-      elemSkew elow ulow := by
+      matSmul (-1) (elemSkew elow ulow) := by
   intro a0 elow ulow w
   have hel_ne_ul : elow ≠ ulow := by
     intro h; have := congrArg Fin.val h; have := sixteen_le_two_pow hn; dsimp only [elow, ulow, eqLowIdx, embedLower] at *; omega
@@ -2609,30 +2609,30 @@ private theorem double_comm_elemDiag_eqLow_axis0 (n : Nat) (hn : 4 ≤ n) :
   obtain ⟨hrow_el, hcol_el⟩ := eqLow_axis0_entries n hn
   obtain ⟨hw_row, hw_col⟩ := compressedL_axis0_w0_zero n hn
   obtain ⟨hul_row, hul_col⟩ := compressedL_axis0_ulow_off_eq n hn
-  funext i j; rw [double_comm_elemDiag_apply]; dsimp only [diagWeight, elemSkew, matSub, elemE]
+  funext i j; rw [double_comm_elemDiag_apply]; dsimp only [diagWeight, matSmul, elemSkew, matSub, elemE]
   by_cases hie : i = elow
   · rw [hie, hrow_el j, ite_inst_false hel_ne_ul, ite_inst_false hel_ne_w,
         ite_inst_false (fun h : elow = ulow ∧ j = elow => hel_ne_ul h.1)]
     by_cases hju : j = ulow
     · rw [ite_eq_left' hju (-1 : Int) 0, ite_inst_true hju, ite_inst_false (fun h => hul_ne_w (hju.symm.trans h)), ite_inst_true ⟨rfl, hju⟩]; decide
-    · rw [ite_eq_right' hju (-1 : Int) 0, ite_inst_false hju, ite_inst_false (fun h : elow = elow ∧ j = ulow => hju h.2)]; decide
+    · rw [ite_eq_right' hju (-1 : Int) 0, ite_inst_false hju, ite_inst_false (fun h : elow = elow ∧ j = ulow => hju h.2)]; simp only [Int.mul_zero, Int.sub_self]
   · by_cases hje : j = elow
     · rw [hje, hcol_el i, ite_inst_false hel_ne_ul, ite_inst_false hel_ne_w,
           ite_inst_false (fun h : i = elow ∧ elow = ulow => hel_ne_ul h.2)]
       by_cases hiu : i = ulow
       · rw [ite_inst_true hiu, ite_inst_false (fun h => hul_ne_w (hiu.symm.trans h)), ite_inst_true ⟨hiu, rfl⟩]; decide
-      · rw [ite_inst_false hiu, ite_inst_false (fun h : i = ulow ∧ elow = elow => hiu h.1)]; decide
+      · rw [ite_inst_false hiu, ite_inst_false (fun h : i = ulow ∧ elow = elow => hiu h.1)]; simp only [Int.mul_zero, Int.sub_self]
     · rw [ite_inst_false (fun h : i = elow ∧ j = ulow => hie h.1), ite_inst_false (fun h : i = ulow ∧ j = elow => hje h.2)]
       by_cases hiu : i = ulow
-      · rw [hiu, hul_row j hje]; decide
+      · rw [hiu, hul_row j hje]; simp only [Int.mul_zero, Int.sub_self]
       · by_cases hju : j = ulow
-        · rw [hju, hul_col i hie]; decide
+        · rw [hju, hul_col i hie]; simp only [Int.mul_zero, Int.sub_self]
         · rw [ite_inst_false hiu, ite_inst_false hju]
           by_cases hiw : i = w
-          · rw [hiw, hw_row j]; decide
+          · rw [hiw, hw_row j]; simp only [Int.mul_zero, Int.sub_self]
           · by_cases hjw : j = w
-            · rw [hjw, hw_col i]; decide
-            · rw [ite_inst_false hiw, ite_inst_false hjw]; decide
+            · rw [hjw, hw_col i]; simp only [Int.mul_zero, Int.sub_self]
+            · rw [ite_inst_false hiw, ite_inst_false hjw]; simp only [Int.zero_sub, Int.zero_mul, Int.sub_self]
 
 theorem build_eq_low_bridge_succ (n : Nat) (hn : 4 ≤ n)
     (hlow : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v)) :
@@ -2647,7 +2647,12 @@ theorem build_eq_low_bridge_succ (n : Nat) (hn : 4 ≤ n)
   have hc1 := DyadicLieSpan.comm hH (DyadicLieSpan.of_gen (CompressedGen.left a0))
   have hc2 := DyadicLieSpan.comm hH hc1
   rw [double_comm_elemDiag_eqLow_axis0 n hn] at hc2
-  exact hc2
+  have hflip : matSmul (-1) (matSmul (-1) (elemSkew (eqLowIdx n (by omega)) (embedLower ulow))) =
+      elemSkew (eqLowIdx n (by omega)) (embedLower ulow) := by
+    funext i j; dsimp only [matSmul]; omega
+  have hc3 := DyadicLieSpan.smul (-1) hc2
+  rwa [hflip] at hc3
 
 -- === [RANKJUMP-BLOCK 25-3B-2B END] ===
+
 
