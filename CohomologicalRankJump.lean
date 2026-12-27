@@ -3400,7 +3400,6 @@ private theorem eq_row_crossTerm_mem_span (n : Nat) (hn : 4 ≤ n)
       DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) (eqCrossTerm M r c) := by
   have : 16 ≤ 2 ^ n := sixteen_le_two_pow hn
   have : 2 ^ (n + 1) = 2 ^ n + 2 ^ n := by rw [Nat.pow_succ, Nat.mul_two]
-  have : workDim (n + 1) = 2 ^ (n + 1) - 2 := rfl
   have hshift : 1 <<< k.val < 2 ^ n := by
     rw [Nat.one_shiftLeft]; exact Nat.pow_lt_pow_right (by decide : 1 < 2) k.isLt
   have : 2 ^ n - 1 ≤ r.val + 1 ∧ r.val + 1 ≤ 2 ^ n := by
@@ -3422,10 +3421,9 @@ private theorem eq_row_crossTerm_mem_span (n : Nat) (hn : 4 ≤ n)
     by_cases hlt : r.val + 1 < 2 ^ n
     · have := nat_xor_lt_two_pow_of_lt hshift hlt; omega
     · have heq : r.val + 1 = 2 ^ n := by omega
-      rw [heq, Nat.xor_comm, xor_two_pow_of_lt hshift, Nat.one_shiftLeft]
-      have : 2 ^ k.val < 2 ^ n := Nat.pow_lt_pow_right (by decide : 1 < 2) k.isLt
-      omega
-  have hx_lt : ((1 <<< k.val) ^^^ (r.val + 1)) - 1 < workDim (n + 1) := by omega
+      rw [heq, Nat.xor_comm, xor_two_pow_of_lt hshift]; omega
+  have hx_lt : ((1 <<< k.val) ^^^ (r.val + 1)) - 1 < workDim (n + 1) := by
+    dsimp only [workDim]; omega
   let c : WorkIdx (n + 1) := ⟨((1 <<< k.val) ^^^ (r.val + 1)) - 1, hx_lt⟩
   refine ⟨c, axis_shift_unique_col k M hsupport r hx_lt, ?_⟩
   by_cases hrc : r = c
