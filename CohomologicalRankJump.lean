@@ -3143,6 +3143,16 @@ private theorem axis_shift_unique_col {n : Nat} (k : Fin n)
     have h1 := (nat_xor_cancel_left (1 <<< k.val) (j.val + 1)).symm.trans (congrArg ((1 <<< k.val) ^^^ ·) hc)
     omega
 
+private theorem fin8_xor_skew_left (a b : Fin 8) :
+    (if a.val &&& 1 &&& (b.val &&& 1) ^^^ a.val &&& 1 &&& (b.val >>> 1 &&& 1) &&& (b.val >>> 2 &&& 1) = 1 then (-1 : Int) else 1) =
+    -(if a.val &&& 1 &&& ((a.val ^^^ b.val) &&& 1) ^^^ a.val &&& 1 &&& ((a.val ^^^ b.val) >>> 1 &&& 1) &&& ((a.val ^^^ b.val) >>> 2 &&& 1) = 1 then (-1 : Int) else 1) := by
+  revert a b; decide
+
+private theorem fin8_xor_skew_right (a b : Fin 8) :
+    (if a.val &&& 1 &&& (b.val &&& 1) ^^^ a.val &&& 1 &&& (b.val >>> 1 &&& 1) &&& (b.val >>> 2 &&& 1) = 1 then (-1 : Int) else 1) =
+    -(if (a.val ^^^ b.val) &&& 1 &&& (b.val &&& 1) ^^^ (a.val ^^^ b.val) &&& 1 &&& (b.val >>> 1 &&& 1) &&& (b.val >>> 2 &&& 1) = 1 then (-1 : Int) else 1) := by
+  revert a b; decide
+
 private theorem slTwistCochain_xor_skew_left (n : Nat) (x y z : CubeIdx n) (h : (x.val ^^^ y.val) = z.val) :
     slTwistCochain n x y = - slTwistCochain n x z := by
   have hmod : (x.val &&& 7) ^^^ (y.val &&& 7) = z.val &&& 7 := by
@@ -3151,10 +3161,7 @@ private theorem slTwistCochain_xor_skew_left (n : Nat) (x y z : CubeIdx n) (h : 
   have hx : x.val &&& 7 < 8 := Nat.lt_of_le_of_lt Nat.and_le_right (by decide : 7 < 8)
   have hy : y.val &&& 7 < 8 := Nat.lt_of_le_of_lt Nat.and_le_right (by decide : 7 < 8)
   rw [← hmod]; generalize x.val &&& 7 = u at hx ⊢; generalize y.val &&& 7 = v at hy ⊢
-  let a : Fin 8 := ⟨u, hx⟩; let b : Fin 8 := ⟨v, hy⟩
-  change (if a.val &&& (1 &&& (b.val &&& 1)) ^^^ a.val &&& 1 &&& (b.val >>> 1 &&& 1) &&& (b.val >>> 2 &&& 1) = 1 then -1 else 1) =
-    -(if a.val &&& (1 &&& ((a.val ^^^ b.val) &&& 1)) ^^^ a.val &&& 1 &&& ((a.val ^^^ b.val) >>> 1 &&& 1) &&& ((a.val ^^^ b.val) >>> 2 &&& 1) = 1 then -1 else 1)
-  clear hx hy; revert a b; decide
+  exact fin8_xor_skew_left ⟨u, hx⟩ ⟨v, hy⟩
 
 private theorem slTwistCochain_xor_skew_right (n : Nat) (x y z : CubeIdx n) (h : (x.val ^^^ y.val) = z.val) :
     slTwistCochain n x y = - slTwistCochain n z y := by
@@ -3164,10 +3171,7 @@ private theorem slTwistCochain_xor_skew_right (n : Nat) (x y z : CubeIdx n) (h :
   have hx : x.val &&& 7 < 8 := Nat.lt_of_le_of_lt Nat.and_le_right (by decide : 7 < 8)
   have hy : y.val &&& 7 < 8 := Nat.lt_of_le_of_lt Nat.and_le_right (by decide : 7 < 8)
   rw [← hmod]; generalize x.val &&& 7 = u at hx ⊢; generalize y.val &&& 7 = v at hy ⊢
-  let a : Fin 8 := ⟨u, hx⟩; let b : Fin 8 := ⟨v, hy⟩
-  change (if a.val &&& (1 &&& (b.val &&& 1)) ^^^ a.val &&& 1 &&& (b.val >>> 1 &&& 1) &&& (b.val >>> 2 &&& 1) = 1 then -1 else 1) =
-    -(if (a.val ^^^ b.val) &&& (1 &&& (b.val &&& 1)) ^^^ (a.val ^^^ b.val) &&& 1 &&& (b.val >>> 1 &&& 1) &&& (b.val >>> 2 &&& 1) = 1 then -1 else 1)
-  clear hx hy; revert a b; decide
+  exact fin8_xor_skew_right ⟨u, hx⟩ ⟨v, hy⟩
 
 private theorem compressedL_skew (n : Nat) (a : Fin n) (i j : WorkIdx n) :
     compressedL (slTwistCochain n) a i j = - compressedL (slTwistCochain n) a j i := by
