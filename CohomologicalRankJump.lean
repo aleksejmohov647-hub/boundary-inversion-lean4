@@ -4040,4 +4040,53 @@ private theorem lift_coreGen4_15_exists {n : Nat} (hn : 5 ≤ n) {A : Mat 15}
     · exact (Nat.xor_comm _ _).trans hc
     · rw [ite_eq_right hc] at hpq; exact absurd rfl hpq
 
--- === [RANKJUMP-BLOCK 27-2C END] ===
+-- === [RANKJUMP-BLOCK 27-3A START: Базис матричных единиц и коммутаторы в PureLieSpan (CoreGen4_15 d)] ===
+
+private def cSkew15 {d : Nat} (u v : Fin d) : Mat d := elemSkew u v
+private def cSym15 {d : Nat} (u v : Fin d) : Mat d := elemSym u v
+
+private theorem cSkew15_symm {d : Nat} {hd15 : d ≤ 15} {u v : Fin d}
+    (h : PureLieSpan (CoreGen4_15 d hd15) (cSkew15 u v)) :
+    PureLieSpan (CoreGen4_15 d hd15) (cSkew15 v u) := by
+  have heq : matSmul (-1) (cSkew15 u v) = cSkew15 v u := by
+    funext i j; dsimp only [matSmul, cSkew15, elemSkew, matSub]; omega
+  rw [← heq]; exact PureLieSpan.smul (-1) h
+
+private theorem cSkew15_trans {d : Nat} {hd15 : d ≤ 15} {u v w : Fin d}
+    (huv : u ≠ v) (huw : u ≠ w) (hvw : v ≠ w)
+    (h1 : PureLieSpan (CoreGen4_15 d hd15) (cSkew15 u v))
+    (h2 : PureLieSpan (CoreGen4_15 d hd15) (cSkew15 v w)) :
+    PureLieSpan (CoreGen4_15 d hd15) (cSkew15 u w) := by
+  have hc := PureLieSpan.comm h1 h2
+  have heq : matComm (cSkew15 u v) (cSkew15 v w) = cSkew15 u w :=
+    comm_elemSkew_chain u v w huv huw hvw
+  rwa [heq] at hc
+
+private theorem cSym15_symm {d : Nat} {hd15 : d ≤ 15} {u v : Fin d}
+    (h : PureLieSpan (CoreGen4_15 d hd15) (cSym15 u v)) :
+    PureLieSpan (CoreGen4_15 d hd15) (cSym15 v u) := by
+  have heq : cSym15 u v = cSym15 v u := elemSym_symm u v
+  rwa [← heq]
+
+private theorem cSym15_transport {d : Nat} {hd15 : d ≤ 15} {a b c : Fin d}
+    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
+    (hsym : PureLieSpan (CoreGen4_15 d hd15) (cSym15 a b))
+    (hsk : PureLieSpan (CoreGen4_15 d hd15) (cSkew15 b c)) :
+    PureLieSpan (CoreGen4_15 d hd15) (cSym15 a c) := by
+  have hc := PureLieSpan.comm hsym hsk
+  have heq : matComm (cSym15 a b) (cSkew15 b c) = cSym15 a c :=
+    comm_elemSym_elemSkew a b c hab hac hbc
+  rwa [heq] at hc
+
+private theorem cSkew15_of_two_sym {d : Nat} {hd15 : d ≤ 15} {a b c : Fin d}
+    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
+    (h1 : PureLieSpan (CoreGen4_15 d hd15) (cSym15 a b))
+    (h2 : PureLieSpan (CoreGen4_15 d hd15) (cSym15 b c)) :
+    PureLieSpan (CoreGen4_15 d hd15) (cSkew15 a c) := by
+  have hc := PureLieSpan.comm h1 h2
+  have heq : matComm (cSym15 a b) (cSym15 b c) = cSkew15 a c :=
+    comm_elemSym_chain a b c hab hac hbc
+  rwa [heq] at hc
+
+-- === [RANKJUMP-BLOCK 27-3A END] ===
+
