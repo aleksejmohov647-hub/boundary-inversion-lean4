@@ -2344,6 +2344,7 @@ private theorem sub_two_add_one_div_pow2 {n m : Nat} (hn : 4 ≤ n) :
     have hpow : 2 ^ n = 2 ^ (m + 1) * 2 ^ d := by rw [hd, Nat.pow_add]
     have h2m : 2 ≤ 2 ^ (m + 1) := Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega : 1 ≤ m + 1)
     have h1d : 1 ≤ 2 ^ d := Nat.one_le_two_pow
+    have hle : 2 ^ (m + 1) ≤ 2 ^ (m + 1) * 2 ^ d := Nat.le_mul_of_pos_right _ (by omega)
     have hmul_sub : 2 ^ (m + 1) * 2 ^ d = 2 ^ (m + 1) * (2 ^ d - 1) + 2 ^ (m + 1) := by
       rw [Nat.mul_sub_left_distrib, Nat.mul_one]; omega
     have hdec1 : 2 ^ n - 2 + 1 = 2 ^ (m + 1) * (2 ^ d - 1) + (2 ^ (m + 1) - 1) := by
@@ -2402,4 +2403,4 @@ private theorem slTwistCochain_one_sub_one {n : Nat} (hn : 4 ≤ n) :
   rw [slTwistCochain_mod8]; dsimp only; rw [sub_one_and_seven hn]; decide
 
 -- === [RANKJUMP-BLOCK 25-1 END] ===
-
+ 
