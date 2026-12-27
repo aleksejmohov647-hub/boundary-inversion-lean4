@@ -2977,25 +2977,23 @@ private theorem lift_zero_on_eq (n : Nat) (hn : 4 ≤ n) (A : WorkIdx n → Work
            q = eqLowIdx n (by omega) ∨ q = eqHighIdx n (by omega)) :
     liftLower A p q = 0 ∧ liftUpper A p q = 0 := by
   have hp := sixteen_le_two_pow hn
-  dsimp only [liftLower, liftUpper]
   refine ⟨?_, ?_⟩
-  · by_cases h1 : p.val < 2 ^ n - 2
+  · dsimp only [liftLower]
+    by_cases h1 : p.val < 2 ^ n - 2
     · by_cases h2 : q.val < 2 ^ n - 2
       · exfalso; rcases hpq with h | h | h | h <;> have hv := congrArg Fin.val h <;>
           dsimp only [eqLowIdx, eqHighIdx] at hv <;> omega
       · simp only [h1, h2, dite_true, dite_false]
     · simp only [h1, dite_false]
-  · by_cases h1 : 2 ^ n ≤ p.val
-    · by_cases h2 : 2 ^ n ≤ q.val
-      · exfalso; rcases hpq with h | h | h | h <;> have hv := congrArg Fin.val h <;>
-          dsimp only [eqLowIdx, eqHighIdx] at hv <;> omega
-      · simp only [h1, h2, dite_true, dite_false]
-    · simp only [h1, dite_false]
+  · by_cases h1 : 2 ^ n ≤ p.val <;> by_cases h2 : 2 ^ n ≤ q.val <;>
+      try (exfalso; rcases hpq with h | h | h | h <;> have hv := congrArg Fin.val h <;>
+           dsimp only [eqLowIdx, eqHighIdx] at hv <;> omega)
+    all_goals simp_all [liftUpper, workDim]
 
 private theorem stripEq_compressedL_eq_lift (n : Nat) (hn : 4 ≤ n) (k : Fin n) :
-    stripEq n hn (compressedL (slTwistCochain (n + 1)) ⟨k.val + 1, by omega⟩) =
+    stripEq n hn (compressedL (slTwistCochain (n + 1)) ⟨k.val, by omega⟩) =
       matAdd (liftLower (compressedL (slTwistCochain n) k)) (liftUpper (compressedL (slTwistCochain n) k)) := by
-  funext i j; dsimp only [stripEq, matAdd]
+  funext i j; dsimp only [stripEq]
   by_cases heq : isEqIdx n hn i || isEqIdx n hn j
   · rw [ite_eq_left heq]
     have hcases : i = eqLowIdx n (by omega) ∨ i = eqHighIdx n (by omega) ∨
@@ -3005,7 +3003,7 @@ private theorem stripEq_compressedL_eq_lift (n : Nat) (hn : 4 ≤ n) (k : Fin n)
       · rcases of_decide_eq_true hi with h | h; exact Or.inl h; exact Or.inr (Or.inl h)
       · rcases of_decide_eq_true hj with h | h; exact Or.inr (Or.inr (Or.inl h)); exact Or.inr (Or.inr (Or.inr h))
     obtain ⟨hl, hu⟩ := lift_zero_on_eq n hn (compressedL (slTwistCochain n) k) hcases
-    rw [hl, hu]; rfl
+    dsimp only [matAdd]; rw [hl, hu]; rfl
   · rw [ite_eq_right heq]; dsimp only [isEqIdx] at heq
     have hni : decide (i = eqLowIdx n (by omega) ∨ i = eqHighIdx n (by omega)) = false := by
       cases h : decide (i = eqLowIdx n (by omega) ∨ i = eqHighIdx n (by omega)) <;> simp_all
@@ -3019,4 +3017,3 @@ private theorem stripEq_compressedL_eq_lift (n : Nat) (hn : 4 ≤ n) (k : Fin n)
       (fun h => hj2 (Or.inr (Fin.ext (by dsimp only [eqHighIdx]; exact h))))
 
 -- === [RANKJUMP-BLOCK 26-2-1 END] ===
-
