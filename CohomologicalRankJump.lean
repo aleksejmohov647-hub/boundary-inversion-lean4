@@ -2238,7 +2238,7 @@ theorem extract_interlayer_sym_of_skew {n : Nat} (hn : 4 ≤ n) (u v w : WorkIdx
       comm_elemSym_elemSkew (embedLower v) (embedUpper u) (embedUpper w)
         (embedLower_ne_embedUpper v u) (embedLower_ne_embedUpper v w) (fun h => huw (embedUpper_inj h)),
       matComm_elemSym_disjoint_zero (embedUpper v) (embedLower u) (embedUpper u) (embedUpper w)
-        (fun h => huv.symm (embedUpper_inj h)) (fun h => hvw.symm (embedUpper_inj h))
+        (fun h => huv.symm (embedUpper_inj h)) (fun h => hvw (embedUpper_inj h))
         (embedLower_ne_embedUpper u u) (embedLower_ne_embedUpper u w),
       elemSym_symm (embedLower v) (embedUpper w)] at hc2
   have hsub0 : matSub (elemSym (embedUpper w) (embedLower v)) (fun _ _ => (0 : Int)) =
@@ -2247,4 +2247,3 @@ theorem extract_interlayer_sym_of_skew {n : Nat} (hn : 4 ≤ n) (u v w : WorkIdx
   rwa [hsub0] at hc2
 
 -- === [RANKJUMP-BLOCK 24C-1 END] ===
-
