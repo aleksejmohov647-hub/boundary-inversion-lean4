@@ -2151,19 +2151,31 @@ theorem ite_one_zero_mul (P Q : Prop) [Decidable P] [Decidable Q] :
 
 -- === [RANKJUMP-BLOCK 24B-5 START: Коммутатор L_n с вращением в нижнем полукубе] ===
 
+private theorem ite_inst_true {P : Prop} [inst : Decidable P] (h : P) :
+    @ite Int P inst 1 0 = 1 := by
+  cases inst with
+  | isTrue _ => rfl
+  | isFalse hn => exact absurd h hn
+
+private theorem ite_inst_false {P : Prop} [inst : Decidable P] (h : ¬P) :
+    @ite Int P inst 1 0 = 0 := by
+  cases inst with
+  | isTrue hp => exact absurd hp h
+  | isFalse _ => rfl
+
 private theorem ite_nested_one_zero (P Q : Prop) [Decidable P] [Decidable Q] :
     (if Q then (if P then (1 : Int) else 0) else 0) = if Q ∧ P then 1 else 0 := by
   by_cases hQ : Q
   · by_cases hP : P
-    · rw [ite_eq_left hQ, ite_eq_left hP, ite_eq_left ⟨hQ, hP⟩]
-    · rw [ite_eq_left hQ, ite_eq_right hP, ite_eq_right (fun h : Q ∧ P => hP h.2)]
-  · rw [ite_eq_right hQ, ite_eq_right (fun h : Q ∧ P => hQ h.1)]
+    · rw [ite_inst_true hQ, ite_inst_true hP, ite_inst_true ⟨hQ, hP⟩]
+    · rw [ite_inst_true hQ, ite_inst_false hP, ite_inst_false (fun h : Q ∧ P => hP h.2)]
+  · rw [ite_inst_false hQ, ite_inst_false (fun h : Q ∧ P => hQ h.1)]
 
 private theorem ite_swap_and (P Q : Prop) [Decidable (P ∧ Q)] [Decidable (Q ∧ P)] :
     (if P ∧ Q then (1 : Int) else 0) = if Q ∧ P then 1 else 0 := by
   by_cases h : P ∧ Q
-  · rw [ite_eq_left' h, ite_eq_left' (And.intro h.2 h.1)]
-  · rw [ite_eq_right' h, ite_eq_right' (fun h' : Q ∧ P => h (And.intro h'.2 h'.1))]
+  · rw [ite_inst_true h, ite_inst_true (And.intro h.2 h.1)]
+  · rw [ite_inst_false h, ite_inst_false (fun h' : Q ∧ P => h (And.intro h'.2 h'.1))]
 
 theorem sl_compressedL_top_comm_elemSkew_lower {n : Nat} (hn : 4 ≤ n) (u v : WorkIdx n) :
     let top : Fin (n + 1) := ⟨n, Nat.lt_succ_self n⟩
@@ -2185,16 +2197,19 @@ theorem sl_compressedL_top_comm_elemSkew_lower {n : Nat} (hn : 4 ≤ n) (u v : W
       ite_swap_and (q = embedLower v) (p = embedUpper u),
       ite_swap_and (q = embedLower u) (p = embedUpper v)]
   by_cases h1 : p = embedUpper u ∧ q = embedLower v
-  · rw [ite_eq_left' h1]; try rw [ite_eq_left' h1]; omega
-  · rw [ite_eq_right' h1]; try rw [ite_eq_right' h1]
+  · simp only [ite_inst_true h1]
+  · simp only [ite_inst_false h1]
+  all_goals
     by_cases h2 : p = embedUpper v ∧ q = embedLower u
-    · rw [ite_eq_left' h2]; try rw [ite_eq_left' h2]; omega
-    · rw [ite_eq_right' h2]; try rw [ite_eq_right' h2]
-      by_cases h3 : p = embedLower u ∧ q = embedUpper v
-      · rw [ite_eq_left' h3]; try rw [ite_eq_left' h3]; omega
-      · rw [ite_eq_right' h3]; try rw [ite_eq_right' h3]
-        by_cases h4 : p = embedLower v ∧ q = embedUpper u
-        · rw [ite_eq_left' h4]; try rw [ite_eq_left' h4]; omega
-        · rw [ite_eq_right' h4]; try rw [ite_eq_right' h4]; omega
+    · simp only [ite_inst_true h2]
+    · simp only [ite_inst_false h2]
+  all_goals
+    by_cases h3 : p = embedLower u ∧ q = embedUpper v
+    · simp only [ite_inst_true h3]
+    · simp only [ite_inst_false h3]
+  all_goals
+    by_cases h4 : p = embedLower v ∧ q = embedUpper u
+    · simp only [ite_inst_true h4]; decide
+    · simp only [ite_inst_false h4]; decide
 
 -- === [RANKJUMP-BLOCK 24B-5 END] ===
