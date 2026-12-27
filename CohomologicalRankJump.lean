@@ -2091,4 +2091,36 @@ theorem sl_compressedL_top_upper_lower {n : Nat} (hn : 4 ≤ n) (u v : WorkIdx n
     rw [xor_two_pow_of_lt hv] at hxor
     exact huv (Fin.ext (by omega))
 
--- === [RANKJUMP-BLOCK 24B-2 END] ===
+-- === [RANKJUMP-BLOCK 24B-3 START: Обнуление L_n внутри полукубов и столбец embedLower u] ===
+
+theorem sl_compressedL_top_same_half_zero {n : Nat} (hn : 4 ≤ n) (u v : WorkIdx n) :
+    let top : Fin (n + 1) := ⟨n, Nat.lt_succ_self n⟩
+    compressedL (slTwistCochain (n + 1)) top (embedLower u) (embedLower v) = 0 ∧
+    compressedL (slTwistCochain (n + 1)) top (embedUpper u) (embedUpper v) = 0 := by
+  intro top; have hu : u.val + 1 < 2 ^ n := by have := u.isLt; dsimp only [workDim] at this; omega
+  have hv : v.val + 1 < 2 ^ n := by have := v.isLt; dsimp only [workDim] at this; omega
+  refine ⟨?_, ?_⟩
+  · rw [sl_compressedL_top_apply (by omega : 1 ≤ n)]; apply ite_eq_right
+    dsimp only [embedLower]; rw [xor_two_pow_of_lt hv]; omega
+  · rw [sl_compressedL_top_apply (by omega : 1 ≤ n)]; apply ite_eq_right
+    dsimp only [embedUpper]; have hadd : v.val + 2 ^ n + 1 = (v.val + 1) + 2 ^ n := by omega
+    rw [hadd, xor_two_pow_add_two_pow hv]; omega
+
+theorem sl_compressedL_top_col_lower {n : Nat} (hn : 4 ≤ n) (p : WorkIdx (n + 1)) (u : WorkIdx n) :
+    let top : Fin (n + 1) := ⟨n, Nat.lt_succ_self n⟩
+    compressedL (slTwistCochain (n + 1)) top p (embedLower u) =
+      if p = embedUpper u then 1 else 0 := by
+  intro top
+  rcases workIdx_succ_cases n (by omega : 2 ≤ n) p with ⟨w, rfl⟩ | ⟨w, rfl⟩ | hlo | hhi
+  · rw [(sl_compressedL_top_same_half_zero hn w u).1, ite_eq_right (embedLower_ne_embedUpper w u)]
+  · rw [sl_compressedL_top_upper_lower hn w u]
+    by_cases hwu : w = u
+    · rw [ite_eq_left hwu, ite_eq_left (congrArg embedUpper hwu)]
+    · rw [ite_eq_right hwu, ite_eq_right (fun h => hwu (embedUpper_inj h))]
+  · rw [hlo, sl_compressedL_top_eq_zero hn _ _ (Or.inl rfl), ite_eq_right]
+    intro h; have hv := congrArg Fin.val h; dsimp only [eqLowIdx, embedUpper] at hv; omega
+  · rw [hhi, sl_compressedL_top_eq_zero hn _ _ (Or.inr (Or.inl rfl)), ite_eq_right]
+    intro h; have hv := congrArg Fin.val h; dsimp only [eqHighIdx, embedUpper] at hv; omega
+
+-- === [RANKJUMP-BLOCK 24B-3 END] ===
+
