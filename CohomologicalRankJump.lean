@@ -3584,4 +3584,50 @@ private theorem extendTopLeft_restrictTopLeft_of_outer_zero {n d : Nat} (hd : d 
     · exact (hblk i j (fun heq => hi (heq ▸ hj))).symm
     · exact (houter i j hi hj).symm
 
--- === [RANKJUMP-BLOCK 27-1C END] ===
+-- === [RANKJUMP-BLOCK 27-1D START: Гомоморфизм умножения и скобки Ли на блок Fin d] ===
+
+private theorem foldl_matMul_topLeft_split {n d : Nat} (hd : d ≤ workDim n)
+    (A B : Mat (workDim n)) (hA : IsTopLeftBlock d A)
+    (i j : Fin d) (k : Nat) (hk : k ≤ workDim n) :
+    Fin.foldl k (fun acc (t : Fin k) =>
+      acc + A ⟨i.val, Nat.lt_of_lt_of_le i.isLt hd⟩ ⟨t.val, Nat.lt_of_lt_of_le t.isLt hk⟩ *
+            B ⟨t.val, Nat.lt_of_lt_of_le t.isLt hk⟩ ⟨j.val, Nat.lt_of_lt_of_le j.isLt hd⟩) 0 =
+    Fin.foldl (Nat.min k d) (fun acc (t : Fin (Nat.min k d)) =>
+      acc + restrictTopLeft hd A i ⟨t.val, Nat.lt_of_lt_of_le t.isLt (Nat.min_le_right k d)⟩ *
+            restrictTopLeft hd B ⟨t.val, Nat.lt_of_lt_of_le t.isLt (Nat.min_le_right k d)⟩ j) 0 := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [Fin.foldl_succ_last]
+    by_cases hkd : k < d
+    · have hmin : Nat.min (k + 1) d = k + 1 := Nat.min_eq_left hkd
+      have hmin_k : Nat.min k d = k := Nat.min_eq_left (Nat.le_of_lt hkd)
+      rw [ih (Nat.le_of_lt hk)]
+      revert hmin; generalize Nat.min (k + 1) d = m; intro hmin; subst hmin
+      rw [Fin.foldl_succ_last]; congr 1
+      revert hmin_k; generalize Nat.min k d = mk; intro hmin_k; subst hmin_k; rfl
+    · have hmin : Nat.min (k + 1) d = d := Nat.min_eq_right (by omega)
+      have hmin_k : Nat.min k d = d := Nat.min_eq_right (by omega)
+      have hA0 : A ⟨i.val, Nat.lt_of_lt_of_le i.isLt hd⟩ ⟨k, hk⟩ = 0 :=
+        hA ⟨i.val, Nat.lt_of_lt_of_le i.isLt hd⟩ ⟨k, hk⟩ (fun heq => hkd (heq ▸ i.isLt))
+      rw [hA0, Int.zero_mul, Int.add_zero, ih (Nat.le_of_lt hk)]
+      revert hmin hmin_k; generalize Nat.min (k + 1) d = m1; generalize Nat.min k d = m2
+      intro hmin hmin_k; subst hmin; subst hmin_k; rfl
+
+private theorem restrictTopLeft_mul_and_comm {n d : Nat} (hd : d ≤ workDim n)
+    (A B : Mat (workDim n)) (hA : IsTopLeftBlock d A) (hB : IsTopLeftBlock d B) :
+    restrictTopLeft hd (matMul A B) = matMul (restrictTopLeft hd A) (restrictTopLeft hd B) ∧
+    restrictTopLeft hd (matComm A B) = matComm (restrictTopLeft hd A) (restrictTopLeft hd B) := by
+  have hmul : ∀ X Y : Mat (workDim n), IsTopLeftBlock d X →
+      restrictTopLeft hd (matMul X Y) = matMul (restrictTopLeft hd X) (restrictTopLeft hd Y) := by
+    intro X Y hX; funext i j
+    have hs := foldl_matMul_topLeft_split hd X Y hX i j (workDim n) (Nat.le_refl _)
+    have hmin : Nat.min (workDim n) d = d := Nat.min_eq_right hd
+    dsimp only [restrictTopLeft, matMul] at hs ⊢
+    rw [hs]; revert hmin; generalize Nat.min (workDim n) d = m; intro hmin; subst hmin; rfl
+  refine ⟨hmul A B hA, ?_⟩
+  funext i j; dsimp only [matComm, matSub]
+  rw [congrFun (congrFun (hmul A B hA) i) j, congrFun (congrFun (hmul B A hB) i) j]
+
+-- === [RANKJUMP-BLOCK 27-1D END] ===
+
