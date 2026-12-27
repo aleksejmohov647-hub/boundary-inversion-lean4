@@ -3663,13 +3663,13 @@ private theorem isTopLeftBlock_comm {n : Nat} (d : Nat) {A B : Mat (workDim n)}
   have hmul : ∀ X Y : Mat (workDim n), IsTopLeftBlock d X → IsTopLeftBlock d Y →
       IsTopLeftBlock d (matMul X Y) := by
     intro X Y hX hY i j hsep; dsimp only [matMul]
+    let f : Nat → Int := fun t => if ht : t < workDim n then X i ⟨t, ht⟩ * Y ⟨t, ht⟩ j else 0
     have heq : Fin.foldl (workDim n) (fun acc (t : Fin (workDim n)) => acc + X i t * Y t j) 0 =
-        Fin.foldl (workDim n) (fun acc (t : Fin (workDim n)) =>
-          acc + (if ht : t.val < workDim n then X i ⟨t.val, ht⟩ * Y ⟨t.val, ht⟩ j else 0)) 0 := by
-      congr 1; funext acc t; rw [dite_eq_left t.isLt]
+        Fin.foldl (workDim n) (fun acc (t : Fin (workDim n)) => acc + f t.val) 0 := by
+      congr 1; funext acc t; dsimp only [f]; rw [dite_eq_left t.isLt]
     rw [heq]
-    exact foldl_zero_all _ (fun t ht_w => by
-      rw [dite_eq_left ht_w]
+    exact foldl_zero_all f (fun t ht_w => by
+      dsimp only [f]; rw [dite_eq_left ht_w]
       by_cases hi : i.val < d
       · have hj : ¬(j.val < d) := fun hj => hsep (propext ⟨fun _ => hj, fun _ => hi⟩)
         by_cases ht : t < d
