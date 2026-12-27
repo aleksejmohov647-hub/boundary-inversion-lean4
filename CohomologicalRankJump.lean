@@ -2151,6 +2151,14 @@ theorem ite_one_zero_mul (P Q : Prop) [Decidable P] [Decidable Q] :
 
 -- === [RANKJUMP-BLOCK 24B-5 START: Коммутатор L_n с вращением в нижнем полукубе] ===
 
+private theorem ite_nested_one_zero (P Q : Prop) [Decidable P] [Decidable Q] :
+    (if Q then (if P then (1 : Int) else 0) else 0) = if P ∧ Q then 1 else 0 := by
+  by_cases hQ : Q
+  · by_cases hP : P
+    · rw [ite_eq_left hQ, ite_eq_left hP, ite_eq_left ⟨hP, hQ⟩]
+    · rw [ite_eq_left hQ, ite_eq_right hP, ite_eq_right (fun h => hP h.1)]
+  · rw [ite_eq_right hQ, ite_eq_right (fun h => hQ h.2)]
+
 theorem sl_compressedL_top_comm_elemSkew_lower {n : Nat} (hn : 4 ≤ n) (u v : WorkIdx n) :
     let top : Fin (n + 1) := ⟨n, Nat.lt_succ_self n⟩
     matComm (compressedL (slTwistCochain (n + 1)) top) (elemSkew (embedLower u) (embedLower v)) =
@@ -2165,22 +2173,6 @@ theorem sl_compressedL_top_comm_elemSkew_lower {n : Nat} (hn : 4 ≤ n) (u v : W
   rw [sl_compressedL_top_col_lower hn p u, sl_compressedL_top_col_lower hn p v,
       sl_compressedL_top_row_lower hn v q, sl_compressedL_top_row_lower hn u q]
   dsimp only [elemE]
-  rw [ite_one_zero_mul, ite_one_zero_mul, ite_one_zero_mul, ite_one_zero_mul]
-  by_cases h1 : p = embedUpper u ∧ q = embedLower v
-  · have h2 : ¬(p = embedLower v ∧ q = embedUpper u) := fun h => embedLower_ne_embedUpper v u (h.1.symm.trans h1.1)
-    have h3 : ¬(p = embedLower u ∧ q = embedUpper v) := fun h => embedLower_ne_embedUpper u u (h.1.symm.trans h1.1)
-    have h4 : ¬(p = embedUpper v ∧ q = embedLower u) := fun h => embedLower_ne_embedUpper u v (h1.2.symm.trans h.2)
-    simp only [h1, h2, h3, h4, ite_true, ite_false]; omega
-  · by_cases h2 : p = embedLower v ∧ q = embedUpper u
-    · have h3 : ¬(p = embedLower u ∧ q = embedUpper v) := fun h => embedLower_ne_embedUpper u v (h.2.symm.trans h2.2)
-      have h4 : ¬(p = embedUpper v ∧ q = embedLower u) := fun h => embedLower_ne_embedUpper v v (h2.1.symm.trans h.1)
-      simp only [h1, h2, h3, h4, ite_true, ite_false]; omega
-    · by_cases h3 : p = embedLower u ∧ q = embedUpper v
-      · have h4 : ¬(p = embedUpper v ∧ q = embedLower u) := fun h => embedLower_ne_embedUpper u v (h3.1.symm.trans h.1)
-        simp only [h1, h2, h3, h4, ite_true, ite_false]; omega
-      · by_cases h4 : p = embedUpper v ∧ q = embedLower u
-        · simp only [h1, h2, h3, h4, ite_true, ite_false]; omega
-        · simp only [h1, h2, h3, h4, ite_true, ite_false]; omega
+  rw [ite_nested_one_zero, ite_nested_one_zero, ite_nested_one_zero, ite_nested_one_zero]; omega
 
 -- === [RANKJUMP-BLOCK 24B-5 END] ===
-
