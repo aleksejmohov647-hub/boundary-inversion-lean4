@@ -4356,4 +4356,37 @@ private theorem dyadic_div_pow2_24 {m : Nat} {Gen : Mat m → Prop} {A : Mat m}
   rw [h1] at h
   exact dyadic_div_pow2_8 (dyadic_div_pow2_16 h)
 
--- === [RANKJUMP-BLOCK 27-3D-1 END] ===
+-- === [RANKJUMP-BLOCK 27-3D-2 START: Вектор 14 базовых рёбер остовного дерева на Fin 14] ===
+
+private theorem reach4_core_edges :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (5 : Fin 14) 6 ∧
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (5 : Fin 14) 12 ∧
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (12 : Fin 14) 6 ∧
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (1 : Fin 14) 7 ∧
+    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (3 : Fin 14) 12) ∧
+    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (13 : Fin 14) 6) ∧
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (8 : Fin 14) 3 ∧
+    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (9 : Fin 14) 7) ∧
+    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (4 : Fin 14) 6) ∧
+    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (4 : Fin 14) 5) ∧
+    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (0 : Fin 14) 3) ∧
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (0 : Fin 14) 11 ∧
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (10 : Fin 14) 12 ∧
+    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (2 : Fin 14) 12) :=
+  ⟨dyadic_div_pow2_4 (core14_pureLieSpan_to_span4 c16_skew_5_6),
+   dyadic_div_pow2_4 (core14_pureLieSpan_to_span4 c16_skew_5_12),
+   dyadic_div_pow2_8 (core14_pureLieSpan_to_span4 c256_skew_12_6),
+   dyadic_div_pow2_8 (core14_pureLieSpan_to_span4 c256_skew_1_7),
+   dyadic_div_pow2_8 (core14_pureLieSpan_to_span4 c256_sym_3_12),
+   dyadic_div_pow2_8 (core14_pureLieSpan_to_span4 c256_sym_13_6),
+   dyadic_div_pow2_8 (core14_pureLieSpan_to_span4 c256_skew_8_3),
+   dyadic_div_pow2_8 (core14_pureLieSpan_to_span4 c256_sym_9_7),
+   dyadic_div_pow2_8 (core14_pureLieSpan_to_span4 c256_sym_4_6),
+   dyadic_div_pow2_16 (core14_pureLieSpan_to_span4 c65536_sym_4_5),
+   dyadic_div_pow2_16 (core14_pureLieSpan_to_span4 c65536_sym_0_3),
+   dyadic_div_pow2_16 (core14_pureLieSpan_to_span4 c65536_skew_0_11),
+   dyadic_div_pow2_16 (core14_pureLieSpan_to_span4 c65536_skew_10_12),
+   dyadic_div_pow2_24 (core14_pureLieSpan_to_span4 c16777216_sym_2_12)⟩
+
+-- === [RANKJUMP-BLOCK 27-3D-2 END] ===
+
