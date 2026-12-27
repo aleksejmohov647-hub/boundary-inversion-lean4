@@ -1996,7 +1996,7 @@ theorem sl_compressedL_top_apply {n : Nat} (hn : 1 ≤ n) (i j : WorkIdx (n + 1)
     have hfin : (⟨1 <<< n, one_shiftLeft_lt_two_pow (Nat.lt_succ_self n)⟩ : CubeIdx (n + 1)) =
         ⟨2 ^ n, two_pow_lt_two_pow_succ n⟩ := Fin.ext hsh
     refine (congrArg (fun x => slTwistCochain (n + 1) x _) hfin).trans ?_
-    dsimp only [slTwistCochain]; rw [two_pow_and_one_zero hn, Nat.zero_and, Nat.zero_xor]; rfl
+    dsimp only [slTwistCochain]; rw [two_pow_and_one_zero hn]; simp only [Nat.zero_and, Nat.zero_xor]; rfl
   · have hcond' : ((2 ^ n) ^^^ (j.val + 1)) ≠ i.val + 1 := by rwa [← hsh]
     rw [ite_eq_right hcond, ite_eq_right hcond']
 
