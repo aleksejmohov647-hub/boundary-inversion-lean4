@@ -3712,4 +3712,41 @@ private theorem lift_pureLieSpan_exists {n d : Nat} (hd : d ≤ workDim n)
     exact ⟨matComm M1 M2, DyadicLieSpan.comm h1 h2, isTopLeftBlock_comm d hb1 hb2,
       by rw [(restrictTopLeft_mul_and_comm hd M1 M2 hb1 hb2).2, hr1, hr2]⟩
 
--- === [RANKJUMP-BLOCK 27-1E END] ===
+-- === [RANKJUMP-BLOCK 27-2A START: Инвариантность ограничения 4 младших генераторов на блок Fin d] ===
+
+private def coreL (d : Nat) (hd16 : d < 16) (a : Fin 4) : Mat d :=
+  fun i j =>
+    if ((1 <<< a.val) ^^^ (j.val + 1)) = i.val + 1 then
+      slTwistCochain 4 ⟨1 <<< a.val, one_shiftLeft_lt_sixteen a.isLt⟩
+                       ⟨j.val + 1, by have := j.isLt; omega⟩
+    else 0
+
+private def coreR (d : Nat) (hd16 : d < 16) (b : Fin 4) : Mat d :=
+  fun i j =>
+    if ((1 <<< b.val) ^^^ (j.val + 1)) = i.val + 1 then
+      slTwistCochain 4 ⟨j.val + 1, by have := j.isLt; omega⟩
+                       ⟨1 <<< b.val, one_shiftLeft_lt_sixteen b.isLt⟩
+    else 0
+
+private inductive CoreGen4 (d : Nat) (hd16 : d < 16) : Mat d → Prop where
+  | genL (a : Fin 4) : CoreGen4 d hd16 (coreL d hd16 a)
+  | genR (b : Fin 4) : CoreGen4 d hd16 (coreR d hd16 b)
+
+private theorem slTwistCochain_eq_four {n : Nat} (hn : 4 ≤ n) (x y : Nat) (hx : x < 16) (hy : y < 16) :
+    slTwistCochain n ⟨x, Nat.lt_of_lt_of_le hx (Nat.pow_le_pow_right (by decide : 1 ≤ 2) hn)⟩
+                     ⟨y, Nat.lt_of_lt_of_le hy (Nat.pow_le_pow_right (by decide : 1 ≤ 2) hn)⟩ =
+    slTwistCochain 4 ⟨x, hx⟩ ⟨y, hy⟩ := by
+  dsimp only [slTwistCochain, phase3Twist, cubeBit]; rfl
+
+private theorem restrictTopLeft_compressedL_eq_coreL {n d : Nat} (hn : 4 ≤ n)
+    (hd : d ≤ workDim n) (hd16 : d < 16) (a : Fin 4) :
+    restrictTopLeft hd (compressedL (slTwistCochain n) ⟨a.val, Nat.lt_of_lt_of_le a.isLt hn⟩) =
+    coreL d hd16 a := by
+  funext i j; dsimp only [restrictTopLeft, compressedL, coreL, workToCube]
+  by_cases heq : ((1 <<< a.val) ^^^ (j.val + 1)) = i.val + 1
+  · rw [ite_eq_left heq, ite_eq_left heq]
+    exact slTwistCochain_eq_four hn _ _ (one_shiftLeft_lt_sixteen a.isLt) (by have := j.isLt; omega)
+  · rw [ite_eq_right heq, ite_eq_right heq]
+
+-- === [RANKJUMP-BLOCK 27-2A END] ===
+
