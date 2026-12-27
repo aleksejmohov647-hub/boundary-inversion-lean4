@@ -2024,4 +2024,41 @@ theorem sl_compressedR_top_apply {n : Nat} (hn : 4 ≤ n) (i j : WorkIdx (n + 1)
   · have hcond' : ((j.val + 1) ^^^ (2 ^ n)) ≠ i.val + 1 := by rwa [← hsh]
     rw [ite_eq_right hcond, ite_eq_right hcond']
 
--- === [RANKJUMP-BLOCK 24A-2 END] ===
+
+-- === [RANKJUMP-BLOCK 24B-1 START: Поглощение экватора оператором L_n] ===
+
+private theorem two_pow_xor_sub_one_eq {n : Nat} (hn : 1 ≤ n) :
+    (2 ^ n) ^^^ (2 ^ n - 1) = 2 ^ (n + 1) - 1 := by
+  have hp : 2 ≤ 2 ^ n := Nat.pow_le_pow_right (by decide : 1 ≤ 2) hn
+  have hlt : 2 ^ n - 1 < 2 ^ n := by omega
+  have h1 := xor_two_pow_of_lt hlt
+  rw [Nat.pow_succ, Nat.mul_two]; omega
+
+theorem sl_compressedL_top_eq_zero {n : Nat} (hn : 4 ≤ n) (p q : WorkIdx (n + 1))
+    (hpq : p = eqLowIdx n (by omega) ∨ p = eqHighIdx n (by omega) ∨
+           q = eqLowIdx n (by omega) ∨ q = eqHighIdx n (by omega)) :
+    let top : Fin (n + 1) := ⟨n, Nat.lt_succ_self n⟩
+    compressedL (slTwistCochain (n + 1)) top p q = 0 := by
+  intro top; rw [sl_compressedL_top_apply (by omega : 1 ≤ n)]
+  apply ite_eq_right; intro hxor
+  have hp16 : 16 ≤ 2 ^ n := sixteen_le_two_pow hn
+  have hp_lt : p.val < 2 ^ (n + 1) - 2 := p.isLt
+  have hq_lt : q.val < 2 ^ (n + 1) - 2 := q.isLt
+  have h2n : 2 ^ (n + 1) = 2 ^ n + 2 ^ n := by rw [Nat.pow_succ, Nat.mul_two]
+  have hsub1 : 2 ^ n - 2 + 1 = 2 ^ n - 1 := by omega
+  have hsub2 : 2 ^ n - 1 + 1 = 2 ^ n := by omega
+  rcases hpq with rfl | rfl | rfl | rfl
+  · dsimp only [eqLowIdx] at hxor; rw [hsub1] at hxor
+    have hq1 : q.val + 1 = (2 ^ n) ^^^ (2 ^ n - 1) := by
+      rw [← hxor, ← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
+    rw [two_pow_xor_sub_one_eq (by omega), h2n] at hq1; omega
+  · dsimp only [eqHighIdx] at hxor; rw [hsub2] at hxor
+    have hq1 : q.val + 1 = (2 ^ n) ^^^ (2 ^ n) := by
+      rw [← hxor, ← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
+    rw [Nat.xor_self] at hq1; omega
+  · dsimp only [eqLowIdx] at hxor; rw [hsub1] at hxor
+    rw [two_pow_xor_sub_one_eq (by omega), h2n] at hxor; omega
+  · dsimp only [eqHighIdx] at hxor; rw [hsub2] at hxor
+    rw [Nat.xor_self] at hxor; omega
+
+-- === [RANKJUMP-BLOCK 24B-1 END] ===
