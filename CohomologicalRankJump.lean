@@ -2017,7 +2017,8 @@ theorem sl_compressedR_top_apply {n : Nat} (hn : 4 ≤ n) (i j : WorkIdx (n + 1)
     dsimp only [slTwistCochain]
     have hb1 : ((2 ^ n) >>> 1) &&& 1 = 0 := by
       have hsr : (2 ^ n) >>> 1 = 2 ^ (n - 1) := by
-        rw [← Nat.zero_add (2 ^ n), shiftRight_add_two_pow_of_lt (by omega : 1 < n) 0]; rfl
+        rw [← Nat.zero_add (2 ^ n), shiftRight_add_two_pow_of_lt (by omega : 1 < n) 0,
+            (by decide : (0 >>> 1) = 0), Nat.zero_add]
       rw [hsr]; exact two_pow_and_one_zero (by omega : 1 ≤ n - 1)
     rw [hb1, two_pow_and_one_zero (by omega : 1 ≤ n)]; simp only [Nat.and_zero, Nat.zero_and, Nat.zero_xor]; rfl
   · have hcond' : ((j.val + 1) ^^^ (2 ^ n)) ≠ i.val + 1 := by rwa [← hsh]
