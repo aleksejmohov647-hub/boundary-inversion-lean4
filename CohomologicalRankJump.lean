@@ -2149,7 +2149,7 @@ theorem ite_one_zero_mul (P Q : Prop) [Decidable P] [Decidable Q] :
     · rw [ite_eq_left hP, ite_eq_right hQ, ite_eq_right (c := P ∧ Q) (fun h => hQ h.2)]; rfl
   · rw [ite_eq_right hP, Int.zero_mul, ite_eq_right (c := P ∧ Q) (fun h => hP h.1)]
 
--- === [RANKJUMP-BLOCK 24B-5 START: Коммутатор L_n с вращением в нижнем полукубе] ===
+-- === [RANKJUMP-BLOCK 24B-5A START: Нормализация индикаторов ite независимо от Decidable] ===
 
 private theorem ite_inst_true {P : Prop} [inst : Decidable P] (h : P) :
     @ite Int P inst 1 0 = 1 := by
@@ -2167,9 +2167,9 @@ private theorem ite_nested_one_zero (P Q : Prop) [Decidable P] [Decidable Q] :
     (if Q then (if P then (1 : Int) else 0) else 0) = if Q ∧ P then 1 else 0 := by
   by_cases hQ : Q
   · by_cases hP : P
-    · rw [ite_inst_true hQ, ite_inst_true hP, ite_inst_true ⟨hQ, hP⟩]
-    · rw [ite_inst_true hQ, ite_inst_false hP, ite_inst_false (fun h : Q ∧ P => hP h.2)]
-  · rw [ite_inst_false hQ, ite_inst_false (fun h : Q ∧ P => hQ h.1)]
+    · rw [ite_inst_true hP, ite_inst_true hQ, ite_inst_true ⟨hQ, hP⟩]
+    · rw [ite_inst_false hP, ite_eq_left' hQ, ite_inst_false (fun h : Q ∧ P => hP h.2)]
+  · rw [ite_eq_right' hQ, ite_inst_false (fun h : Q ∧ P => hQ h.1)]
 
 private theorem ite_swap_and (P Q : Prop) [Decidable (P ∧ Q)] [Decidable (Q ∧ P)] :
     (if P ∧ Q then (1 : Int) else 0) = if Q ∧ P then 1 else 0 := by
@@ -2177,39 +2177,4 @@ private theorem ite_swap_and (P Q : Prop) [Decidable (P ∧ Q)] [Decidable (Q �
   · rw [ite_inst_true h, ite_inst_true (And.intro h.2 h.1)]
   · rw [ite_inst_false h, ite_inst_false (fun h' : Q ∧ P => h (And.intro h'.2 h'.1))]
 
-theorem sl_compressedL_top_comm_elemSkew_lower {n : Nat} (hn : 4 ≤ n) (u v : WorkIdx n) :
-    let top : Fin (n + 1) := ⟨n, Nat.lt_succ_self n⟩
-    matComm (compressedL (slTwistCochain (n + 1)) top) (elemSkew (embedLower u) (embedLower v)) =
-      matAdd (elemSkew (embedUpper u) (embedLower v)) (elemSkew (embedLower u) (embedUpper v)) := by
-  intro top; funext p q
-  dsimp only [matComm, matSub, elemSkew, matAdd]
-  rw [matMul_sub_right (compressedL (slTwistCochain (n + 1)) top) (elemE (embedLower u) (embedLower v)) (elemE (embedLower v) (embedLower u)),
-      matMul_sub_left (elemE (embedLower u) (embedLower v)) (elemE (embedLower v) (embedLower u)) (compressedL (slTwistCochain (n + 1)) top)]
-  dsimp only [matSub]
-  rw [matMul_elemE_right (compressedL (slTwistCochain (n + 1)) top) (embedLower u) (embedLower v),
-      matMul_elemE_right (compressedL (slTwistCochain (n + 1)) top) (embedLower v) (embedLower u),
-      matMul_elemE_left (embedLower u) (embedLower v) (compressedL (slTwistCochain (n + 1)) top),
-      matMul_elemE_left (embedLower v) (embedLower u) (compressedL (slTwistCochain (n + 1)) top)]
-  rw [sl_compressedL_top_col_lower hn p u, sl_compressedL_top_col_lower hn p v,
-      sl_compressedL_top_row_lower hn v q, sl_compressedL_top_row_lower hn u q]
-  dsimp only [elemE]
-  rw [ite_nested_one_zero, ite_nested_one_zero, ite_nested_one_zero, ite_nested_one_zero,
-      ite_swap_and (q = embedLower v) (p = embedUpper u),
-      ite_swap_and (q = embedLower u) (p = embedUpper v)]
-  by_cases h1 : p = embedUpper u ∧ q = embedLower v
-  · simp only [ite_inst_true h1]
-  · simp only [ite_inst_false h1]
-  all_goals
-    by_cases h2 : p = embedUpper v ∧ q = embedLower u
-    · simp only [ite_inst_true h2]
-    · simp only [ite_inst_false h2]
-  all_goals
-    by_cases h3 : p = embedLower u ∧ q = embedUpper v
-    · simp only [ite_inst_true h3]
-    · simp only [ite_inst_false h3]
-  all_goals
-    by_cases h4 : p = embedLower v ∧ q = embedUpper u
-    · simp only [ite_inst_true h4]; decide
-    · simp only [ite_inst_false h4]; decide
-
--- === [RANKJUMP-BLOCK 24B-5 END] ===
+-- === [RANKJUMP-BLOCK 24B-5A END] ===
