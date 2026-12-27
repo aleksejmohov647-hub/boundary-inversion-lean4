@@ -3549,4 +3549,43 @@ private theorem axis_shift_subcube_off_diag_zero {n m k : Nat} (hk : k < m)
       have hi_lt : ((1 <<< k) ^^^ (j.val + 1)) < 2 ^ m := xor_lt_two_pow_of_shift_lt hk hj_lt
       exact hi (by have _ := hpow; omega)
 
--- === [RANKJUMP-BLOCK 27-1B END] ===
+
+-- === [RANKJUMP-BLOCK 27-1C START: Ограничение блочно-изолированных матриц на начальный блок Fin d] ===
+
+private def restrictTopLeft {n d : Nat} (hd : d ≤ workDim n) (M : Mat (workDim n)) : Mat d :=
+  fun i j => M ⟨i.val, Nat.lt_of_lt_of_le i.isLt hd⟩ ⟨j.val, Nat.lt_of_lt_of_le j.isLt hd⟩
+
+private def extendTopLeft {n d : Nat} (hd : d ≤ workDim n) (A : Mat d) : Mat (workDim n) :=
+  fun i j =>
+    if hi : i.val < d then
+      if hj : j.val < d then A ⟨i.val, hi⟩ ⟨j.val, hj⟩ else 0
+    else 0
+
+private def IsTopLeftBlock {n : Nat} (d : Nat) (M : Mat (workDim n)) : Prop :=
+  ∀ i j : WorkIdx n, (i.val < d) ≠ (j.val < d) → M i j = 0
+
+private theorem restrictTopLeft_add {n d : Nat} (hd : d ≤ workDim n) (A B : Mat (workDim n)) :
+    restrictTopLeft hd (matAdd A B) = matAdd (restrictTopLeft hd A) (restrictTopLeft hd B) := rfl
+
+private theorem restrictTopLeft_smul {n d : Nat} (hd : d ≤ workDim n) (c : Int) (A : Mat (workDim n)) :
+    restrictTopLeft hd (matSmul c A) = matSmul c (restrictTopLeft hd A) := rfl
+
+private theorem restrictTopLeft_div2 {n d : Nat} (hd : d ≤ workDim n) (A : Mat (workDim n)) :
+    restrictTopLeft hd (matDiv2 A) = matDiv2 (restrictTopLeft hd A) := rfl
+
+private theorem extendTopLeft_restrictTopLeft_of_outer_zero {n d : Nat} (hd : d ≤ workDim n)
+    (M : Mat (workDim n)) (hblk : IsTopLeftBlock d M)
+    (houter : ∀ i j : WorkIdx n, ¬(i.val < d) → ¬(j.val < d) → M i j = 0) :
+    extendTopLeft hd (restrictTopLeft hd M) = M := by
+  funext i j; dsimp only [extendTopLeft, restrictTopLeft]
+  by_cases hi : i.val < d
+  · rw [dif_pos hi]
+    by_cases hj : j.val < d
+    · rw [dif_pos hj]
+    · rw [dif_neg hj]; exact (hblk i j (propext ⟨fun _ => absurd hi hi, fun h => absurd h hj⟩)).symm
+  · rw [dif_neg hi]
+    by_cases hj : j.val < d
+    · exact (hblk i j (propext ⟨fun h => absurd h hi, fun _ => absurd hj hj⟩)).symm
+    · exact (houter i j hi hj).symm
+
+-- === [RANKJUMP-BLOCK 27-1C END] ===
