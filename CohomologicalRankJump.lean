@@ -4359,20 +4359,20 @@ private theorem dyadic_div_pow2_24 {m : Nat} {Gen : Mat m → Prop} {A : Mat m}
 -- === [RANKJUMP-BLOCK 27-3D-2 START: Вектор 14 базовых рёбер остовного дерева на Fin 14] ===
 
 private theorem reach4_core_edges :
-    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (5 : Fin 14) 6 ∧
-    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (5 : Fin 14) 12 ∧
-    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (12 : Fin 14) 6 ∧
-    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (1 : Fin 14) 7 ∧
-    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (3 : Fin 14) 12) ∧
-    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (13 : Fin 14) 6) ∧
-    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (8 : Fin 14) 3 ∧
-    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (9 : Fin 14) 7) ∧
-    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (4 : Fin 14) 6) ∧
-    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (4 : Fin 14) 5) ∧
-    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (0 : Fin 14) 3) ∧
-    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (0 : Fin 14) 11 ∧
-    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (10 : Fin 14) 12 ∧
-    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (2 : Fin 14) 12) :=
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (5 : Fin 14) (6 : Fin 14) ∧
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (5 : Fin 14) (12 : Fin 14) ∧
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (12 : Fin 14) (6 : Fin 14) ∧
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (1 : Fin 14) (7 : Fin 14) ∧
+    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (3 : Fin 14) (12 : Fin 14)) ∧
+    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (13 : Fin 14) (6 : Fin 14)) ∧
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (8 : Fin 14) (3 : Fin 14) ∧
+    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (9 : Fin 14) (7 : Fin 14)) ∧
+    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (4 : Fin 14) (6 : Fin 14)) ∧
+    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (4 : Fin 14) (5 : Fin 14)) ∧
+    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (0 : Fin 14) (3 : Fin 14)) ∧
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (0 : Fin 14) (11 : Fin 14) ∧
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (10 : Fin 14) (12 : Fin 14) ∧
+    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (2 : Fin 14) (12 : Fin 14)) :=
   ⟨dyadic_div_pow2_4 (core14_pureLieSpan_to_span4 c16_skew_5_6),
    dyadic_div_pow2_4 (core14_pureLieSpan_to_span4 c16_skew_5_12),
    dyadic_div_pow2_8 (core14_pureLieSpan_to_span4 c256_skew_12_6),
@@ -4389,4 +4389,3 @@ private theorem reach4_core_edges :
    dyadic_div_pow2_24 (core14_pureLieSpan_to_span4 c16777216_sym_2_12)⟩
 
 -- === [RANKJUMP-BLOCK 27-3D-2 END] ===
-
