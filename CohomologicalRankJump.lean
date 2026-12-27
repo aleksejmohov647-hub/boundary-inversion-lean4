@@ -2464,7 +2464,7 @@ theorem eqLow_axis0_entries (n : Nat) (hn : 4 ≤ n) :
       rw [ite_eq_left hq, ite_eq_left hcond]
       exact (congrArg (fun x => slTwistCochain (n + 1) x _) (Fin.ext hsh)).trans
         ((congrArg (slTwistCochain (n + 1) ⟨1, by rw [Nat.pow_succ]; omega⟩)
-          (Fin.ext (by rw [hq, hul_val]))).trans (slTwistCochain_one_sub_two hn))
+          (Fin.ext hul_val)).trans (slTwistCochain_one_sub_two hn))
     · rw [ite_eq_right hq]; apply ite_eq_right; intro hc
       rw [hsh, hel_val] at hc
       have hq1 := (nat_xor_cancel_left 1 (q.val + 1)).symm.trans (congrArg (1 ^^^ ·) hc)
@@ -2483,5 +2483,3 @@ theorem eqLow_axis0_entries (n : Nat) (hn : 4 ≤ n) :
       exact hp' (Fin.ext (by omega))
 
 -- === [RANKJUMP-BLOCK 25-2B END] ===
-
-
