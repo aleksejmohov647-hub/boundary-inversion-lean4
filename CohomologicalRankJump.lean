@@ -2177,4 +2177,33 @@ private theorem ite_swap_and (P Q : Prop) [Decidable (P ∧ Q)] [Decidable (Q �
   · rw [ite_inst_true h, ite_inst_true (And.intro h.2 h.1)]
   · rw [ite_inst_false h, ite_inst_false (fun h' : Q ∧ P => h (And.intro h'.2 h'.1))]
 
--- === [RANKJUMP-BLOCK 24B-5A END] ===
+-- === [RANKJUMP-BLOCK 24B-5B START: Коммутатор L_n с вращением в нижнем полукубе] ===
+
+private theorem comm_four_indicators (a b c d : Int) :
+    (a - b) - (c - d) = (a - d) + (c - b) := by
+  omega
+
+theorem sl_compressedL_top_comm_elemSkew_lower {n : Nat} (hn : 4 ≤ n) (u v : WorkIdx n) :
+    let top : Fin (n + 1) := ⟨n, Nat.lt_succ_self n⟩
+    matComm (compressedL (slTwistCochain (n + 1)) top) (elemSkew (embedLower u) (embedLower v)) =
+      matAdd (elemSkew (embedUpper u) (embedLower v)) (elemSkew (embedLower u) (embedUpper v)) := by
+  intro top; funext p q
+  dsimp only [matComm, matSub, elemSkew, matAdd]
+  rw [matMul_sub_right (compressedL (slTwistCochain (n + 1)) top) (elemE (embedLower u) (embedLower v)) (elemE (embedLower v) (embedLower u)),
+      matMul_sub_left (elemE (embedLower u) (embedLower v)) (elemE (embedLower v) (embedLower u)) (compressedL (slTwistCochain (n + 1)) top)]
+  dsimp only [matSub]
+  rw [matMul_elemE_right (compressedL (slTwistCochain (n + 1)) top) (embedLower u) (embedLower v),
+      matMul_elemE_right (compressedL (slTwistCochain (n + 1)) top) (embedLower v) (embedLower u),
+      matMul_elemE_left (embedLower u) (embedLower v) (compressedL (slTwistCochain (n + 1)) top),
+      matMul_elemE_left (embedLower v) (embedLower u) (compressedL (slTwistCochain (n + 1)) top)]
+  rw [sl_compressedL_top_col_lower hn p u, sl_compressedL_top_col_lower hn p v,
+      sl_compressedL_top_row_lower hn v q, sl_compressedL_top_row_lower hn u q]
+  dsimp only [elemE]
+  rw [ite_nested_one_zero, ite_nested_one_zero, ite_nested_one_zero, ite_nested_one_zero,
+      ite_swap_and (q = embedLower v) (p = embedUpper u),
+      ite_swap_and (q = embedLower u) (p = embedUpper v),
+      comm_four_indicators]
+  congr 1 <;> congr 1 <;> exact congrArg (fun d => @ite Int _ d 1 0) (Subsingleton.elim _ _)
+
+-- === [RANKJUMP-BLOCK 24B-5B END] ===
+
