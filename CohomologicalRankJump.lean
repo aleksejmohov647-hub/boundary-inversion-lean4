@@ -3400,17 +3400,17 @@ private theorem eq_row_crossTerm_mem_span (n : Nat) (hn : 4 ≤ n)
       DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) (eqCrossTerm M r c) := by
   have hp := sixteen_le_two_pow hn
   have hpow : 2 ^ (n + 1) = 2 ^ n + 2 ^ n := by rw [Nat.pow_succ, Nat.mul_two]
-  have hshift_pos : 1 ≤ 1 <<< k.val := by rw [Nat.one_shiftLeft]; exact Nat.one_le_two_pow
   have hshift : 1 <<< k.val < 2 ^ n := by
     rw [Nat.one_shiftLeft]; exact Nat.pow_lt_pow_right (by decide : 1 < 2) k.isLt
-  have hr_bounds : 1 ≤ r.val + 1 ∧ r.val + 1 ≤ 2 ^ n := by
+  have hr_bounds : r.val + 1 ≤ 2 ^ n := by
     dsimp only [isEqIdx] at hr
     rcases of_decide_eq_true hr with h | h <;> have hv := congrArg Fin.val h <;>
       dsimp only [eqLowIdx, eqHighIdx] at hv <;> omega
   have hxor_ne : ((1 <<< k.val) ^^^ (r.val + 1)) ≠ 0 := by
     intro hz
     have h1 := (nat_xor_cancel_left (1 <<< k.val) (r.val + 1)).symm.trans (congrArg ((1 <<< k.val) ^^^ ·) hz)
-    rw [Nat.xor_zero] at h1; omega
+    rw [Nat.xor_zero, Nat.one_shiftLeft] at h1
+    exact Nat.ne_of_gt Nat.one_le_two_pow h1
   have hxor_bound : ((1 <<< k.val) ^^^ (r.val + 1)) < 2 ^ (n + 1) - 1 := by
     by_cases hlt : r.val + 1 < 2 ^ n
     · have h := nat_xor_lt_two_pow_of_lt hshift hlt; omega
@@ -3432,7 +3432,9 @@ private theorem eq_row_crossTerm_mem_span (n : Nat) (hn : 4 ≤ n)
         · rw [ite_eq_left h1, hz]; omega
         · by_cases h2 : i = c ∧ j = r
           · rw [ite_eq_right h1, ite_eq_left h2]
-            rcases hsym_or_skew r c with hp1 | hp2 <;> rw [hp1, hz] <;> omega
+            rcases hsym_or_skew r c with hpos | hneg
+            · rw [hpos, hz]; omega
+            · rw [hneg, hz]; omega
           · rw [ite_eq_right h1, ite_eq_right h2]; omega
       rw [hzero]; exact DyadicLieSpan.smul 0 hbr
     · by_cases hside : isLowerSide n c = isLowerSide n r
