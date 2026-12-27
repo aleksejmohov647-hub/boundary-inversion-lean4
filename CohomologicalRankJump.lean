@@ -3406,7 +3406,8 @@ private theorem eq_row_crossTerm_mem_span (n : Nat) (hn : 4 ≤ n)
     dsimp only [isEqIdx] at hr
     rcases of_decide_eq_true hr with h | h <;> have hv := congrArg Fin.val h <;>
       dsimp only [eqLowIdx, eqHighIdx] at hv <;> omega
-  have hxor_ne : ((1 <<< k.val) ^^^ (r.val + 1)) ≠ 0 := by
+  let x : Nat := (1 <<< k.val) ^^^ (r.val + 1)
+  have hx_ne : x ≠ 0 := by
     intro hz
     have h1 := (nat_xor_cancel_left (1 <<< k.val) (r.val + 1)).symm.trans (congrArg ((1 <<< k.val) ^^^ ·) hz)
     rw [Nat.xor_zero, Nat.one_shiftLeft] at h1
@@ -3417,20 +3418,21 @@ private theorem eq_row_crossTerm_mem_span (n : Nat) (hn : 4 ≤ n)
       have h2n : 2 ^ n = 2 * 2 ^ (n - 1) := by
         rw [← (by decide : 2 ^ 1 = 2), Nat.mul_comm, ← Nat.pow_add, Nat.sub_add_cancel (by omega : 1 ≤ n)]
       omega
-  have hxor_bound : ((1 <<< k.val) ^^^ (r.val + 1)) < 2 ^ (n + 1) - 1 := by
+  have hx_bound : x < 2 ^ (n + 1) - 1 := by
+    dsimp only [x]
     by_cases hlt : r.val + 1 < 2 ^ n
     · have h := nat_xor_lt_two_pow_of_lt hshift hlt; omega
     · have heq : r.val + 1 = 2 ^ n := by omega
       rw [heq, Nat.xor_comm, xor_two_pow_of_lt hshift, Nat.one_shiftLeft]
       have h2k_le : 2 ^ k.val < 2 ^ n := Nat.pow_lt_pow_right (by decide : 1 < 2) k.isLt
       omega
-  have hxor_lt : ((1 <<< k.val) ^^^ (r.val + 1)) - 1 < workDim (n + 1) := by
-    dsimp only [workDim]; omega
-  let c : WorkIdx (n + 1) := ⟨((1 <<< k.val) ^^^ (r.val + 1)) - 1, hxor_lt⟩
-  refine ⟨c, axis_shift_unique_col k M hsupport r hxor_lt, ?_⟩
+  have hx_lt : x - 1 < workDim (n + 1) := by dsimp only [workDim]; omega
+  let c : WorkIdx (n + 1) := ⟨x - 1, hx_lt⟩
+  refine ⟨c, axis_shift_unique_col k M hsupport r hx_lt, ?_⟩
   by_cases hrc : r = c
   · have hrc_val := congrArg Fin.val hrc; dsimp only [c] at hrc_val
-    exact absurd (by omega : ((1 <<< k.val) ^^^ (r.val + 1)) = r.val + 1) (shiftLeft_xor_ne_self k.val (r.val + 1))
+    have hx_eq : x = r.val + 1 := by omega
+    exact absurd hx_eq (shiftLeft_xor_ne_self k.val (r.val + 1))
   · by_cases hz : M r c = 0
     · have hbr := build_eq_low_bridge_succ n hn hlow
       dsimp only [DyadicSkewReach] at hbr
