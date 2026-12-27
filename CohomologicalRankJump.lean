@@ -2339,6 +2339,8 @@ theorem build_interlayer_bridge_succ (n : Nat) (hn : 4 ≤ n)
 private theorem sub_one_xor_one_eq_sub_two {n : Nat} (hn : 4 ≤ n) :
     (2 ^ n - 1) ^^^ 1 = 2 ^ n - 2 := by
   have hp : 16 ≤ 2 ^ n := sixteen_le_two_pow hn
+  have hmul2 : 2 ^ n = 2 * 2 ^ (n - 1) := by
+    rw [Nat.mul_comm, ← Nat.pow_succ, Nat.sub_add_cancel (by omega : 1 ≤ n)]
   have h1 : (2 ^ n - 2) + 1 = (2 ^ n - 2) ^^^ 1 := by
     apply Nat.eq_of_testBit_eq; intro k; rw [Nat.testBit_xor]
     cases k with
@@ -2346,23 +2348,25 @@ private theorem sub_one_xor_one_eq_sub_two {n : Nat} (hn : 4 ≤ n) :
       rw [Nat.testBit_zero, Nat.testBit_zero]
       have hev : decide ((2 ^ n - 2) % 2 = 1) = false :=
         decide_eq_false (by omega)
-      rw [hev]; decide
+      have hodd : decide ((2 ^ n - 2 + 1) % 2 = 1) = true :=
+        decide_eq_true (by omega)
+      rw [hev, hodd]; decide
     | succ m =>
       have h2 : 2 ≤ 2 ^ (m + 1) := Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega : 1 ≤ m + 1)
-      have hdiv : (2 ^ n - 1) / 2 ^ (m + 1) = (2 ^ n - 2) / 2 ^ (m + 1) := by omega
+      have hdiv : (2 ^ n - 2 + 1) / 2 ^ (m + 1) = (2 ^ n - 2) / 2 ^ (m + 1) := by omega
       rw [Nat.testBit_eq_decide_div_mod_eq, Nat.testBit_eq_decide_div_mod_eq,
           Nat.testBit_eq_decide_div_mod_eq, Nat.div_eq_of_lt (by omega : 1 < 2 ^ (m + 1)), hdiv]
       simp only [Nat.zero_mod, Bool.xor_false]; rfl
   have h2 : ((2 ^ n - 2) ^^^ 1) ^^^ 1 = (2 ^ n - 1) ^^^ 1 :=
     congrArg (· ^^^ 1) (by rw [← h1]; omega)
-  rwa [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero] at h2
+  rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero] at h2
+  exact h2.symm
 
 private theorem sub_one_and_seven {n : Nat} (hn : 4 ≤ n) :
     (2 ^ n - 1) &&& 7 = 7 := by
   have hp : 16 ≤ 2 ^ n := sixteen_le_two_pow hn
   have h8 : 2 ^ n = 8 * 2 ^ (n - 3) := by
-    have hsub : n = (n - 3) + 3 := by omega
-    rw [hsub, Nat.pow_add, Nat.mul_comm, (by decide : 2 ^ 3 = 8)]
+    rw [← (by decide : 2 ^ 3 = 8), Nat.mul_comm, ← Nat.pow_add, Nat.sub_add_cancel (by omega : 3 ≤ n)]
   apply Nat.eq_of_testBit_eq; intro k; rw [Nat.testBit_and]
   rcases (by omega : k = 0 ∨ k = 1 ∨ k = 2 ∨ 3 ≤ k) with rfl | rfl | rfl | hk3
   · rw [Nat.testBit_zero, Nat.testBit_zero]; simp only [decide_eq_true (by omega : (2 ^ n - 1) % 2 = 1)]; decide
@@ -2377,10 +2381,6 @@ private theorem sub_one_and_seven {n : Nat} (hn : 4 ≤ n) :
 private theorem slTwistCochain_one_sub_one {n : Nat} (hn : 4 ≤ n) :
     slTwistCochain (n + 1) ⟨1, by have := sixteen_le_two_pow hn; rw [Nat.pow_succ]; omega⟩
       ⟨2 ^ n - 1, by have := sixteen_le_two_pow hn; rw [Nat.pow_succ]; omega⟩ = 1 := by
-  rw [slTwistCochain_mod8]
-  dsimp only
-  rw [sub_one_and_seven hn]
-  decide
+  rw [slTwistCochain_mod8]; dsimp only; rw [sub_one_and_seven hn]; decide
 
 -- === [RANKJUMP-BLOCK 25-1 END] ===
-
