@@ -3398,12 +3398,12 @@ private theorem eq_row_crossTerm_mem_span (n : Nat) (hn : 4 ≤ n)
     {r : WorkIdx (n + 1)} (hr : isEqIdx n hn r = true) :
     ∃ c : WorkIdx (n + 1), (∀ j : WorkIdx (n + 1), j ≠ c → M r j = 0) ∧
       DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) (eqCrossTerm M r c) := by
-  have hp := sixteen_le_two_pow hn
-  have hpow : 2 ^ (n + 1) = 2 ^ n + 2 ^ n := by rw [Nat.pow_succ, Nat.mul_two]
-  have hdim : workDim (n + 1) = 2 ^ (n + 1) - 2 := rfl
+  have : 16 ≤ 2 ^ n := sixteen_le_two_pow hn
+  have : 2 ^ (n + 1) = 2 ^ n + 2 ^ n := by rw [Nat.pow_succ, Nat.mul_two]
+  have : workDim (n + 1) = 2 ^ (n + 1) - 2 := rfl
   have hshift : 1 <<< k.val < 2 ^ n := by
     rw [Nat.one_shiftLeft]; exact Nat.pow_lt_pow_right (by decide : 1 < 2) k.isLt
-  have hr_bounds : 2 ^ n - 1 ≤ r.val + 1 ∧ r.val + 1 ≤ 2 ^ n := by
+  have : 2 ^ n - 1 ≤ r.val + 1 ∧ r.val + 1 ≤ 2 ^ n := by
     dsimp only [isEqIdx] at hr
     rcases of_decide_eq_true hr with h | h <;> have hv := congrArg Fin.val h <;>
       dsimp only [eqLowIdx, eqHighIdx] at hv <;> omega
@@ -3413,18 +3413,18 @@ private theorem eq_row_crossTerm_mem_span (n : Nat) (hn : 4 ≤ n)
     rw [Nat.xor_zero, Nat.one_shiftLeft] at h1
     rcases Nat.eq_zero_or_pos k.val with hk0 | hkpos
     · rw [hk0] at h1; change r.val + 1 = 1 at h1; omega
-    · have h2k : 2 ^ k.val = 2 * 2 ^ (k.val - 1) := by
+    · have : 2 ^ k.val = 2 * 2 ^ (k.val - 1) := by
         rw [← (by decide : 2 ^ 1 = 2), Nat.mul_comm, ← Nat.pow_add, Nat.sub_add_cancel hkpos]
-      have h2n : 2 ^ n = 2 * 2 ^ (n - 1) := by
+      have : 2 ^ n = 2 * 2 ^ (n - 1) := by
         rw [← (by decide : 2 ^ 1 = 2), Nat.mul_comm, ← Nat.pow_add, Nat.sub_add_cancel (by omega : 1 ≤ n)]
       omega
   have hx_bound : ((1 <<< k.val) ^^^ (r.val + 1)) < 2 ^ (n + 1) - 1 := by
     by_cases hlt : r.val + 1 < 2 ^ n
-    · have h := nat_xor_lt_two_pow_of_lt hshift hlt; omega
+    · have := nat_xor_lt_two_pow_of_lt hshift hlt; omega
     · have heq : r.val + 1 = 2 ^ n := by omega
-      rw [heq, Nat.xor_comm, xor_two_pow_of_lt hshift, Nat.one_shiftLeft, hpow]
-      have h2k_le : 2 ^ k.val < 2 ^ n := Nat.pow_lt_pow_right (by decide : 1 < 2) k.isLt
-      exact Nat.lt_pred_iff.mpr (by rw [Nat.succ_eq_add_one]; omega)
+      rw [heq, Nat.xor_comm, xor_two_pow_of_lt hshift, Nat.one_shiftLeft]
+      have : 2 ^ k.val < 2 ^ n := Nat.pow_lt_pow_right (by decide : 1 < 2) k.isLt
+      omega
   have hx_lt : ((1 <<< k.val) ^^^ (r.val + 1)) - 1 < workDim (n + 1) := by omega
   let c : WorkIdx (n + 1) := ⟨((1 <<< k.val) ^^^ (r.val + 1)) - 1, hx_lt⟩
   refine ⟨c, axis_shift_unique_col k M hsupport r hx_lt, ?_⟩
