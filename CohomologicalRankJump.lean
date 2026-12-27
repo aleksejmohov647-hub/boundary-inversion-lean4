@@ -3426,4 +3426,48 @@ private theorem eq_row_xor_bounds (n : Nat) (hn : 4 ≤ n) (k : Fin n)
     have _ := hp16; have _ := hx_bound
     omega
 
--- === [RANKJUMP-BLOCK 26-2-7-3A-1 END] ===
+-- === [RANKJUMP-BLOCK 26-2-7-3B-1 START: Одношаговый экваториальный вычет и сохранение инвариантов оси] ===
+
+private theorem sub_eqCrossTerm_mem_span (n : Nat) (hn : 4 ≤ n)
+    (hlow : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v))
+    (hup : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedUpper u) (embedUpper v))
+    (k : Fin n) (M : WorkIdx (n + 1) → WorkIdx (n + 1) → Int)
+    (hM_span : DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) M)
+    (hdiag : ∀ i : WorkIdx (n + 1), M i i = 0)
+    (hsym_or_skew : ∀ i j : WorkIdx (n + 1), M j i = M i j ∨ M j i = - M i j)
+    (hsupport : ∀ i j : WorkIdx (n + 1), M i j ≠ 0 → ((1 <<< k.val) ^^^ (j.val + 1)) = i.val + 1)
+    (hblock : ∀ i j : WorkIdx (n + 1), isLowerSide n i ≠ isLowerSide n j → M i j = 0)
+    {r : WorkIdx (n + 1)} (hr : isEqIdx n hn r = true) :
+    ∃ M' : WorkIdx (n + 1) → WorkIdx (n + 1) → Int,
+      DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) M' ∧
+      (∀ i j : WorkIdx (n + 1), M' i j = if i = r ∨ j = r then 0 else M i j) ∧
+      (∀ i : WorkIdx (n + 1), M' i i = 0) ∧
+      (∀ i j : WorkIdx (n + 1), M' j i = M' i j ∨ M' j i = - M' i j) ∧
+      (∀ i j : WorkIdx (n + 1), M' i j ≠ 0 → ((1 <<< k.val) ^^^ (j.val + 1)) = i.val + 1) ∧
+      (∀ i j : WorkIdx (n + 1), isLowerSide n i ≠ isLowerSide n j → M' i j = 0) := by
+  obtain ⟨c, hcol, hspan_c⟩ := eq_row_crossTerm_mem_span n hn hlow hup k M hsym_or_skew hsupport hblock hr
+  let M' : WorkIdx (n + 1) → WorkIdx (n + 1) → Int := matSub M (eqCrossTerm M r c)
+  have hsub_add : M' = matAdd M (matSmul (-1) (eqCrossTerm M r c)) := by
+    funext i j; dsimp only [M', matSub, matAdd, matSmul]; omega
+  have hM'_span : DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) M' := by
+    rw [hsub_add]; exact DyadicLieSpan.add hM_span (DyadicLieSpan.smul (-1) hspan_c)
+  have hM'_entry : ∀ i j : WorkIdx (n + 1), M' i j = if i = r ∨ j = r then 0 else M i j :=
+    fun i j => sub_eqCrossTerm_eq M hsym_or_skew (hdiag r) hcol i j
+  refine ⟨M', hM'_span, hM'_entry, fun i => ?_, fun i j => ?_, fun i j hne => ?_, fun i j hs => ?_⟩
+  · rw [hM'_entry]; by_cases h : i = r ∨ i = r
+    · rw [ite_eq_left h]
+    · rw [ite_eq_right h]; exact hdiag i
+  · rw [hM'_entry j i, hM'_entry i j]
+    by_cases h : i = r ∨ j = r
+    · rw [ite_eq_left (h.elim Or.inr Or.inl), ite_eq_left h]; exact Or.inl rfl
+    · rw [ite_eq_right (fun hc : j = r ∨ i = r => h (hc.elim Or.inr Or.inl)), ite_eq_right h]; exact hsym_or_skew i j
+  · rw [hM'_entry] at hne
+    by_cases h : i = r ∨ j = r
+    · rw [ite_eq_left h] at hne; exact absurd rfl hne
+    · rw [ite_eq_right h] at hne; exact hsupport i j hne
+  · rw [hM'_entry]; by_cases h : i = r ∨ j = r
+    · rw [ite_eq_left h]
+    · rw [ite_eq_right h]; exact hblock i j hs
+
+-- === [RANKJUMP-BLOCK 26-2-7-3B-1 END] ===
+
