@@ -3640,6 +3640,16 @@ private theorem restrictTopLeft_mul_and_comm {n d : Nat} (hd : d ≤ workDim n)
 
 -- === [RANKJUMP-BLOCK 27-1E START: Индуктивный перенос скобок Ли с блока Fin d в DyadicLieSpan] ===
 
+private theorem foldl_zero_all {m : Nat} (f : Nat → Int) (hf : ∀ t : Nat, t < m → f t = 0) :
+    Fin.foldl m (fun acc (t : Fin m) => acc + f t.val) 0 = 0 := by
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    rw [Fin.foldl_succ_last]
+    have hlast : f (Fin.last m).val = 0 := hf m (Nat.lt_succ_self m)
+    rw [hlast, Int.add_zero]
+    exact ih (fun t ht => hf t (Nat.lt_succ_of_lt ht))
+
 private theorem isTopLeftBlock_add {n : Nat} (d : Nat) {A B : Mat (workDim n)}
     (hA : IsTopLeftBlock d A) (hB : IsTopLeftBlock d B) : IsTopLeftBlock d (matAdd A B) := by
   intro i j hsep; dsimp only [matAdd]; rw [hA i j hsep, hB i j hsep, Int.add_zero]
@@ -3653,20 +3663,25 @@ private theorem isTopLeftBlock_comm {n : Nat} (d : Nat) {A B : Mat (workDim n)}
   have hmul : ∀ X Y : Mat (workDim n), IsTopLeftBlock d X → IsTopLeftBlock d Y →
       IsTopLeftBlock d (matMul X Y) := by
     intro X Y hX hY i j hsep; dsimp only [matMul]
-    exact Fin.foldl_induction (motive := fun _ acc => acc = 0) rfl (fun t acc hacc => by
-      rw [hacc, Int.zero_add]
+    have heq : Fin.foldl (workDim n) (fun acc (t : Fin (workDim n)) => acc + X i t * Y t j) 0 =
+        Fin.foldl (workDim n) (fun acc (t : Fin (workDim n)) =>
+          acc + (if ht : t.val < workDim n then X i ⟨t.val, ht⟩ * Y ⟨t.val, ht⟩ j else 0)) 0 := by
+      congr 1; funext acc t; rw [dite_eq_left t.isLt]
+    rw [heq]
+    exact foldl_zero_all _ (fun t ht_w => by
+      rw [dite_eq_left ht_w]
       by_cases hi : i.val < d
       · have hj : ¬(j.val < d) := fun hj => hsep (propext ⟨fun _ => hj, fun _ => hi⟩)
-        by_cases ht : t.val < d
-        · rw [hY t j (fun heq => hj (heq ▸ ht)), Int.mul_zero]
-        · rw [hX i t (fun heq => ht (heq ▸ hi)), Int.zero_mul]
+        by_cases ht : t < d
+        · rw [hY ⟨t, ht_w⟩ j (fun heq => hj (heq ▸ ht)), Int.mul_zero]
+        · rw [hX i ⟨t, ht_w⟩ (fun heq => ht (heq ▸ hi)), Int.zero_mul]
       · have hj : j.val < d := by
           by_cases hj' : j.val < d
           · exact hj'
           · exact absurd (propext ⟨fun h => absurd h hi, fun h => absurd h hj'⟩) hsep
-        by_cases ht : t.val < d
-        · rw [hX i t (fun heq => hi (heq ▸ ht)), Int.zero_mul]
-        · rw [hY t j (fun heq => ht (heq ▸ hj)), Int.mul_zero])
+        by_cases ht : t < d
+        · rw [hX i ⟨t, ht_w⟩ (fun heq => hi (heq ▸ ht)), Int.zero_mul]
+        · rw [hY ⟨t, ht_w⟩ j (fun heq => ht (heq ▸ hj)), Int.mul_zero])
   intro i j hsep; dsimp only [matComm, matSub]
   rw [hmul A B hA hB i j hsep, hmul B A hB hA i j hsep, Int.sub_zero]
 
@@ -3698,4 +3713,3 @@ private theorem lift_pureLieSpan_exists {n d : Nat} (hd : d ≤ workDim n)
       by rw [(restrictTopLeft_mul_and_comm hd M1 M2 hb1 hb2).2, hr1, hr2]⟩
 
 -- === [RANKJUMP-BLOCK 27-1E END] ===
-
