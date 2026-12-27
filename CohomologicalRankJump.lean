@@ -2706,7 +2706,8 @@ theorem eqHigh_axis0_entries (n : Nat) (hn : 4 ≤ n) :
   intro a0 ehigh uhigh
   have heh_val : ehigh.val + 1 = 2 ^ n := by have := sixteen_le_two_pow hn; dsimp only [ehigh, eqHighIdx]; omega
   have huh_val : uhigh.val + 1 = 2 ^ n + 1 := by dsimp only [uhigh, embedUpper]; omega
-  have hxor1 : (2 ^ n) ^^^ 1 = 2 ^ n + 1 := xor_two_pow_of_lt (by have := sixteen_le_two_pow hn; omega : 1 < 2 ^ n)
+  have hxor1 : (2 ^ n) ^^^ 1 = 2 ^ n + 1 :=
+    (xor_two_pow_of_lt (by have := sixteen_le_two_pow hn; omega : 1 < 2 ^ n)).trans (Nat.add_comm 1 (2 ^ n))
   have hxor2 : (2 ^ n + 1) ^^^ 1 = 2 ^ n := by
     have h0 := congrArg (· ^^^ 1) hxor1
     rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero] at h0; exact h0.symm
@@ -2738,4 +2739,3 @@ theorem eqHigh_axis0_entries (n : Nat) (hn : 4 ≤ n) :
       exact hp' (Fin.ext (by dsimp only [uhigh, embedUpper]; omega))
 
 -- === [RANKJUMP-BLOCK 25-4A-2 END] ===
-
