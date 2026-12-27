@@ -1849,4 +1849,44 @@ private theorem sym53Model7_cross_spec (i j : Fin 7)
   · revert i; decide
   · revert i; decide
 
--- === [RANKJUMP-BLOCK 23F END] ===
+-- === [RANKJUMP-BLOCK 23G-1 START: Дефект S_{5,3} и обнуление строк/столбцов вне {0..6}] ===
+
+def defectU5 (n : Nat) (hn : 4 ≤ n) : WorkIdx n :=
+  ⟨5, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+
+def defectV3 (n : Nat) (hn : 4 ≤ n) : WorkIdx n :=
+  ⟨3, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+
+theorem defectU5_ne_defectV3 (n : Nat) (hn : 4 ≤ n) : defectU5 n hn ≠ defectV3 n hn := by
+  intro h; have hv := congrArg Fin.val h; dsimp only [defectU5, defectV3] at hv; omega
+
+def sym53DefectMat (n : Nat) (hn : 4 ≤ n) : Mat (workDim n) :=
+  let R1 := compressedR (slTwistCochain n) ⟨1, by omega⟩
+  let R2 := compressedR (slTwistCochain n) ⟨2, by omega⟩
+  matComm R2 (matComm R2 R1)
+
+theorem sym53DefectMat_in_span (n : Nat) (hn : 4 ≤ n) :
+    DyadicLieSpan (CompressedGen (slTwistCochain n)) (sym53DefectMat n hn) := by
+  dsimp only [sym53DefectMat]
+  exact DyadicLieSpan.comm (DyadicLieSpan.of_gen (CompressedGen.right ⟨2, by omega⟩))
+    (DyadicLieSpan.comm (DyadicLieSpan.of_gen (CompressedGen.right ⟨2, by omega⟩))
+                        (DyadicLieSpan.of_gen (CompressedGen.right ⟨1, by omega⟩)))
+
+private theorem sym53DefectMat_row_zero (n : Nat) (hn : 4 ≤ n)
+    (i k : WorkIdx n) (hi : i.val < 7) (hk : 7 ≤ k.val) :
+    sym53DefectMat n hn i k = 0 := by
+  dsimp only [sym53DefectMat]
+  exact matComm_block7_row_zero _ _ (compressedR_block7_row_zero ⟨2, by omega⟩ (by decide))
+    (matComm_block7_row_zero _ _ (compressedR_block7_row_zero ⟨2, by omega⟩ (by decide))
+      (compressedR_block7_row_zero ⟨1, by omega⟩ (by decide))) i k hi hk
+
+private theorem sym53DefectMat_col_zero (n : Nat) (hn : 4 ≤ n)
+    (k j : WorkIdx n) (hk : 7 ≤ k.val) (hj : j.val < 7) :
+    sym53DefectMat n hn k j = 0 := by
+  dsimp only [sym53DefectMat]
+  exact matComm_block7_col_zero _ _ (compressedR_block7_col_zero ⟨2, by omega⟩ (by decide))
+    (matComm_block7_col_zero _ _ (compressedR_block7_col_zero ⟨2, by omega⟩ (by decide))
+      (compressedR_block7_col_zero ⟨1, by omega⟩ (by decide))) k j hk hj
+
+-- === [RANKJUMP-BLOCK 23G-1 END] ===
+
