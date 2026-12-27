@@ -3422,7 +3422,7 @@ private theorem eq_row_xor_bounds (n : Nat) (hn : 4 ≤ n) (k : Fin n)
           rw [heq, Nat.xor_comm, xor_two_pow_of_lt hshift]
         have _ := hp16; have _ := h2n; have _ := hshift; have _ := hxor_eq
         omega
-    show ((1 <<< k.val) ^^^ (r.val + 1)) - 1 < 2 ^ (n + 1) - 2
+    dsimp only [workDim]
     have _ := hp16; have _ := h2n; have _ := hx_bound
     omega
 
