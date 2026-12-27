@@ -3391,7 +3391,7 @@ private theorem sub_eqCrossTerm_eq {m : Nat} (M : Fin m → Fin m → Int)
 private theorem eq_row_xor_bounds (n : Nat) (hn : 4 ≤ n) (k : Fin n)
     {r : WorkIdx (n + 1)} (hr : isEqIdx n hn r = true) :
     ((1 <<< k.val) ^^^ (r.val + 1)) ≠ 0 ∧
-    ((1 <<< k.val) ^^^ (r.val + 1)) - 1 < workDim (n + 1) := by
+    ((1 <<< k.val) ^^^ (r.val + 1)) - 1 < 2 ^ (n + 1) - 2 := by
   have hp16 : 16 ≤ 2 ^ n := sixteen_le_two_pow hn
   have h2n : 2 ^ (n + 1) = 2 ^ n + 2 ^ n := by rw [Nat.pow_succ, Nat.mul_two]
   have hshift : 1 <<< k.val < 2 ^ n := by
@@ -3422,7 +3422,6 @@ private theorem eq_row_xor_bounds (n : Nat) (hn : 4 ≤ n) (k : Fin n)
           rw [heq, Nat.xor_comm, xor_two_pow_of_lt hshift]
         have _ := hp16; have _ := h2n; have _ := hshift; have _ := hxor_eq
         omega
-    dsimp only [workDim]
     have _ := hp16; have _ := h2n; have _ := hx_bound
     omega
 
