@@ -3935,4 +3935,19 @@ private theorem lift_sum_mem_span_of_dyadicLieSpan (n : Nat) (hn : 4 ≤ n)
       rw [liftLower_smul, liftUpper_smul]; funext i j; dsimp only [matAdd, matSmul]; omega
     rw [heq] at ih; exact DyadicLieSpan.div2 ih
 
--- === [RANKJUMP-BLOCK 26-3A END] ===
+-- === [RANKJUMP-BLOCK 26-3B START: Извлечение диагональной пары elemSkew из HasFullRankJumpCascade n] ===
+
+private theorem lift_sum_elemSkew_of_cascade (n : Nat) (hn : 4 ≤ n)
+    (hcasc : HasFullRankJumpCascade (CompressedGen (slTwistCochain n)))
+    (hlow : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v))
+    (hup : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedUpper u) (embedUpper v))
+    (u v : WorkIdx n) :
+    DyadicLieSpan (CompressedGen (slTwistCochain (n + 1)))
+      (matAdd (elemSkew (embedLower u) (embedLower v)) (elemSkew (embedUpper u) (embedUpper v))) := by
+  have hreach := chevalley_implies_skew_reach
+    (compressedGen_nonempty (by omega : 1 ≤ n) (slTwistCochain n)) hcasc.1 u v
+  have hlift := lift_sum_mem_span_of_dyadicLieSpan n hn hlow hup hreach
+  rwa [liftLower_elemSkew, liftUpper_elemSkew] at hlift
+
+-- === [RANKJUMP-BLOCK 26-3B END] ===
+
