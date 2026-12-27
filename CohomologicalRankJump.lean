@@ -1876,17 +1876,16 @@ private theorem sym53DefectMat_row_zero (n : Nat) (hn : 4 ≤ n)
     (i k : WorkIdx n) (hi : i.val < 7) (hk : 7 ≤ k.val) :
     sym53DefectMat n hn i k = 0 := by
   dsimp only [sym53DefectMat]
-  exact matComm_block7_row_zero _ _ (compressedR_block7_row_zero ⟨2, by omega⟩ (by decide))
-    (matComm_block7_row_zero _ _ (compressedR_block7_row_zero ⟨2, by omega⟩ (by decide))
-      (compressedR_block7_row_zero ⟨1, by omega⟩ (by decide))) i k hi hk
+  exact matComm_block7_row_zero _ _ (compressedR_block7_row_zero ⟨2, by omega⟩ (by dsimp only; omega))
+    (matComm_block7_row_zero _ _ (compressedR_block7_row_zero ⟨2, by omega⟩ (by dsimp only; omega))
+      (compressedR_block7_row_zero ⟨1, by omega⟩ (by dsimp only; omega))) i k hi hk
 
 private theorem sym53DefectMat_col_zero (n : Nat) (hn : 4 ≤ n)
     (k j : WorkIdx n) (hk : 7 ≤ k.val) (hj : j.val < 7) :
     sym53DefectMat n hn k j = 0 := by
   dsimp only [sym53DefectMat]
-  exact matComm_block7_col_zero _ _ (compressedR_block7_col_zero ⟨2, by omega⟩ (by decide))
-    (matComm_block7_col_zero _ _ (compressedR_block7_col_zero ⟨2, by omega⟩ (by decide))
-      (compressedR_block7_col_zero ⟨1, by omega⟩ (by decide))) k j hk hj
+  exact matComm_block7_col_zero _ _ (compressedR_block7_col_zero ⟨2, by omega⟩ (by dsimp only; omega))
+    (matComm_block7_col_zero _ _ (compressedR_block7_col_zero ⟨2, by omega⟩ (by dsimp only; omega))
+      (compressedR_block7_col_zero ⟨1, by omega⟩ (by dsimp only; omega))) k j hk hj
 
 -- === [RANKJUMP-BLOCK 23G-1 END] ===
-
