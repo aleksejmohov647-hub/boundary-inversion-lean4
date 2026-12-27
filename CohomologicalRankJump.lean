@@ -2978,14 +2978,14 @@ private theorem lift_zero_on_eq (n : Nat) (hn : 4 ≤ n) (A : WorkIdx n → Work
     liftLower A p q = 0 ∧ liftUpper A p q = 0 := by
   have hp := sixteen_le_two_pow hn
   refine ⟨?_, ?_⟩
-  · by_cases h1 : p.val < 2 ^ n - 2 <;> by_cases h2 : q.val < 2 ^ n - 2 <;>
-      try (exfalso; rcases hpq with h | h | h | h <;> have hv := congrArg Fin.val h <;>
-           dsimp only [eqLowIdx, eqHighIdx] at hv <;> omega)
-    all_goals (simp_all [liftLower, workDim]; intros; omega)
-  · by_cases h1 : 2 ^ n ≤ p.val <;> by_cases h2 : 2 ^ n ≤ q.val <;>
-      try (exfalso; rcases hpq with h | h | h | h <;> have hv := congrArg Fin.val h <;>
-           dsimp only [eqLowIdx, eqHighIdx] at hv <;> omega)
-    all_goals (simp_all [liftUpper, workDim]; intros; omega)
+  · by_cases h1 : p.val < 2 ^ n - 2 <;> by_cases h2 : q.val < 2 ^ n - 2
+    · exfalso; rcases hpq with h | h | h | h <;> have hv := congrArg Fin.val h <;>
+        dsimp only [eqLowIdx, eqHighIdx] at hv <;> omega
+    all_goals (simp_all [liftLower, workDim]; try (intros; omega))
+  · by_cases h1 : 2 ^ n ≤ p.val <;> by_cases h2 : 2 ^ n ≤ q.val
+    · exfalso; rcases hpq with h | h | h | h <;> have hv := congrArg Fin.val h <;>
+        dsimp only [eqLowIdx, eqHighIdx] at hv <;> omega
+    all_goals (simp_all [liftUpper, workDim]; try (intros; omega))
 
 private theorem stripEq_compressedL_eq_lift (n : Nat) (hn : 4 ≤ n) (k : Fin n) :
     stripEq n hn (compressedL (slTwistCochain (n + 1)) ⟨k.val, by omega⟩) =
