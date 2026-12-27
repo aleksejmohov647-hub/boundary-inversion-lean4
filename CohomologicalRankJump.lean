@@ -2778,4 +2778,32 @@ theorem upper_elemDiag_of_hlow_hup (n : Nat) (hn : 4 ≤ n)
       elemDiag (embedUpper a) (embedUpper b) := by funext i j; dsimp only [matAdd, matSmul, elemDiag, matSub]; omega
   rwa [heq] at hdiff
 
--- === [RANKJUMP-BLOCK 25-4B-2 END] ===
+-- === [RANKJUMP-BLOCK 25-4B-3-1 START: Локализация строки/столбца w1 = embedUpper 1 в L_0^{(n+1)}] ===
+
+private theorem compressedL_axis0_w1_support (n : Nat) (hn : 4 ≤ n) :
+    let a0 : Fin (n + 1) := ⟨0, by omega⟩
+    let w1 : WorkIdx (n + 1) := embedUpper ⟨1, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+    let w1' : WorkIdx (n + 1) := embedUpper ⟨2, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+    (∀ j : WorkIdx (n + 1), j ≠ w1' → compressedL (slTwistCochain (n + 1)) a0 w1 j = 0) ∧
+    (∀ i : WorkIdx (n + 1), i ≠ w1' → compressedL (slTwistCochain (n + 1)) a0 i w1 = 0) := by
+  intro a0 w1 w1'
+  have hw1_val : w1.val + 1 = 2 + 2 ^ n := by dsimp only [w1, embedUpper]; omega
+  have hxor1 : (1 <<< 0) ^^^ (2 + 2 ^ n) = 3 + 2 ^ n := by
+    have hlt : 2 < 2 ^ n := by have := sixteen_le_two_pow hn; omega
+    have h0 := xor_add_two_pow_of_lt (by omega : 0 < n) hlt
+    have h2 : (1 <<< 0) ^^^ 2 = 3 := by decide
+    rw [h2] at h0; exact h0
+  refine ⟨fun j hj => ?_, fun i hi => ?_⟩
+  · dsimp only [compressedL, a0, basisCubeIdx, workToCubeIdx]; apply ite_eq_right; intro hc
+    rw [hw1_val] at hc
+    have h1 := (nat_xor_cancel_left (1 <<< 0) (j.val + 1)).symm.trans (congrArg ((1 <<< 0) ^^^ ·) hc)
+    rw [hxor1] at h1
+    exact hj (Fin.ext (by dsimp only [w1', embedUpper]; omega))
+  · dsimp only [compressedL, a0, basisCubeIdx, workToCubeIdx]; apply ite_eq_right; intro hc
+    rw [hw1_val] at hc
+    rw [hxor1] at hc
+    exact hi (Fin.ext (by dsimp only [w1', embedUpper]; omega))
+
+-- === [RANKJUMP-BLOCK 25-4B-3-1 END] ===
+
+
