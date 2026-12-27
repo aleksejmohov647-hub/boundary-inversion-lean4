@@ -1824,7 +1824,7 @@ private theorem compressedR_block7_val {n : Nat} (hn : 4 ≤ n) (b : Fin n) (i j
   · rw [ite_eq_right hcond, ite_eq_right hcond]
 
 
-  -- === [RANKJUMP-BLOCK 23F START: Конечная 7x7 модель изолированного дефекта на паре (1, 3)] ===
+ -- === [RANKJUMP-BLOCK 23F START: Конечная 7x7 модель изолированного дефекта на паре (1, 3)] ===
 
 private def l0Model7 : Mat 7 := fun i j =>
   if ((1 <<< 0) ^^^ (j.val + 1)) = i.val + 1 then
@@ -1850,27 +1850,11 @@ private def r2Model7 : Mat 7 := fun i j =>
     if (((x3 &&& 1) &&& (y3 &&& 1)) ^^^ ((x3 &&& 1) &&& ((y3 >>> 1) &&& 1) &&& ((y3 >>> 2) &&& 1))) = 1 then -1 else 1
   else 0
 
-private def b2Exact7 : Mat 7 := fun i j =>
-  if (i.val = 6 ∧ j.val = 6) ∨ (i.val = 4 ∧ j.val = 6) ∨ (i.val = 5 ∧ j.val = 3) then 2
-  else if (i.val = 4 ∧ j.val = 4) ∨ (i.val = 6 ∧ j.val = 4) ∨ (i.val = 3 ∧ j.val = 5) then -2
-  else 0
-
-private theorem b2Exact7_eq :
-    matComm r1Model7 (matComm l0Model7 (matSub l0Model7 r0Model7)) = b2Exact7 := by
-  funext i j; revert i j; decide
-
-private def w0Exact7 : Mat 7 := fun i j =>
-  if (i.val = 2 ∧ j.val = 6) ∨ (i.val = 4 ∧ j.val = 0) ∨ (i.val = 0 ∧ j.val = 6) ∨
-     (i.val = 6 ∧ j.val = 0) ∨ (i.val = 1 ∧ j.val = 3) ∨ (i.val = 3 ∧ j.val = 1) then 2
-  else if (i.val = 6 ∧ j.val = 2) ∨ (i.val = 0 ∧ j.val = 4) ∨ (i.val = 4 ∧ j.val = 2) ∨
-          (i.val = 2 ∧ j.val = 4) then -2
-  else 0
-
-private theorem w0Exact7_eq : matComm r2Model7 b2Exact7 = w0Exact7 := by
-  funext i j; revert i j; decide
+private def w0Model7 : Mat 7 :=
+  matComm r2Model7 (matComm r1Model7 (matComm l0Model7 (matSub l0Model7 r0Model7)))
 
 private def dModel7 : Mat 7 :=
-  matSub (matSmul 4 w0Exact7) (matComm r2Model7 (matComm r2Model7 w0Exact7))
+  matSub (matSmul 4 w0Model7) (matComm r2Model7 (matComm r2Model7 w0Model7))
 
 private theorem dModel7_cross_spec (i j : Fin 7)
     (h : i = ⟨1, by decide⟩ ∨ i = ⟨3, by decide⟩ ∨ j = ⟨1, by decide⟩ ∨ j = ⟨3, by decide⟩) :
@@ -1882,3 +1866,4 @@ private theorem dModel7_cross_spec (i j : Fin 7)
   · revert i; decide
 
 -- === [RANKJUMP-BLOCK 23F END] ===
+ 
