@@ -3341,7 +3341,7 @@ private theorem eqCrossTerm_mem_span (n : Nat) (hn : 4 ≤ n)
       funext i j; dsimp only [eqCrossTerm, matSmul, elemSym, matAdd, elemE]
       by_cases h1 : i = r ∧ j = c
       · have h2 : ¬(i = c ∧ j = r) := fun h => hrc (h1.1.symm.trans h.1)
-        rw [ite_eq_left h1, ite_eq_right h2, ite_eq_left' h1 (1 : Int) 0, ite_eq_right' h2 (1 : Int) 0]; omega
+        rw [ite_eq_left h1, ite_eq_right h2, ite_eq_left' h1 (1 : Int) 0]; omega
       · by_cases h2 : i = c ∧ j = r
         · rw [ite_eq_right h1, ite_eq_left h2, ite_eq_right' h1 (1 : Int) 0, ite_eq_left' h2 (1 : Int) 0]; omega
         · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right' h1 (1 : Int) 0, ite_eq_right' h2 (1 : Int) 0]; omega
@@ -3350,7 +3350,7 @@ private theorem eqCrossTerm_mem_span (n : Nat) (hn : 4 ≤ n)
       funext i j; dsimp only [eqCrossTerm, matSmul, elemSkew, matSub, elemE]
       by_cases h1 : i = r ∧ j = c
       · have h2 : ¬(i = c ∧ j = r) := fun h => hrc (h1.1.symm.trans h.1)
-        rw [ite_eq_left h1, ite_eq_right h2, ite_eq_left' h1 (1 : Int) 0, ite_eq_right' h2 (1 : Int) 0]; omega
+        rw [ite_eq_left h1, ite_eq_right h2, ite_eq_left' h1 (1 : Int) 0]; omega
       · by_cases h2 : i = c ∧ j = r
         · rw [ite_eq_right h1, ite_eq_left h2, ite_eq_right' h1 (1 : Int) 0, ite_eq_left' h2 (1 : Int) 0]; omega
         · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right' h1 (1 : Int) 0, ite_eq_right' h2 (1 : Int) 0]; omega
