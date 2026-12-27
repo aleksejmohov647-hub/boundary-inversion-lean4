@@ -2965,16 +2965,17 @@ private theorem compressedR_side_block_diag (n : Nat) (k : Fin n) (hk : k.val + 
 
 -- === [RANKJUMP-BLOCK 26-2-1 START: Очистка экватора stripEq и связь с liftLower + liftUpper] ===
 
-def isEqIdx (n : Nat) (i : WorkIdx (n + 1)) : Bool :=
+def isEqIdx (n : Nat) (hn : 4 ≤ n) (i : WorkIdx (n + 1)) : Bool :=
   decide (i = eqLowIdx n (by omega) ∨ i = eqHighIdx n (by omega))
 
-def stripEq (n : Nat) (M : WorkMat (n + 1)) : WorkMat (n + 1) :=
-  fun i j => if isEqIdx n i || isEqIdx n j then 0 else M i j
+def stripEq (n : Nat) (hn : 4 ≤ n) (M : IntMat (workDim (n + 1))) : IntMat (workDim (n + 1)) :=
+  fun i j => if isEqIdx n hn i || isEqIdx n hn j then 0 else M i j
 
-private theorem lift_zero_on_eq (n : Nat) (A : WorkMat n) {p q : WorkIdx (n + 1)}
+private theorem lift_zero_on_eq (n : Nat) (hn : 4 ≤ n) (A : IntMat (workDim n)) {p q : WorkIdx (n + 1)}
     (hpq : p = eqLowIdx n (by omega) ∨ p = eqHighIdx n (by omega) ∨
            q = eqLowIdx n (by omega) ∨ q = eqHighIdx n (by omega)) :
     liftLower A p q = 0 ∧ liftUpper A p q = 0 := by
+  have hp := sixteen_le_two_pow hn
   dsimp only [liftLower, liftUpper, workDim]
   refine ⟨?_, ?_⟩
   · split <;> split <;> try rfl
@@ -2985,10 +2986,10 @@ private theorem lift_zero_on_eq (n : Nat) (A : WorkMat n) {p q : WorkIdx (n + 1)
       dsimp only [eqLowIdx, eqHighIdx] at hv <;> omega
 
 private theorem stripEq_compressedL_eq_lift (n : Nat) (hn : 4 ≤ n) (k : Fin n) (hk : k.val + 1 < n) :
-    stripEq n (compressedL (slTwistCochain (n + 1)) ⟨k.val + 1, by omega⟩) =
+    stripEq n hn (compressedL (slTwistCochain (n + 1)) ⟨k.val + 1, by omega⟩) =
       matAdd (liftLower (compressedL (slTwistCochain n) k)) (liftUpper (compressedL (slTwistCochain n) k)) := by
   funext i j; dsimp only [stripEq, matAdd]
-  by_cases heq : isEqIdx n i || isEqIdx n j
+  by_cases heq : isEqIdx n hn i || isEqIdx n hn j
   · rw [if_pos heq]
     have hcases : i = eqLowIdx n (by omega) ∨ i = eqHighIdx n (by omega) ∨
         j = eqLowIdx n (by omega) ∨ j = eqHighIdx n (by omega) := by
@@ -2996,7 +2997,7 @@ private theorem stripEq_compressedL_eq_lift (n : Nat) (hn : 4 ≤ n) (k : Fin n)
       rcases Bool.or_eq_true_iff.mp heq with hi | hj
       · rcases of_decide_eq_true hi with h | h; exact Or.inl h; exact Or.inr (Or.inl h)
       · rcases of_decide_eq_true hj with h | h; exact Or.inr (Or.inr (Or.inl h)); exact Or.inr (Or.inr (Or.inr h))
-    obtain ⟨hl, hu⟩ := lift_zero_on_eq n (compressedL (slTwistCochain n) k) hcases
+    obtain ⟨hl, hu⟩ := lift_zero_on_eq n hn (compressedL (slTwistCochain n) k) hcases
     rw [hl, hu]; rfl
   · rw [if_neg heq]; dsimp only [isEqIdx] at heq
     have hni : decide (i = eqLowIdx n (by omega) ∨ i = eqHighIdx n (by omega)) = false := by
@@ -3004,10 +3005,7 @@ private theorem stripEq_compressedL_eq_lift (n : Nat) (hn : 4 ≤ n) (k : Fin n)
     have hnj : decide (j = eqLowIdx n (by omega) ∨ j = eqHighIdx n (by omega)) = false := by
       cases h : decide (j = eqLowIdx n (by omega) ∨ j = eqHighIdx n (by omega)) <;> simp_all
     have hi2 := of_decide_eq_false hni; have hj2 := of_decide_eq_false hnj
-    exact compressedL_sl_split_off_eq n hn k hk i j
+    exact compressedL_sl_split_off_eq n k hk i j
       (fun h => hi2 (Or.inl h)) (fun h => hi2 (Or.inr h)) (fun h => hj2 (Or.inl h)) (fun h => hj2 (Or.inr h))
 
 -- === [RANKJUMP-BLOCK 26-2-1 END] ===
-
-
-
