@@ -1888,4 +1888,31 @@ private theorem sym53DefectMat_col_zero (n : Nat) (hn : 4 ≤ n)
     (matComm_block7_col_zero _ _ (compressedR_block7_col_zero ⟨2, by omega⟩ (by dsimp only; omega))
       (compressedR_block7_col_zero ⟨1, by omega⟩ (by dsimp only; omega))) k j hk hj
 
--- === [RANKJUMP-BLOCK 23G-1 END] ===
+-- === [RANKJUMP-BLOCK 23G-2 START: Проекция sym53DefectMat на 7x7 блок {0..6}] ===
+
+private theorem sym53DefectMat_block7_val (n : Nat) (hn : 4 ≤ n) (i j : Fin 7) :
+    let hm : 7 ≤ workDim n := by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega
+    sym53DefectMat n hn ⟨i.val, Nat.lt_of_lt_of_le i.isLt hm⟩
+      ⟨j.val, Nat.lt_of_lt_of_le j.isLt hm⟩ = sym53Model7 i j := by
+  intro hm; dsimp only [sym53DefectMat, sym53Model7]
+  have hR1 : ∀ p q : Fin 7, compressedR (slTwistCochain n) ⟨1, by omega⟩
+      ⟨p.val, Nat.lt_of_lt_of_le p.isLt hm⟩ ⟨q.val, Nat.lt_of_lt_of_le q.isLt hm⟩ = r1Model7 p q :=
+    fun p q => compressedR_block7_val hn ⟨1, by omega⟩ p q
+  have hR2 : ∀ p q : Fin 7, compressedR (slTwistCochain n) ⟨2, by omega⟩
+      ⟨p.val, Nat.lt_of_lt_of_le p.isLt hm⟩ ⟨q.val, Nat.lt_of_lt_of_le q.isLt hm⟩ = r2Model7 p q :=
+    fun p q => compressedR_block7_val hn ⟨2, by omega⟩ p q
+  have hR21 : ∀ p q : Fin 7,
+      matComm (compressedR (slTwistCochain n) ⟨2, by omega⟩)
+              (compressedR (slTwistCochain n) ⟨1, by omega⟩)
+        ⟨p.val, Nat.lt_of_lt_of_le p.isLt hm⟩ ⟨q.val, Nat.lt_of_lt_of_le q.isLt hm⟩ =
+      matComm r2Model7 r1Model7 p q :=
+    fun p q => matComm_block7_restrict hm _ _ r2Model7 r1Model7
+      (compressedR_block7_row_zero ⟨2, by omega⟩ (by dsimp only; omega))
+      (compressedR_block7_row_zero ⟨1, by omega⟩ (by dsimp only; omega)) hR2 hR1 p q
+  exact matComm_block7_restrict hm _ _ r2Model7 (matComm r2Model7 r1Model7)
+    (compressedR_block7_row_zero ⟨2, by omega⟩ (by dsimp only; omega))
+    (matComm_block7_row_zero _ _ (compressedR_block7_row_zero ⟨2, by omega⟩ (by dsimp only; omega))
+      (compressedR_block7_row_zero ⟨1, by omega⟩ (by dsimp only; omega))) hR2 hR21 i j
+
+-- === [RANKJUMP-BLOCK 23G-2 END] ===
+
