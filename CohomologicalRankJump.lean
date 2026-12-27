@@ -2146,8 +2146,7 @@ theorem ite_one_zero_mul (P Q : Prop) [Decidable P] [Decidable Q] :
   by_cases hP : P
   · by_cases hQ : Q
     · rw [ite_eq_left hP, ite_eq_left hQ, ite_eq_left ⟨hP, hQ⟩]; rfl
-    · rw [ite_eq_left hP, ite_eq_right hQ, ite_eq_right (fun h => hQ h.2)]; rfl
-  · rw [ite_eq_right hP, ite_eq_right (fun h => hP h.1), Int.zero_mul]
+    · rw [ite_eq_left hP, ite_eq_right hQ, ite_eq_right (P := P ∧ Q) (fun h => hQ h.2)]; rfl
+  · rw [ite_eq_right hP, Int.zero_mul, ite_eq_right (P := P ∧ Q) (fun h => hP h.1)]
 
 -- === [RANKJUMP-BLOCK 24B-4 END] ===
-
