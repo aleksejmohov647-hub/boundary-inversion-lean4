@@ -3799,4 +3799,71 @@ private theorem stripEq_mem_span_of_axis_gen (n : Nat) (hn : 4 ≤ n)
       rw [ite_eq_right hhi, ite_eq_right hlo]
   rwa [← heq]
 
--- === [RANKJUMP-BLOCK 26-2-7-3B-2 END] ===
+
+-- === [RANKJUMP-BLOCK 26-2-8 START: Подъём пары генераторов liftLower + liftUpper в оболочку n + 1] ===
+
+private theorem axis0_side_block_diag (n : Nat) (hn : 4 ≤ n)
+    (M : WorkIdx (n + 1) → WorkIdx (n + 1) → Int)
+    (hsupp : ∀ i j : WorkIdx (n + 1), M i j ≠ 0 → ((1 <<< 0) ^^^ (j.val + 1)) = i.val + 1)
+    (i j : WorkIdx (n + 1)) (hside : isLowerSide n i ≠ isLowerSide n j) : M i j = 0 := by
+  by_cases h0 : M i j = 0; exact h0
+  exfalso; have hc := hsupp i j h0; dsimp only [isLowerSide] at hside
+  by_cases hi : i.val + 1 < 2 ^ n
+  · have hj : j.val + 1 < 2 ^ n := lt_two_pow_of_xor_lt_two_pow (by omega : 0 < n) (by rw [hc]; exact hi)
+    rw [decide_eq_true hi, decide_eq_true hj] at hside; exact hside rfl
+  · have hj : ¬(j.val + 1 < 2 ^ n) := fun hj => hi (by rw [← hc]; exact xor_lt_two_pow_of_shift_lt (by omega : 0 < n) hj)
+    rw [decide_eq_false hi, decide_eq_false hj] at hside; exact hside rfl
+
+private theorem lift_sum_compressedL_mem_span (n : Nat) (hn : 4 ≤ n)
+    (hlow : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v))
+    (hup : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedUpper u) (embedUpper v))
+    (k : Fin n) :
+    DyadicLieSpan (CompressedGen (slTwistCochain (n + 1)))
+      (matAdd (liftLower (compressedL (slTwistCochain n) k)) (liftUpper (compressedL (slTwistCochain n) k))) := by
+  let k' : Fin (n + 1) := ⟨k.val, Nat.lt_succ_of_lt k.isLt⟩
+  rw [← stripEq_compressedL_eq_lift n hn k]
+  refine stripEq_mem_span_of_axis_gen n hn hlow hup k (compressedL (slTwistCochain (n + 1)) k')
+    (DyadicLieSpan.of_gen (CompressedGen.left k'))
+    (fun i => by dsimp only [compressedL]; exact ite_eq_right (shiftLeft_xor_ne_self k'.val (i.val + 1)))
+    (fun i j => compressedL_entry_symm_or_skew (n + 1) k' i j)
+    (fun i j hne => by
+      dsimp only [compressedL, basisCubeIdx, workToCubeIdx, k'] at hne ⊢
+      by_cases hc : ((1 <<< k.val) ^^^ (j.val + 1)) = i.val + 1; exact hc; rw [ite_eq_right hc] at hne; exact absurd rfl hne)
+    (fun i j hside => ?_)
+  rcases Nat.eq_zero_or_pos k.val with hk0 | hkpos
+  · have hk_eq : k' = ⟨0, by omega⟩ := Fin.ext hk0
+    rw [hk_eq]; refine axis0_side_block_diag n hn _ (fun p q hpq => ?_) i j hside
+    dsimp only [compressedL, basisCubeIdx, workToCubeIdx] at hpq
+    by_cases hc : ((1 <<< 0) ^^^ (q.val + 1)) = p.val + 1; exact hc; rw [ite_eq_right hc] at hpq; exact absurd rfl hpq
+  · obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hkpos)
+    have hkm : m < n := by have := k.isLt; omega
+    have hk_eq : k' = ⟨m + 1, by omega⟩ := Fin.ext hm
+    rw [hk_eq]; exact compressedL_side_block_diag n ⟨m, hkm⟩ (by omega) i j hside
+
+private theorem lift_sum_compressedR_mem_span (n : Nat) (hn : 4 ≤ n)
+    (hlow : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v))
+    (hup : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedUpper u) (embedUpper v))
+    (k : Fin n) :
+    DyadicLieSpan (CompressedGen (slTwistCochain (n + 1)))
+      (matAdd (liftLower (compressedR (slTwistCochain n) k)) (liftUpper (compressedR (slTwistCochain n) k))) := by
+  let k' : Fin (n + 1) := ⟨k.val, Nat.lt_succ_of_lt k.isLt⟩
+  rw [← stripEq_compressedR_eq_lift n hn k]
+  refine stripEq_mem_span_of_axis_gen n hn hlow hup k (compressedR (slTwistCochain (n + 1)) k')
+    (DyadicLieSpan.of_gen (CompressedGen.right k'))
+    (fun i => by dsimp only [compressedR]; exact ite_eq_right (fun h => shiftLeft_xor_ne_self k'.val (i.val + 1) ((Nat.xor_comm _ _).trans h)))
+    (fun i j => compressedR_entry_symm_or_skew (n + 1) k' i j)
+    (fun i j hne => by
+      dsimp only [compressedR, basisCubeIdx, workToCubeIdx, k'] at hne ⊢
+      by_cases hc : ((j.val + 1) ^^^ (1 <<< k.val)) = i.val + 1; exact (Nat.xor_comm _ _).trans hc; rw [ite_eq_right hc] at hne; exact absurd rfl hne)
+    (fun i j hside => ?_)
+  rcases Nat.eq_zero_or_pos k.val with hk0 | hkpos
+  · have hk_eq : k' = ⟨0, by omega⟩ := Fin.ext hk0
+    rw [hk_eq]; refine axis0_side_block_diag n hn _ (fun p q hpq => ?_) i j hside
+    dsimp only [compressedR, basisCubeIdx, workToCubeIdx] at hpq
+    by_cases hc : ((q.val + 1) ^^^ (1 <<< 0)) = p.val + 1; exact (Nat.xor_comm _ _).trans hc; rw [ite_eq_right hc] at hpq; exact absurd rfl hpq
+  · obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hkpos)
+    have hkm : m < n := by have := k.isLt; omega
+    have hk_eq : k' = ⟨m + 1, by omega⟩ := Fin.ext hm
+    rw [hk_eq]; exact compressedR_side_block_diag n ⟨m, hkm⟩ (by omega) i j hside
+
+-- === [RANKJUMP-BLOCK 26-2-8 END] ===
