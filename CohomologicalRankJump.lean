@@ -3991,6 +3991,62 @@ private theorem restrictTopLeft_compressedR_eq_coreR15 {n d : Nat} (hn : 4 ≤ n
     exact slTwistCochain_eq_four hn _ _ (by have := j.isLt; omega) (one_shiftLeft_lt16 b.isLt)
   · rw [ite_eq_right heq, ite_eq_right heq]
 
--- === [RANKJUMP-BLOCK 27-2B END] ===
+-- === [RANKJUMP-BLOCK 27-2C START: Подъём ядра CoreGen4_15 для n = 4 (d = 14) и n ≥ 5 (d = 15)] ===
+
+private theorem core14_pureLieSpan_to_span4 {A : Mat 14}
+    (hA : PureLieSpan (CoreGen4_15 14 (by decide)) A) :
+    DyadicLieSpan (CompressedGen (slTwistCochain 4)) A := by
+  induction hA with
+  | of_gen hg =>
+    cases hg with
+    | genL a =>
+      have heq : coreL15 14 (by decide) a = compressedL (slTwistCochain 4) a := by
+        funext i j; dsimp only [coreL15, compressedL, basisCubeIdx, workToCubeIdx]
+        by_cases hc : ((1 <<< a.val) ^^^ (j.val + 1)) = i.val + 1
+        · rw [ite_eq_left hc, ite_eq_left hc]
+          exact (congrArg (fun x => slTwistCochain 4 x _) (Fin.ext rfl)).trans
+            (congrArg (slTwistCochain 4 _) (Fin.ext rfl))
+        · rw [ite_eq_right hc, ite_eq_right hc]
+      rw [heq]; exact DyadicLieSpan.of_gen (CompressedGen.left a)
+    | genR b =>
+      have heq : coreR15 14 (by decide) b = compressedR (slTwistCochain 4) b := by
+        funext i j; dsimp only [coreR15, compressedR, basisCubeIdx, workToCubeIdx]
+        by_cases hc : ((j.val + 1) ^^^ (1 <<< b.val)) = i.val + 1
+        · rw [ite_eq_left hc, ite_eq_left hc]
+          exact (congrArg (fun x => slTwistCochain 4 x _) (Fin.ext rfl)).trans
+            (congrArg (slTwistCochain 4 _) (Fin.ext rfl))
+        · rw [ite_eq_right hc, ite_eq_right hc]
+      rw [heq]; exact DyadicLieSpan.of_gen (CompressedGen.right b)
+  | add _ _ ih1 ih2 => exact DyadicLieSpan.add ih1 ih2
+  | smul c _ ih => exact DyadicLieSpan.smul c ih
+  | comm _ _ ih1 ih2 => exact DyadicLieSpan.comm ih1 ih2
+
+private theorem lift_coreGen4_15_exists {n : Nat} (hn : 5 ≤ n) {A : Mat 15}
+    (hA : PureLieSpan (CoreGen4_15 15 (Nat.le_refl 15)) A) :
+    have hd15 : 15 ≤ workDim n := by
+      have hp32 : 32 ≤ 2 ^ n := Nat.pow_le_pow_right (by decide : 1 ≤ 2) hn
+      dsimp only [workDim]; omega
+    ∃ M : Mat (workDim n), DyadicLieSpan (CompressedGen (slTwistCochain n)) M ∧
+      IsTopLeftBlock 15 M ∧ restrictTopLeft hd15 M = A := by
+  intro hd15
+  refine lift_pureLieSpan_exists hd15 _ (CoreGen4_15 15 (Nat.le_refl 15)) (fun G hG => ?_) hA
+  cases hG with
+  | genL a =>
+    let a' : Fin n := ⟨a.val, Nat.lt_of_lt_of_le a.isLt (by omega)⟩
+    refine ⟨compressedL (slTwistCochain n) a', CompressedGen.left a',
+      fun i j hsep => axis_shift_subcube_off_diag_zero (m := 4) a.isLt _ (fun p q hpq => ?_) i j hsep,
+      restrictTopLeft_compressedL_eq_coreL15 (by omega) hd15 (Nat.le_refl 15) a⟩
+    dsimp only [compressedL, basisCubeIdx, workToCubeIdx, a'] at hpq
+    by_cases hc : ((1 <<< a.val) ^^^ (q.val + 1)) = p.val + 1; exact hc; rw [ite_eq_right hc] at hpq; exact absurd rfl hpq
+  | genR b =>
+    let b' : Fin n := ⟨b.val, Nat.lt_of_lt_of_le b.isLt (by omega)⟩
+    refine ⟨compressedR (slTwistCochain n) b', CompressedGen.right b',
+      fun i j hsep => axis_shift_subcube_off_diag_zero (m := 4) b.isLt _ (fun p q hpq => ?_) i j hsep,
+      restrictTopLeft_compressedR_eq_coreR15 (by omega) hd15 (Nat.le_refl 15) b⟩
+    dsimp only [compressedR, basisCubeIdx, workToCubeIdx, b'] at hpq
+    by_cases hc : ((q.val + 1) ^^^ (1 <<< b.val)) = p.val + 1; exact (Nat.xor_comm _ _).trans hc; rw [ite_eq_right hc] at hpq; exact absurd rfl hpq
+
+-- === [RANKJUMP-BLOCK 27-2C END] ===
+
 
 
