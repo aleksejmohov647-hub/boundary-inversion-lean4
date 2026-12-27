@@ -2420,12 +2420,12 @@ private theorem sub_two_and_seven {n : Nat} (hn : 4 ≤ n) :
   · rw [Nat.testBit_eq_decide_div_mod_eq]
     have ht : decide (((2 ^ n - 2) / 2 ^ 2) % 2 = 1) = true := decide_eq_true (by omega)
     rw [ht]; decide
-  · have hlt : 6 < 2 ^ k := Nat.lt_of_lt_of_le (by decide : 6 < 2 ^ 3)
+  · have hlt7 : 7 < 2 ^ k := Nat.lt_of_lt_of_le (by decide : 7 < 2 ^ 3)
       (Nat.pow_le_pow_right (by decide : 1 ≤ 2) hk3)
     have h7k : (7 : Nat).testBit k = false := by
-      rw [Nat.testBit_eq_decide_div_mod_eq, Nat.div_eq_of_lt (by omega : 7 < 2 ^ k)]; rfl
+      rw [Nat.testBit_eq_decide_div_mod_eq, Nat.div_eq_of_lt hlt7]; rfl
     have h6k : (6 : Nat).testBit k = false := by
-      rw [Nat.testBit_eq_decide_div_mod_eq, Nat.div_eq_of_lt hlt]; rfl
+      rw [Nat.testBit_eq_decide_div_mod_eq, Nat.div_eq_of_lt (by omega : 6 < 2 ^ k)]; rfl
     rw [h7k, h6k, Bool.and_false]
 
 private theorem slTwistCochain_one_sub_two {n : Nat} (hn : 4 ≤ n) :
@@ -2434,3 +2434,4 @@ private theorem slTwistCochain_one_sub_two {n : Nat} (hn : 4 ≤ n) :
   rw [slTwistCochain_mod8]; dsimp only; rw [sub_two_and_seven hn]; decide
 
 -- === [RANKJUMP-BLOCK 25-2A END] ===
+
