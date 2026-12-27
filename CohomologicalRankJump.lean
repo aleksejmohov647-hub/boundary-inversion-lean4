@@ -3544,6 +3544,7 @@ private theorem axis_shift_subcube_zero {n m k : Nat} (hk : k < m)
       · have hj_lt : j.val + 1 < 2 ^ m := by have _ := hpow; omega
         have hi_lt : ((1 <<< k) ^^^ (j.val + 1)) < 2 ^ m := xor_lt_two_pow_of_shift_lt hk hj_lt
         exact hi (by have _ := hpow; omega)
-      · exact hout ⟨hi, hj⟩
+      · exact hout (fun h => hj h.2)
 
 -- === [RANKJUMP-BLOCK 27-1B END] ===
+
