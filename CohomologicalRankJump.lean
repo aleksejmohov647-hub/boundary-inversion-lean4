@@ -2722,4 +2722,60 @@ private theorem compressedL_axis0_uhigh_off_eq (n : Nat) (hn : 4 ≤ n) :
     rw [Nat.xor_comm (1 <<< 0) (2 ^ n + 1), (by decide : (1 <<< 0 : Nat) = 1), hxor2] at hc
     exact hie (Fin.ext (by dsimp only [ehigh, eqHighIdx]; omega))
 
--- === [RANKJUMP-BLOCK 25-4B-1 END] ===
+-- === [RANKJUMP-BLOCK 25-4B-2 START: Диагональный базис верхнего слоя из hlow и hup] ===
+
+private theorem matComm_elemDiag_elemSkew_cross {m : Nat} (p q r : Fin m)
+    (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r) :
+    matComm (elemDiag p q) (elemSkew p r) = elemSym p r := by
+  dsimp only [matComm, elemDiag, elemSkew]
+  rw [matMul_sub_left (elemE p p) (elemE q q) (matSub (elemE p r) (elemE r p)),
+      matMul_sub_right (elemE p p) (elemE p r) (elemE r p),
+      matMul_sub_right (elemE q q) (elemE p r) (elemE r p),
+      matMul_sub_left (elemE p r) (elemE r p) (matSub (elemE p p) (elemE q q)),
+      matMul_sub_right (elemE p r) (elemE p p) (elemE q q),
+      matMul_sub_right (elemE r p) (elemE p p) (elemE q q),
+      matMul_elemE_eq p p r, matMul_elemE_ne p p r p hpr,
+      matMul_elemE_ne q q p r hpq.symm, matMul_elemE_ne q q r p hqr.symm,
+      matMul_elemE_ne p r p p hpr.symm, matMul_elemE_ne p r q q hqr,
+      matMul_elemE_eq r p p, matMul_elemE_ne r p q q hpq]
+  funext i j; dsimp only [matAdd, matSub, elemSym]; omega
+
+theorem upper_elemDiag_of_hlow_hup (n : Nat) (hn : 4 ≤ n)
+    (hlow : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v))
+    (hup : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedUpper u) (embedUpper v))
+    (a b : WorkIdx n) :
+    DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) (elemDiag (embedUpper a) (embedUpper b)) := by
+  let z₀ : WorkIdx n := ⟨0, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+  let a₁ : WorkIdx n := ⟨1, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+  have hz₀_a₁ : z₀ ≠ a₁ := by intro h; have := congrArg Fin.val h; dsimp only [z₀, a₁] at this; omega
+  have hH₀ := lower_elemDiag_of_hlow n hn hlow z₀ a₁ hz₀_a₁
+  have hbr := build_interlayer_bridge_succ n hn hlow hup
+  have hcross : ∀ x : WorkIdx n, DyadicLieSpan (CompressedGen (slTwistCochain (n + 1)))
+      (elemDiag (embedLower z₀) (embedUpper x)) := by
+    intro x
+    have hsk : DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower z₀) (embedUpper x) := by
+      by_cases hxz : x = z₀
+      · have hgoal : elemSkew (embedLower z₀) (embedUpper x) = elemSkew (embedLower z₀) (embedUpper z₀) :=
+          congrArg (fun u => elemSkew (embedLower z₀) (embedUpper u)) hxz
+        rwa [hgoal]
+      · have hc := DyadicLieSpan.comm hbr (hup z₀ x)
+        rwa [comm_elemSkew_chain (embedLower z₀) (embedUpper z₀) (embedUpper x)
+          (embedLower_ne_embedUpper z₀ z₀) (embedLower_ne_embedUpper z₀ x)
+          (fun h => hxz (embedUpper_inj h).symm)] at hc
+    have hsym := DyadicLieSpan.comm hH₀ hsk
+    rw [matComm_elemDiag_elemSkew_cross (embedLower z₀) (embedLower a₁) (embedUpper x)
+      (fun h => hz₀_a₁ (embedLower_inj h)) (embedLower_ne_embedUpper z₀ x)
+      (embedLower_ne_embedUpper a₁ x)] at hsym
+    have hd2 := DyadicLieSpan.smul (-1) (DyadicLieSpan.comm hsym hsk)
+    rw [comm_elemSym_elemSkew_diag (embedLower z₀) (embedUpper x) (embedLower_ne_embedUpper z₀ x)] at hd2
+    have hpos : matSmul (-1) (matSmul (-2) (elemDiag (embedLower z₀) (embedUpper x))) =
+        matSmul 2 (elemDiag (embedLower z₀) (embedUpper x)) := by funext i j; dsimp only [matSmul]; omega
+    rw [hpos] at hd2; exact DyadicLieSpan.div2 hd2
+  have hdiff := DyadicLieSpan.add (hcross b) (DyadicLieSpan.smul (-1) (hcross a))
+  have heq : matAdd (elemDiag (embedLower z₀) (embedUpper b))
+      (matSmul (-1) (elemDiag (embedLower z₀) (embedUpper a))) =
+      elemDiag (embedUpper a) (embedUpper b) := by funext i j; dsimp only [matAdd, matSmul, elemDiag, matSub]; omega
+  rwa [heq] at hdiff
+
+-- === [RANKJUMP-BLOCK 25-4B-2 END] ===
+
