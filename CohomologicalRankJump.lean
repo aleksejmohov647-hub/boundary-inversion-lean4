@@ -3751,4 +3751,46 @@ private theorem restrictTopLeft_compressedL_eq_coreL {n d : Nat} (hn : 4 ≤ n)
     exact slTwistCochain_eq_four hn (1 <<< a.val) (j.val + 1) (one_shiftLeft_lt16 a.isLt) (by have := j.isLt; omega)
   · rw [ite_eq_right heq, ite_eq_right heq]
 
--- === [RANKJUMP-BLOCK 27-2A END] ===
+-- === [RANKJUMP-BLOCK 27-2B START: Ограничение R_b и перенос PureLieSpan (CoreGen4 14) на все n ≥ 4] ===
+
+private theorem restrictTopLeft_compressedR_eq_coreR {n d : Nat} (hn : 4 ≤ n)
+    (hd : d ≤ workDim n) (hd14 : d ≤ 14) (b : Fin 4) :
+    restrictTopLeft hd (compressedR (slTwistCochain n) ⟨b.val, Nat.lt_of_lt_of_le b.isLt hn⟩) =
+    coreR d hd14 b := by
+  funext i j; dsimp only [restrictTopLeft, compressedR, coreR, basisCubeIdx, workToCubeIdx]
+  by_cases heq : ((j.val + 1) ^^^ (1 <<< b.val)) = i.val + 1
+  · have heq' : ((1 <<< b.val) ^^^ (j.val + 1)) = i.val + 1 := (Nat.xor_comm _ _).trans heq
+    rw [ite_eq_left heq, ite_eq_left heq']
+    exact slTwistCochain_eq_four hn (j.val + 1) (1 <<< b.val) (by have := j.isLt; omega) (one_shiftLeft_lt16 b.isLt)
+  · have heq' : ((1 <<< b.val) ^^^ (j.val + 1)) ≠ i.val + 1 := fun h => heq ((Nat.xor_comm _ _).trans h)
+    rw [ite_eq_right heq, ite_eq_right heq']
+
+private theorem lift_coreGen4_14_exists {n : Nat} (hn : 4 ≤ n) {A : Mat 14}
+    (hA : PureLieSpan (CoreGen4 14 (Nat.le_refl 14)) A) :
+    have hd14 : 14 ≤ workDim n := by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega
+    ∃ M : Mat (workDim n), DyadicLieSpan (CompressedGen (slTwistCochain n)) M ∧
+      IsTopLeftBlock 14 M ∧ restrictTopLeft hd14 M = A := by
+  intro hd14
+  refine lift_pureLieSpan_exists hd14 _ (CoreGen4 14 (Nat.le_refl 14)) (fun G hG => ?_) hA
+  cases hG with
+  | genL a =>
+    let a' : Fin n := ⟨a.val, Nat.lt_of_lt_of_le a.isLt hn⟩
+    refine ⟨compressedL (slTwistCochain n) a', CompressedGen.left a', ?_,
+      restrictTopLeft_compressedL_eq_coreL hn hd14 (Nat.le_refl 14) a⟩
+    exact axis_shift_subcube_off_diag_zero (m := 4) a.isLt _ (fun i j hij => by
+      dsimp only [compressedL, basisCubeIdx, workToCubeIdx, a'] at hij
+      by_cases hc : ((1 <<< a.val) ^^^ (j.val + 1)) = i.val + 1
+      · exact hc
+      · rw [ite_eq_right hc] at hij; exact absurd rfl hij)
+  | genR b =>
+    let b' : Fin n := ⟨b.val, Nat.lt_of_lt_of_le b.isLt hn⟩
+    refine ⟨compressedR (slTwistCochain n) b', CompressedGen.right b', ?_,
+      restrictTopLeft_compressedR_eq_coreR hn hd14 (Nat.le_refl 14) b⟩
+    exact axis_shift_subcube_off_diag_zero (m := 4) b.isLt _ (fun i j hij => by
+      dsimp only [compressedR, basisCubeIdx, workToCubeIdx, b'] at hij
+      by_cases hc : ((j.val + 1) ^^^ (1 <<< b.val)) = i.val + 1
+      · exact (Nat.xor_comm _ _).trans hc
+      · rw [ite_eq_right hc] at hij; exact absurd rfl hij)
+
+-- === [RANKJUMP-BLOCK 27-2B END] ===
+
