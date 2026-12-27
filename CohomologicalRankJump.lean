@@ -2930,10 +2930,10 @@ private theorem nat_xor_lt_two_pow_of_lt {n x y : Nat} (hx : x < 2 ^ n) (hy : y 
     rw [Nat.testBit_shiftRight, Nat.testBit_xor,
         Nat.testBit_eq_decide_div_mod_eq, Nat.div_eq_of_lt hx',
         Nat.testBit_eq_decide_div_mod_eq, Nat.div_eq_of_lt hy',
-        Nat.testBit_eq_decide_div_mod_eq, Nat.div_eq_of_lt (Nat.pow_pos (by decide : 0 < 2))]; rfl
+        Nat.testBit_eq_decide_div_mod_eq, Nat.div_eq_of_lt (Nat.pow_pos (n := k) (by decide : 0 < 2))]; rfl
   rw [Nat.shiftRight_eq_div_pow] at hsr
   have hdm := Nat.div_add_mod (x ^^^ y) (2 ^ n)
-  have hml := Nat.mod_lt (x ^^^ y) (Nat.pow_pos (by decide : 0 < 2))
+  have hml := Nat.mod_lt (x ^^^ y) (Nat.pow_pos (n := n) (by decide : 0 < 2))
   rw [hsr] at hdm; omega
 
 private theorem xor_shift_preserves_lowerSide (n : Nat) (k : Fin n) (hk : k.val + 1 < n)
@@ -2964,4 +2964,3 @@ private theorem compressedR_side_block_diag (n : Nat) (k : Fin n) (hk : k.val + 
   exact absurd (xor_shift_preserves_lowerSide n k hk ((Nat.xor_comm _ _).trans hc)) hside
 
 -- === [RANKJUMP-BLOCK 26-1 END] ===
-
