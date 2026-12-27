@@ -3426,6 +3426,47 @@ private theorem eq_row_xor_bounds (n : Nat) (hn : 4 ≤ n) (k : Fin n)
     have _ := hp16; have _ := hx_bound
     omega
 
+-- === [RANKJUMP-BLOCK 26-2-7-3A-2 START: Существование и принадлежность eqCrossTerm для экваториальной строки] ===
+
+private theorem eq_row_crossTerm_mem_span (n : Nat) (hn : 4 ≤ n)
+    (hlow : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v))
+    (hup : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedUpper u) (embedUpper v))
+    (k : Fin n) (M : WorkIdx (n + 1) → WorkIdx (n + 1) → Int)
+    (hsym_or_skew : ∀ i j : WorkIdx (n + 1), M j i = M i j ∨ M j i = - M i j)
+    (hsupport : ∀ i j : WorkIdx (n + 1), M i j ≠ 0 → ((1 <<< k.val) ^^^ (j.val + 1)) = i.val + 1)
+    (hblock : ∀ i j : WorkIdx (n + 1), isLowerSide n i ≠ isLowerSide n j → M i j = 0)
+    {r : WorkIdx (n + 1)} (hr : isEqIdx n hn r = true) :
+    ∃ c : WorkIdx (n + 1), (∀ j : WorkIdx (n + 1), j ≠ c → M r j = 0) ∧
+      DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) (eqCrossTerm M r c) := by
+  obtain ⟨hx_ne, hx_lt⟩ := eq_row_xor_bounds n hn k hr
+  let c : WorkIdx (n + 1) := ⟨((1 <<< k.val) ^^^ (r.val + 1)) - 1, hx_lt⟩
+  refine ⟨c, axis_shift_unique_col k M hsupport r hx_lt, ?_⟩
+  by_cases hrc : r = c
+  · have hrc_val := congrArg Fin.val hrc
+    dsimp only [c] at hrc_val
+    have hx_eq : ((1 <<< k.val) ^^^ (r.val + 1)) = r.val + 1 := by
+      have _ := hx_ne; omega
+    exact absurd hx_eq (shiftLeft_xor_ne_self k.val (r.val + 1))
+  · by_cases hz : M r c = 0
+    · have hp16 : 16 ≤ 2 ^ n := sixteen_le_two_pow hn
+      have hbr := build_eq_low_bridge_succ n hn hlow
+      dsimp only [DyadicSkewReach] at hbr
+      have hzero : eqCrossTerm M r c =
+          matSmul 0 (elemSkew (eqLowIdx n (by omega)) (embedLower ⟨2 ^ n - 3, by show 2 ^ n - 3 < 2 ^ n - 2; have _ := hp16; omega⟩)) := by
+        funext i j; dsimp only [eqCrossTerm, matSmul]
+        by_cases h1 : i = r ∧ j = c
+        · rw [ite_eq_left h1, hz]; omega
+        · by_cases h2 : i = c ∧ j = r
+          · rw [ite_eq_right h1, ite_eq_left h2]
+            rcases hsym_or_skew r c with hpos | hneg
+            · rw [hpos, hz]; omega
+            · rw [hneg, hz]; omega
+          · rw [ite_eq_right h1, ite_eq_right h2]; omega
+      rw [hzero]; exact DyadicLieSpan.smul 0 hbr
+    · by_cases hside : isLowerSide n c = isLowerSide n r
+      · exact eqCrossTerm_mem_span n hn hlow hup M hr hrc hside (hsym_or_skew r c)
+      · exact absurd (hblock r c (Ne.symm hside)) hz
+
 -- === [RANKJUMP-BLOCK 26-2-7-3B-1 START: Одношаговый экваториальный вычет и сохранение инвариантов оси] ===
 
 private theorem sub_eqCrossTerm_mem_span (n : Nat) (hn : 4 ≤ n)
