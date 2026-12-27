@@ -2735,7 +2735,7 @@ private theorem matComm_elemDiag_elemSkew_cross {m : Nat} (p q r : Fin m)
       matMul_sub_right (elemE p r) (elemE p p) (elemE q q),
       matMul_sub_right (elemE r p) (elemE p p) (elemE q q),
       matMul_elemE_eq p p r, matMul_elemE_ne p p r p hpr,
-      matMul_elemE_ne q q p r hpq.symm, matMul_elemE_ne q q r p hqr.symm,
+      matMul_elemE_ne q q p r hpq.symm, matMul_elemE_ne q q r p hqr,
       matMul_elemE_ne p r p p hpr.symm, matMul_elemE_ne p r q q hqr,
       matMul_elemE_eq r p p, matMul_elemE_ne r p q q hpq]
   funext i j; dsimp only [matAdd, matSub, elemSym]; omega
@@ -2754,6 +2754,7 @@ theorem upper_elemDiag_of_hlow_hup (n : Nat) (hn : 4 ≤ n)
       (elemDiag (embedLower z₀) (embedUpper x)) := by
     intro x
     have hsk : DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower z₀) (embedUpper x) := by
+      dsimp only [DyadicSkewReach] at hbr ⊢
       by_cases hxz : x = z₀
       · have hgoal : elemSkew (embedLower z₀) (embedUpper x) = elemSkew (embedLower z₀) (embedUpper z₀) :=
           congrArg (fun u => elemSkew (embedLower z₀) (embedUpper u)) hxz
@@ -2778,4 +2779,3 @@ theorem upper_elemDiag_of_hlow_hup (n : Nat) (hn : 4 ≤ n)
   rwa [heq] at hdiff
 
 -- === [RANKJUMP-BLOCK 25-4B-2 END] ===
-
