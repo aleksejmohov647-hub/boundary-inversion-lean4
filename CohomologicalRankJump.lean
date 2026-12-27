@@ -3322,6 +3322,41 @@ private theorem eq_skew_and_sym_of_same_side (n : Nat) (hn : 4 ≤ n)
     rw [matComm_elemDiag_elemSkew_self (eqHighIdx n (by omega)) c hrc] at hsym
     exact ⟨hsk, DyadicLieSpan.div2 hsym⟩
 
--- === [RANKJUMP-BLOCK 26-2-6 END] ===
+-- === [RANKJUMP-BLOCK 26-2-7-1 START: Однострочный экваториальный вычет eqCrossTerm] ===
+
+private def eqCrossTerm {m : Nat} (M : Fin m → Fin m → Int) (r c : Fin m) : Fin m → Fin m → Int :=
+  fun i j => if i = r ∧ j = c then M r c else if i = c ∧ j = r then M c r else 0
+
+private theorem eqCrossTerm_mem_span (n : Nat) (hn : 4 ≤ n)
+    (hlow : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v))
+    (hup : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedUpper u) (embedUpper v))
+    (M : WorkIdx (n + 1) → WorkIdx (n + 1) → Int)
+    {r c : WorkIdx (n + 1)} (hr : isEqIdx n hn r = true) (hrc : r ≠ c)
+    (hside : isLowerSide n c = isLowerSide n r)
+    (hsym_or_skew : M c r = M r c ∨ M c r = - M r c) :
+    DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) (eqCrossTerm M r c) := by
+  obtain ⟨hsk, hsym⟩ := eq_skew_and_sym_of_same_side n hn hlow hup hr hrc hside
+  rcases hsym_or_skew with hpos | hneg
+  · have heq : eqCrossTerm M r c = matSmul (M r c) (elemSym r c) := by
+      funext i j; dsimp only [eqCrossTerm, matSmul, elemSym, matAdd, elemE]
+      by_cases h1 : i = r ∧ j = c
+      · have h2 : ¬(i = c ∧ j = r) := fun h => hrc (h1.1.symm.trans h.1)
+        rw [ite_eq_left h1, ite_eq_right h2]; omega
+      · by_cases h2 : i = c ∧ j = r
+        · rw [ite_eq_right h1, ite_eq_left h2]; omega
+        · rw [ite_eq_right h1, ite_eq_right h2]; omega
+    rw [heq]; exact DyadicLieSpan.smul (M r c) hsym
+  · have heq : eqCrossTerm M r c = matSmul (M r c) (elemSkew r c) := by
+      funext i j; dsimp only [eqCrossTerm, matSmul, elemSkew, matSub, elemE]
+      by_cases h1 : i = r ∧ j = c
+      · have h2 : ¬(i = c ∧ j = r) := fun h => hrc (h1.1.symm.trans h.1)
+        rw [ite_eq_left h1, ite_eq_right h2]; omega
+      · by_cases h2 : i = c ∧ j = r
+        · rw [ite_eq_right h1, ite_eq_left h2]; omega
+        · rw [ite_eq_right h1, ite_eq_right h2]; omega
+    rw [heq]; exact DyadicLieSpan.smul (M r c) hsk
+
+-- === [RANKJUMP-BLOCK 26-2-7-1 END] ===
+
 
 
