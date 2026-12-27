@@ -1850,15 +1850,12 @@ private def r2Model7 : Mat 7 := fun i j =>
     if (((x3 &&& 1) &&& (y3 &&& 1)) ^^^ ((x3 &&& 1) &&& ((y3 >>> 1) &&& 1) &&& ((y3 >>> 2) &&& 1))) = 1 then -1 else 1
   else 0
 
-private def w0Model7 : Mat 7 :=
-  matComm r2Model7 (matComm r1Model7 (matComm l0Model7 (matSub l0Model7 r0Model7)))
-
 private def dModel7 : Mat 7 :=
-  matSub (matSmul 4 w0Model7) (matComm r2Model7 (matComm r2Model7 w0Model7))
+  matComm r2Model7 (matComm r1Model7 (matComm l0Model7 (matSub l0Model7 r0Model7)))
 
 private theorem dModel7_cross_spec (i j : Fin 7)
     (h : i = ⟨1, by decide⟩ ∨ i = ⟨3, by decide⟩ ∨ j = ⟨1, by decide⟩ ∨ j = ⟨3, by decide⟩) :
-    dModel7 i j = matSmul 6 (elemSym ⟨1, by decide⟩ ⟨3, by decide⟩) i j := by
+    dModel7 i j = matSmul 2 (elemSym ⟨1, by decide⟩ ⟨3, by decide⟩) i j := by
   rcases h with rfl | rfl | rfl | rfl
   · revert j; decide
   · revert j; decide
@@ -1866,4 +1863,3 @@ private theorem dModel7_cross_spec (i j : Fin 7)
   · revert i; decide
 
 -- === [RANKJUMP-BLOCK 23F END] ===
- 
