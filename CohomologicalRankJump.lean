@@ -3373,12 +3373,12 @@ private theorem sub_eqCrossTerm_eq {m : Nat} (M : Fin m → Fin m → Int)
     · rw [hjc, ite_eq_left ⟨rfl, rfl⟩]; omega
     · rw [ite_eq_right (fun h : r = r ∧ j = c => hjc h.2)]
       by_cases hjr : j = r
-      · rw [hjr, ite_eq_right (fun h : r = c ∧ r = r => hjc h.1), hrr]; omega
+      · rw [hjr, ite_eq_right (fun h : r = c ∧ r = r => hjc (hjr.trans h.1)), hrr]; omega
       · rw [ite_eq_right (fun h : r = c ∧ j = r => hjr h.2), hcol j hjc]; omega
   · by_cases hjr : j = r
     · rw [ite_eq_left (Or.inr hjr), hjr]
       by_cases hic : i = c
-      · rw [hic, ite_eq_right (fun h : c = r ∧ r = r => hir (hic.trans h.1)), ite_eq_left ⟨rfl, rfl⟩]; omega
+      · rw [hic, ite_eq_right (fun h : c = r ∧ r = c => hir (hic.trans h.1)), ite_eq_left ⟨rfl, rfl⟩]; omega
       · rw [ite_eq_right (fun h : i = r ∧ r = c => hir h.1),
             ite_eq_right (fun h : i = c ∧ r = r => hic h.1), hrow0 i hic]; omega
     · have h1 : ¬(i = r ∧ j = c) := fun h => hir h.1
@@ -3387,4 +3387,3 @@ private theorem sub_eqCrossTerm_eq {m : Nat} (M : Fin m → Fin m → Int)
       rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h12]; omega
 
 -- === [RANKJUMP-BLOCK 26-2-7-2 END] ===
-
