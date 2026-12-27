@@ -3410,20 +3410,20 @@ private theorem eq_row_xor_bounds (n : Nat) (hn : 4 ≤ n) (k : Fin n)
       have hn_eq : n = (n - 1) + 1 := by omega
       have hp_eq : 2 ^ n = 2 ^ ((n - 1) + 1) := congrArg (2 ^ ·) hn_eq
       rw [hp_eq, Nat.pow_succ, Nat.mul_two]
-    have _ := (hp16, h1, hk_le, hn_split, hr_range)
+    have _ := hp16; have _ := h1; have _ := hk_le; have _ := hn_split; have _ := hr_range
     omega
   · have hx_bound : ((1 <<< k.val) ^^^ (r.val + 1)) < 2 ^ (n + 1) - 1 := by
       by_cases hlt : r.val + 1 < 2 ^ n
       · have hlt_n := nat_xor_lt_two_pow_of_lt hshift hlt
-        have _ := (hp16, h2n, hlt_n)
+        have _ := hp16; have _ := h2n; have _ := hlt_n
         omega
       · have heq : r.val + 1 = 2 ^ n := by have _ := hr_range; omega
         have hxor_eq : ((1 <<< k.val) ^^^ (r.val + 1)) = (1 <<< k.val) + 2 ^ n := by
           rw [heq, Nat.xor_comm, xor_two_pow_of_lt hshift]
-        have _ := (hp16, h2n, hshift, hxor_eq)
+        have _ := hp16; have _ := h2n; have _ := hshift; have _ := hxor_eq
         omega
     show ((1 <<< k.val) ^^^ (r.val + 1)) - 1 < 2 ^ (n + 1) - 2
-    have _ := (hp16, h2n, hx_bound)
+    have _ := hp16; have _ := h2n; have _ := hx_bound
     omega
 
 -- === [RANKJUMP-BLOCK 26-2-7-3A-1 END] ===
