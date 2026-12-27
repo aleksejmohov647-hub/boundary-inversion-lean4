@@ -2205,4 +2205,46 @@ theorem sl_compressedL_top_comm_elemSkew_lower {n : Nat} (hn : 4 ≤ n) (u v : W
       comm_four_indicators]
   try (congr 1 <;> congr 1 <;> exact congrArg (fun d => @ite Int _ d 1 0) (Subsingleton.elim _ _))
 
--- === [RANKJUMP-BLOCK 24B-5B END] ===
+-- === [RANKJUMP-BLOCK 24C-1 START: Выделение межслойного elemSym из коммутатора L_n] ===
+
+private theorem matComm_sub_left_24c {m : Nat} (A B C : Mat m) :
+    matComm (matSub A B) C = matSub (matComm A C) (matComm B C) := by
+  dsimp only [matComm]; rw [matMul_sub_left, matMul_sub_right]
+  funext i j; dsimp only [matSub]; omega
+
+private theorem matComm_elemSym_disjoint_zero {m : Nat} (a b c d : Fin m)
+    (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) :
+    matComm (elemSym a b) (elemSkew c d) = fun _ _ => (0 : Int) := by
+  dsimp only [matComm, elemSym, elemSkew]
+  rw [matMul_add_left (elemE a b) (elemE b a), matMul_sub_right (elemE a b),
+      matMul_sub_right (elemE b a), matMul_sub_left (elemE c d) (elemE d c),
+      matMul_add_right (elemE c d), matMul_add_right (elemE d c),
+      matMul_elemE_ne a b c d hbc, matMul_elemE_ne a b d c hbd,
+      matMul_elemE_ne b a c d hac, matMul_elemE_ne b a d c had,
+      matMul_elemE_ne c d a b had.symm, matMul_elemE_ne c d b a hbd.symm,
+      matMul_elemE_ne d c a b hac.symm, matMul_elemE_ne d c b a hbc.symm]
+  funext i j; dsimp only [matAdd, matSub]; omega
+
+theorem extract_interlayer_sym_of_skew {n : Nat} (hn : 4 ≤ n) (u v w : WorkIdx n)
+    (huv : u ≠ v) (huw : u ≠ w) (hvw : v ≠ w)
+    (hlow_uv : DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v))
+    (hup_uw : DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedUpper u) (embedUpper w)) :
+    DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) (elemSym (embedUpper w) (embedLower v)) := by
+  let top : Fin (n + 1) := ⟨n, Nat.lt_succ_self n⟩
+  have hc1 := DyadicLieSpan.comm (DyadicLieSpan.of_gen (CompressedGen.left top)) hlow_uv
+  rw [sl_compressedL_top_comm_elemSkew_lower hn u v] at hc1
+  have hc2 := DyadicLieSpan.comm hc1 hup_uw
+  rw [matComm_sub_left_24c, elemSym_symm (embedUpper u) (embedLower v),
+      comm_elemSym_elemSkew (embedLower v) (embedUpper u) (embedUpper w)
+        (embedLower_ne_embedUpper v u) (embedLower_ne_embedUpper v w) (fun h => huw (embedUpper_inj h)),
+      matComm_elemSym_disjoint_zero (embedUpper v) (embedLower u) (embedUpper u) (embedUpper w)
+        (fun h => huv.symm (embedUpper_inj h)) (fun h => hvw.symm (embedUpper_inj h))
+        (embedLower_ne_embedUpper u u) (embedLower_ne_embedUpper u w),
+      elemSym_symm (embedLower v) (embedUpper w)] at hc2
+  have hsub0 : matSub (elemSym (embedUpper w) (embedLower v)) (fun _ _ => (0 : Int)) =
+      elemSym (embedUpper w) (embedLower v) := by
+    funext i j; dsimp only [matSub]; omega
+  rwa [hsub0] at hc2
+
+-- === [RANKJUMP-BLOCK 24C-1 END] ===
+
