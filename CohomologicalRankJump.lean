@@ -2804,6 +2804,78 @@ private theorem compressedL_axis0_w1_support (n : Nat) (hn : 4 ≤ n) :
     rw [hxor1] at hc
     exact hi (Fin.ext (by dsimp only [w1', embedUpper]; omega))
 
--- === [RANKJUMP-BLOCK 25-4B-3-1 END] ===
+-- === [RANKJUMP-BLOCK 25-4B-3-2 START: Выделение экваториального моста heq_high] ===
+
+private theorem filter_elemDiag_eqHigh_axis0 (n : Nat) (hn : 4 ≤ n) :
+    let a0 : Fin (n + 1) := ⟨0, by omega⟩
+    let ehigh : WorkIdx (n + 1) := eqHighIdx n (by omega)
+    let uhigh : WorkIdx (n + 1) := embedUpper ⟨0, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+    let w1 : WorkIdx (n + 1) := embedUpper ⟨1, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+    let w2 : WorkIdx (n + 1) := embedUpper ⟨3, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+    matComm (elemDiag uhigh w2) (matComm (elemDiag uhigh w1) (compressedL (slTwistCochain (n + 1)) a0)) =
+      matSmul (-1) (elemSkew ehigh uhigh) := by
+  intro a0 ehigh uhigh w1 w2
+  have heh_uh : ehigh ≠ uhigh := by intro h; have := congrArg Fin.val h; have := sixteen_le_two_pow hn; dsimp only [ehigh, uhigh, eqHighIdx, embedUpper] at *; omega
+  have heh_w1 : ehigh ≠ w1 := by intro h; have := congrArg Fin.val h; have := sixteen_le_two_pow hn; dsimp only [ehigh, w1, eqHighIdx, embedUpper] at *; omega
+  have heh_w2 : ehigh ≠ w2 := by intro h; have := congrArg Fin.val h; have := sixteen_le_two_pow hn; dsimp only [ehigh, w2, eqHighIdx, embedUpper] at *; omega
+  have huh_w1 : uhigh ≠ w1 := by intro h; have := congrArg Fin.val h; dsimp only [uhigh, w1, embedUpper] at *; omega
+  have huh_w2 : uhigh ≠ w2 := by intro h; have := congrArg Fin.val h; dsimp only [uhigh, w2, embedUpper] at *; omega
+  let w1' : WorkIdx (n + 1) := embedUpper ⟨2, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+  have hw1'_uh : w1' ≠ uhigh := by intro h; have := congrArg Fin.val h; dsimp only [w1', uhigh, embedUpper] at *; omega
+  have hw1'_w2 : w1' ≠ w2 := by intro h; have := congrArg Fin.val h; dsimp only [w1', w2, embedUpper] at *; omega
+  have hw1_w2 : w1 ≠ w2 := by intro h; have := congrArg Fin.val h; dsimp only [w1, w2, embedUpper] at *; omega
+  obtain ⟨hrow_eh, hcol_eh⟩ := eqHigh_axis0_entries n hn
+  obtain ⟨huh_row, huh_col⟩ := compressedL_axis0_uhigh_off_eq n hn
+  obtain ⟨hw1_row, hw1_col⟩ := compressedL_axis0_w1_support n hn
+  funext i j; rw [matComm_elemDiag_eq_diagWeight, matComm_elemDiag_eq_diagWeight]
+  dsimp only [diagWeight, matSmul, elemSkew, matSub, elemE]
+  by_cases hie : i = ehigh
+  · rw [hie, hrow_eh j, ite_inst_false heh_uh, ite_inst_false heh_w1, ite_inst_false heh_w2, ite_inst_false (fun h : ehigh = uhigh ∧ j = ehigh => heh_uh h.1)]
+    by_cases hju : j = uhigh
+    · rw [ite_eq_left' hju (-1 : Int) 0, ite_inst_true hju, ite_inst_false (fun h => huh_w1 (hju.symm.trans h)), ite_inst_false (fun h => huh_w2 (hju.symm.trans h)), ite_inst_true ⟨rfl, hju⟩]; decide
+    · rw [ite_eq_right' hju (-1 : Int) 0, ite_inst_false hju, ite_inst_false (fun h : ehigh = ehigh ∧ j = uhigh => hju h.2)]; simp only [Int.mul_zero, Int.sub_self]
+  · by_cases hje : j = ehigh
+    · rw [hje, hcol_eh i, ite_inst_false heh_uh, ite_inst_false heh_w1, ite_inst_false heh_w2, ite_inst_false (fun h : i = ehigh ∧ ehigh = uhigh => heh_uh h.2)]
+      by_cases hiu : i = uhigh
+      · rw [ite_inst_true hiu, ite_inst_false (fun h => huh_w1 (hiu.symm.trans h)), ite_inst_false (fun h => huh_w2 (hiu.symm.trans h)), ite_inst_true ⟨hiu, rfl⟩]; decide
+      · rw [ite_inst_false hiu, ite_inst_false (fun h : i = uhigh ∧ ehigh = ehigh => hiu h.1)]; simp only [Int.mul_zero, Int.sub_self]
+    · rw [ite_inst_false (fun h : i = ehigh ∧ j = uhigh => hie h.1), ite_inst_false (fun h : i = uhigh ∧ j = ehigh => hje h.2)]
+      by_cases hiu : i = uhigh
+      · rw [hiu, huh_row j hje]; simp only [Int.mul_zero, Int.sub_self]
+      · by_cases hju : j = uhigh
+        · rw [hju, huh_col i hie]; simp only [Int.mul_zero, Int.sub_self]
+        · rw [ite_inst_false hiu, ite_inst_false hju]
+          by_cases hiw1 : i = w1
+          · by_cases hjw1' : j = w1'
+            · rw [hiw1, hjw1', ite_inst_false hw1'_uh, ite_inst_false hw1'_w2, ite_inst_false hw1_w2]; simp only [Int.sub_self, Int.zero_mul, Int.mul_zero]
+            · rw [hiw1, hw1_row j hjw1']; simp only [Int.mul_zero, Int.sub_self]
+          · by_cases hjw1 : j = w1
+            · by_cases hiw1' : i = w1'
+              · rw [hiw1', hjw1, ite_inst_false hw1'_uh, ite_inst_false hw1'_w2, ite_inst_false hw1_w2]; simp only [Int.sub_self, Int.zero_mul, Int.mul_zero]
+              · rw [hjw1, hw1_col i hiw1']; simp only [Int.mul_zero, Int.sub_self]
+            · rw [ite_inst_false hiw1, ite_inst_false hjw1]; simp only [Int.sub_self, Int.zero_mul, Int.mul_zero]
+
+theorem build_eq_high_bridge_succ (n : Nat) (hn : 4 ≤ n)
+    (hlow : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v))
+    (hup : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedUpper u) (embedUpper v)) :
+    let uhigh : WorkIdx n := ⟨0, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+    DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (eqHighIdx n (by omega)) (embedUpper uhigh) := by
+  intro uhigh
+  let w1 : WorkIdx n := ⟨1, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+  let w2 : WorkIdx n := ⟨3, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+  have hH1 := upper_elemDiag_of_hlow_hup n hn hlow hup uhigh w1
+  have hH2 := upper_elemDiag_of_hlow_hup n hn hlow hup uhigh w2
+  let a0 : Fin (n + 1) := ⟨0, by omega⟩
+  have hc1 := DyadicLieSpan.comm hH1 (DyadicLieSpan.of_gen (CompressedGen.left a0))
+  have hc2 := DyadicLieSpan.comm hH2 hc1
+  rw [filter_elemDiag_eqHigh_axis0 n hn] at hc2
+  have hflip : matSmul (-1) (matSmul (-1) (elemSkew (eqHighIdx n (by omega)) (embedUpper uhigh))) =
+      elemSkew (eqHighIdx n (by omega)) (embedUpper uhigh) := by funext i j; dsimp only [matSmul]; omega
+  have hc3 := DyadicLieSpan.smul (-1) hc2
+  rwa [hflip] at hc3
+
+-- === [RANKJUMP-BLOCK 25-4B-3-2 END] ===
+
+
 
 
