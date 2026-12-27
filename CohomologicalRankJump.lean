@@ -3186,4 +3186,64 @@ private theorem compressedR_entry_symm_or_skew (n : Nat) (b : Fin n) (i j : Work
       rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero] at h0; exact h0.symm
     rw [ite_eq_right h1, ite_eq_right h2]; exact Or.inl rfl
 
--- === [RANKJUMP-BLOCK 26-2-4 END] ===
+-- === [RANKJUMP-BLOCK 26-2-5 START: Коммутатор [elemDiag, elemSkew] и диагонали нижнего экватора] ===
+
+private theorem matComm_elemDiag_elemSkew_self {m : Nat} (p q : Fin m) (hpq : p ≠ q) :
+    matComm (elemDiag p q) (elemSkew p q) = matSmul 2 (elemSym p q) := by
+  dsimp only [matComm, elemDiag, elemSkew]
+  rw [matMul_sub_left (elemE p p) (elemE q q) (matSub (elemE p q) (elemE q p)),
+      matMul_sub_right (elemE p p) (elemE p q) (elemE q p),
+      matMul_sub_right (elemE q q) (elemE p q) (elemE q p),
+      matMul_sub_left (elemE p q) (elemE q p) (matSub (elemE p p) (elemE q q)),
+      matMul_sub_right (elemE p q) (elemE p p) (elemE q q),
+      matMul_sub_right (elemE q p) (elemE p p) (elemE q q),
+      matMul_elemE_eq p p q, matMul_elemE_ne p p q p hpq,
+      matMul_elemE_ne q q p q hpq.symm, matMul_elemE_eq q q p,
+      matMul_elemE_ne p q p p hpq.symm, matMul_elemE_eq p q q,
+      matMul_elemE_eq q p p, matMul_elemE_ne q p q q hpq]
+  funext i j; dsimp only [matAdd, matSub, matSmul, elemSym]; omega
+
+private theorem eqLow_elemDiag_of_lowerSide (n : Nat) (hn : 4 ≤ n)
+    (hlow : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v))
+    (i : WorkIdx (n + 1)) (hside : isLowerSide n i = true) :
+    DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) (elemDiag (eqLowIdx n (by omega)) i) := by
+  have hsk := eqLow_span_of_lowerSide n hn hlow i hside
+  let ulow : WorkIdx n := ⟨2 ^ n - 3, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+  have hbr := build_eq_low_bridge_succ n hn hlow
+  dsimp only [DyadicSkewReach] at hbr
+  let w : WorkIdx n := ⟨0, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+  have hne_uw : ulow ≠ w := by intro h; have := congrArg Fin.val h; have := sixteen_le_two_pow hn; dsimp only [ulow, w] at *; omega
+  have hHw := lower_elemDiag_of_hlow n hn hlow ulow w hne_uw
+  have hne_eu : eqLowIdx n (by omega) ≠ embedLower ulow := by
+    intro h; have := congrArg Fin.val h; have := sixteen_le_two_pow hn; dsimp only [eqLowIdx, embedLower, ulow] at *; omega
+  have hne_ew : eqLowIdx n (by omega) ≠ embedLower w := by
+    intro h; have := congrArg Fin.val h; have := sixteen_le_two_pow hn; dsimp only [eqLowIdx, embedLower, w] at *; omega
+  have hsym_eu : DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) (elemSym (eqLowIdx n (by omega)) (embedLower ulow)) := by
+    have hc := DyadicLieSpan.comm hHw (DyadicLieSpan.smul (-1) hbr)
+    have hflip : matSmul (-1) (elemSkew (eqLowIdx n (by omega)) (embedLower ulow)) =
+        elemSkew (embedLower ulow) (eqLowIdx n (by omega)) := by funext a b; dsimp only [matSmul, elemSkew, matSub]; omega
+    rw [hflip, matComm_elemDiag_elemSkew_cross (embedLower ulow) (embedLower w) (eqLowIdx n (by omega))
+      (fun h => hne_uw (embedLower_inj h)) hne_eu.symm hne_ew.symm, elemSym_symm] at hc; exact hc
+  have hd_eu : DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) (elemDiag (eqLowIdx n (by omega)) (embedLower ulow)) := by
+    have hc := DyadicLieSpan.smul (-1) (DyadicLieSpan.comm hsym_eu hbr)
+    rw [comm_elemSym_elemSkew_diag (eqLowIdx n (by omega)) (embedLower ulow) hne_eu] at hc
+    have hpos : matSmul (-1) (matSmul (-2) (elemDiag (eqLowIdx n (by omega)) (embedLower ulow))) =
+        matSmul 2 (elemDiag (eqLowIdx n (by omega)) (embedLower ulow)) := by funext a b; dsimp only [matSmul]; omega
+    rw [hpos] at hc; exact DyadicLieSpan.div2 hc
+  by_cases hiel : i = eqLowIdx n (by omega)
+  · have hz : elemDiag (eqLowIdx n (by omega)) i = matSmul 0 (elemDiag (eqLowIdx n (by omega)) (embedLower ulow)) := by
+      rw [hiel]; funext a b; dsimp only [elemDiag, matSub, matSmul]; omega
+    rw [hz]; exact DyadicLieSpan.smul 0 hd_eu
+  · have hsym_ei : DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) (elemSym (eqLowIdx n (by omega)) i) := by
+      by_cases hiu : i = embedLower ulow
+      · rw [hiu]; exact hsym_eu
+      · have hc := DyadicLieSpan.comm hd_eu hsk
+        rwa [matComm_elemDiag_elemSkew_cross (eqLowIdx n (by omega)) (embedLower ulow) i hne_eu (Ne.symm hiel) (Ne.symm hiu)] at hc
+    have hd2 := DyadicLieSpan.smul (-1) (DyadicLieSpan.comm hsym_ei hsk)
+    rw [comm_elemSym_elemSkew_diag (eqLowIdx n (by omega)) i (Ne.symm hiel)] at hd2
+    have hpos : matSmul (-1) (matSmul (-2) (elemDiag (eqLowIdx n (by omega)) i)) =
+        matSmul 2 (elemDiag (eqLowIdx n (by omega)) i) := by funext a b; dsimp only [matSmul]; omega
+    rw [hpos] at hd2; exact DyadicLieSpan.div2 hd2
+
+-- === [RANKJUMP-BLOCK 26-2-5 END] ===
+
