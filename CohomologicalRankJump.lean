@@ -2736,7 +2736,7 @@ private theorem matComm_elemDiag_elemSkew_cross {m : Nat} (p q r : Fin m)
       matMul_sub_right (elemE r p) (elemE p p) (elemE q q),
       matMul_elemE_eq p p r, matMul_elemE_ne p p r p hpr,
       matMul_elemE_ne q q p r hpq.symm, matMul_elemE_ne q q r p hqr,
-      matMul_elemE_ne p r p p hpr.symm, matMul_elemE_ne p r q q hqr,
+      matMul_elemE_ne p r p p hpr.symm, matMul_elemE_ne p r q q hqr.symm,
       matMul_elemE_eq r p p, matMul_elemE_ne r p q q hpq]
   funext i j; dsimp only [matAdd, matSub, elemSym]; omega
 
