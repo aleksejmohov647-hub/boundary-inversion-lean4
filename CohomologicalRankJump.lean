@@ -3126,7 +3126,65 @@ private theorem eqHigh_span_of_upperSide (n : Nat) (hn : 4 ≤ n)
       congrArg (fun x => elemSkew (eqHighIdx n (by omega)) x) (Fin.ext (by dsimp only [embedUpper, u]; omega))
     rw [hgoal]; exact eqHigh_skew_reach_all_upper n hn hlow hup u
 
--- === [RANKJUMP-BLOCK 26-2-3 END] ===
+-- === [RANKJUMP-BLOCK 26-2-4 START: Уникальность столбца и кососимметричность генераторов] ===
+
+private theorem axis_shift_unique_col {n : Nat} (k : Fin n)
+    (M : WorkIdx (n + 1) → WorkIdx (n + 1) → Int)
+    (hsupport : ∀ i j : WorkIdx (n + 1), M i j ≠ 0 → ((1 <<< k.val) ^^^ (j.val + 1)) = i.val + 1)
+    (r : WorkIdx (n + 1))
+    (hr_lt : ((1 <<< k.val) ^^^ (r.val + 1)) - 1 < workDim (n + 1)) :
+    let c : WorkIdx (n + 1) := ⟨((1 <<< k.val) ^^^ (r.val + 1)) - 1, hr_lt⟩
+    ∀ j : WorkIdx (n + 1), j ≠ c → M r j = 0 := by
+  intro c j hjc
+  by_cases h0 : M r j = 0
+  · exact h0
+  · exfalso; apply hjc; apply Fin.ext; dsimp only [c]
+    have hc := hsupport r j h0
+    have h1 := (nat_xor_cancel_left (1 <<< k.val) (j.val + 1)).symm.trans (congrArg ((1 <<< k.val) ^^^ ·) hc)
+    omega
+
+private theorem slTwistCochain_antisymm_direct (n : Nat) (x y : CubeIdx n) :
+    slTwistCochain n x y = - slTwistCochain n y x := by
+  have hx : x.val &&& 7 < 8 := Nat.lt_of_le_of_lt Nat.and_le_right (by decide : 7 < 8)
+  have hy : y.val &&& 7 < 8 := Nat.lt_of_le_of_lt Nat.and_le_right (by decide : 7 < 8)
+  let a : Fin 8 := ⟨x.val &&& 7, hx⟩
+  let b : Fin 8 := ⟨y.val &&& 7, hy⟩
+  have h1 : slTwistCochain n x y = slTwistCochain 3 ⟨a.val, by dsimp only [a]; omega⟩ ⟨b.val, by dsimp only [b]; omega⟩ := by
+    rw [slTwistCochain_mod8, slTwistCochain_mod8]; dsimp only [a, b]; rw [Nat.and_assoc, Nat.and_assoc]; rfl
+  have h2 : slTwistCochain n y x = slTwistCochain 3 ⟨b.val, by dsimp only [b]; omega⟩ ⟨a.val, by dsimp only [a]; omega⟩ := by
+    rw [slTwistCochain_mod8, slTwistCochain_mod8]; dsimp only [a, b]; rw [Nat.and_assoc, Nat.and_assoc]; rfl
+  rw [h1, h2]; revert a b; decide
+
+private theorem compressedL_skew (n : Nat) (a : Fin n) (i j : WorkIdx n) :
+    compressedL (slTwistCochain n) a i j = - compressedL (slTwistCochain n) a j i := by
+  dsimp only [compressedL]
+  by_cases h1 : ((basisCubeIdx a).val ^^^ (workToCubeIdx j).val) = (workToCubeIdx i).val
+  · have h2 : ((basisCubeIdx a).val ^^^ (workToCubeIdx i).val) = (workToCubeIdx j).val := by
+      have h0 := congrArg ((basisCubeIdx a).val ^^^ ·) h1
+      rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor] at h0; exact h0.symm
+    rw [ite_eq_left h1, ite_eq_left h2]; exact slTwistCochain_antisymm_direct n _ _
+  · have h2 : ((basisCubeIdx a).val ^^^ (workToCubeIdx i).val) ≠ (workToCubeIdx j).val := by
+      intro h; apply h1
+      have h0 := congrArg ((basisCubeIdx a).val ^^^ ·) h
+      rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor] at h0; exact h0.symm
+    rw [ite_eq_right h1, ite_eq_right h2]; rfl
+
+private theorem compressedR_skew (n : Nat) (b : Fin n) (i j : WorkIdx n) :
+    compressedR (slTwistCochain n) b i j = - compressedR (slTwistCochain n) b j i := by
+  dsimp only [compressedR]
+  by_cases h1 : ((workToCubeIdx j).val ^^^ (basisCubeIdx b).val) = (workToCubeIdx i).val
+  · have h2 : ((workToCubeIdx i).val ^^^ (basisCubeIdx b).val) = (workToCubeIdx j).val := by
+      have h0 := congrArg (· ^^^ (basisCubeIdx b).val) h1
+      rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero] at h0; exact h0.symm
+    rw [ite_eq_left h1, ite_eq_left h2]; exact slTwistCochain_antisymm_direct n _ _
+  · have h2 : ((workToCubeIdx i).val ^^^ (basisCubeIdx b).val) ≠ (workToCubeIdx j).val := by
+      intro h; apply h1
+      have h0 := congrArg (· ^^^ (basisCubeIdx b).val) h
+      rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero] at h0; exact h0.symm
+    rw [ite_eq_right h1, ite_eq_right h2]; rfl
+
+-- === [RANKJUMP-BLOCK 26-2-4 END] ===
+
 
 
 
