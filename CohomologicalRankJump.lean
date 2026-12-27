@@ -2246,4 +2246,60 @@ theorem extract_interlayer_sym_of_skew {n : Nat} (hn : 4 ≤ n) (u v w : WorkIdx
     funext i j; dsimp only [matSub]; omega
   rwa [hsub0] at hc2
 
--- === [RANKJUMP-BLOCK 24C-1 END] ===
+-- === [RANKJUMP-BLOCK 24C-2 START: Коммутатор двух elemSym и симметрический базис нижнего слоя] ===
+
+private theorem comm_elemSym_chain {m : Nat} (a b c : Fin m)
+    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
+    matComm (elemSym a b) (elemSym b c) = elemSkew a c := by
+  dsimp only [matComm, elemSym, elemSkew]
+  rw [matMul_add_left (elemE a b) (elemE b a), matMul_add_right (elemE a b),
+      matMul_add_right (elemE b a), matMul_add_left (elemE b c) (elemE c b),
+      matMul_add_right (elemE b c), matMul_add_right (elemE c b),
+      matMul_elemE_eq a b c, matMul_elemE_ne a b c b hbc,
+      matMul_elemE_ne b a b c hab, matMul_elemE_ne b a c b hac,
+      matMul_elemE_ne b c a b hac.symm, matMul_elemE_ne b c b a hbc.symm,
+      matMul_elemE_ne c b a b hab.symm, matMul_elemE_eq c b a]
+  funext i j; dsimp only [matAdd, matSub]; omega
+
+private theorem matComm_elemDiag_elemSkew_24c {m : Nat} (u v : Fin m) (huv : u ≠ v) :
+    matComm (elemDiag u v) (elemSkew u v) = matSmul 2 (elemSym u v) := by
+  dsimp only [matComm, elemDiag, elemSkew]
+  rw [matMul_sub_left (elemE u u) (elemE v v) (matSub (elemE u v) (elemE v u)),
+      matMul_sub_right (elemE u u) (elemE u v) (elemE v u),
+      matMul_sub_right (elemE v v) (elemE u v) (elemE v u),
+      matMul_sub_left (elemE u v) (elemE v u) (matSub (elemE u u) (elemE v v)),
+      matMul_sub_right (elemE u v) (elemE u u) (elemE v v),
+      matMul_sub_right (elemE v u) (elemE u u) (elemE v v),
+      matMul_elemE_eq u u v, matMul_elemE_ne u u v u huv,
+      matMul_elemE_ne v v u v huv.symm, matMul_elemE_eq v v u,
+      matMul_elemE_ne u v u u huv.symm, matMul_elemE_eq u v v,
+      matMul_elemE_eq v u u, matMul_elemE_ne v u v v huv]
+  funext i j; dsimp only [matAdd, matSub, matSmul, elemSym]; omega
+
+theorem lower_elemSym_53_of_hlow (n : Nat) (hn : 4 ≤ n)
+    (hlow : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v)) :
+    let u5 : WorkIdx n := ⟨5, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+    let v3 : WorkIdx n := ⟨3, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+    DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) (elemSym (embedLower u5) (embedLower v3)) := by
+  intro u5 v3
+  have hn1 : 4 ≤ n + 1 := by omega
+  have hu5_eq : defectU5 (n + 1) hn1 = embedLower u5 := Fin.ext rfl
+  have hv3_eq : defectV3 (n + 1) hn1 = embedLower v3 := Fin.ext rfl
+  have hne : embedLower u5 ≠ embedLower v3 := by
+    intro h; have := congrArg Fin.val h; dsimp only [embedLower, u5, v3] at this; omega
+  have hc1 := DyadicLieSpan.comm (sym53DefectMat_in_span (n + 1) hn1) (hlow u5 v3)
+  rw [← hu5_eq, ← hv3_eq,
+      isolated_defect_comm_eq_diag (sym53DefectMat (n + 1) hn1) (defectU5 (n + 1) hn1)
+        (defectV3 (n + 1) hn1) (defectU5_ne_defectV3 (n + 1) hn1) 1
+        (sym53DefectMat_iso (n + 1) hn1), hu5_eq, hv3_eq] at hc1
+  have hpos : matSmul (-1) (matSmul (-2 * 1) (elemDiag (embedLower u5) (embedLower v3))) =
+      matSmul 2 (elemDiag (embedLower u5) (embedLower v3)) := by
+    funext i j; dsimp only [matSmul]; omega
+  have hH := DyadicLieSpan.smul (-1) hc1
+  rw [hpos] at hH
+  have hsym2 := DyadicLieSpan.comm (DyadicLieSpan.div2 hH) (hlow u5 v3)
+  rw [matComm_elemDiag_elemSkew_24c (embedLower u5) (embedLower v3) hne] at hsym2
+  exact DyadicLieSpan.div2 hsym2
+
+-- === [RANKJUMP-BLOCK 24C-2 END] ===
+
