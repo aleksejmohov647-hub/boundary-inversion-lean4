@@ -1969,5 +1969,56 @@ theorem rank_jump_cascade_of_skew_reach (n : Nat) (hn : 4 ≤ n)
       | right b => exact trace_compressedR_zero (slTwistCochain n) b)
   exact ⟨hchev, unitary_cascade_of_chevalley hchev⟩
 
--- === [RANKJUMP-BLOCK 23G-3 END] ===
+
+-- === [RANKJUMP-BLOCK 24A START: Действие старшего генератора L_n и R_n на слоях W_{n+1}] ===
+
+theorem xor_two_pow_of_lt {n y : Nat} (hy : y < 2 ^ n) :
+    (2 ^ n) ^^^ y = y + 2 ^ n := by
+  rw [Nat.xor_comm, ← add_two_pow_eq_xor hy]
+
+theorem xor_two_pow_add_two_pow {n y : Nat} (hy : y < 2 ^ n) :
+    (2 ^ n) ^^^ (y + 2 ^ n) = y := by
+  rw [add_two_pow_eq_xor hy, ← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
+
+private theorem two_pow_and_one_zero {n : Nat} (hn : 1 ≤ n) : (2 ^ n) &&& 1 = 0 := by
+  have hsub : n = (n - 1) + 1 := by omega
+  have h0 := and_one_add_two_pow_succ 0 (n - 1)
+  rw [← hsub, Nat.zero_add] at h0; exact h0
+
+theorem sl_compressedL_top_apply {n : Nat} (hn : 1 ≤ n) (i j : WorkIdx (n + 1)) :
+    let top : Fin (n + 1) := ⟨n, Nat.lt_succ_self n⟩
+    compressedL (slTwistCochain (n + 1)) top i j =
+      if ((2 ^ n) ^^^ (j.val + 1)) = i.val + 1 then 1 else 0 := by
+  intro top; dsimp only [compressedL, top, basisCubeIdx, workToCubeIdx]
+  have hsh : 1 <<< n = 2 ^ n := by rw [Nat.shiftLeft_eq, Nat.one_mul]
+  rw [hsh]
+  by_cases hcond : ((2 ^ n) ^^^ (j.val + 1)) = i.val + 1
+  · rw [ite_eq_left hcond, ite_eq_left hcond]; dsimp only [slTwistCochain]
+    rw [two_pow_and_one_zero hn]; rfl
+  · rw [ite_eq_right hcond, ite_eq_right hcond]
+
+theorem sl_compressedR_top_apply {n : Nat} (hn : 4 ≤ n) (i j : WorkIdx (n + 1)) :
+    let top : Fin (n + 1) := ⟨n, Nat.lt_succ_self n⟩
+    compressedR (slTwistCochain (n + 1)) top i j =
+      if ((j.val + 1) ^^^ (2 ^ n)) = i.val + 1 then
+        if ((j.val + 1) &&& 1) = 1 then -1 else 1
+      else 0 := by
+  intro top; dsimp only [compressedR, top, basisCubeIdx, workToCubeIdx]
+  have hsh : 1 <<< n = 2 ^ n := by rw [Nat.shiftLeft_eq, Nat.one_mul]
+  rw [hsh]
+  by_cases hcond : ((j.val + 1) ^^^ (2 ^ n)) = i.val + 1
+  · rw [ite_eq_left hcond, ite_eq_left hcond]; dsimp only [slTwistCochain]
+    have hb1 : ((2 ^ n) >>> 1) &&& 1 = 0 := by
+      rw [← Nat.zero_add (2 ^ n), shiftRight_add_two_pow_of_lt (by omega : 1 < n) 0]
+      have hsub : n - 1 = (n - 2) + 1 := by omega
+      have h0 := and_one_add_two_pow_succ (0 >>> 1) (n - 2)
+      have hz : (0 >>> 1) = 0 := rfl
+      rw [← hsub, hz, Nat.zero_add] at h0; exact h0
+    rw [hb1, two_pow_and_one_zero (by omega : 1 ≤ n)]
+    by_cases hj : ((j.val + 1) &&& 1) = 1
+    · rw [ite_eq_left hj, hj]; rfl
+    · rw [ite_eq_right hj]; rfl
+  · rw [ite_eq_right hcond, ite_eq_right hcond]
+
+-- === [RANKJUMP-BLOCK 24A END] ===
 
