@@ -3527,29 +3527,36 @@ private theorem stripEq_mem_span_of_axis_lt (n : Nat) (hn : 4 ≤ n)
     intro i; by_cases h0 : M i i = 0; exact h0
     exfalso; exact shiftLeft_xor_ne_self k.val (i.val + 1) (hsupport i i h0)
   have hel_eq : isEqIdx n hn elow = true := by
-    dsimp only [isEqIdx]; simp only [Or.inl rfl, decide_true]
+    dsimp only [isEqIdx]; simp only [true_or, decide_true]
   have heh_eq : isEqIdx n hn ehigh = true := by
-    dsimp only [isEqIdx]; simp only [Or.inr rfl, decide_true]
+    dsimp only [isEqIdx]; simp only [or_true, decide_true]
   obtain ⟨M1, hM1_span, hM1_ent, hM1_diag, hM1_sym, hM1_sup, hM1_blk⟩ :=
     sub_eqCrossTerm_mem_span n hn hlow hup k M hM_span hdiag hsym_or_skew hsupport hblock hel_eq
   obtain ⟨M2, hM2_span, hM2_ent, _, _, _, _⟩ :=
     sub_eqCrossTerm_mem_span n hn hlow hup k M1 hM1_span hM1_diag hM1_sym hM1_sup hM1_blk heh_eq
   have heq : stripEq n hn M = M2 := by
-    funext i j; rw [hM2_ent i j, hM1_ent i j]; dsimp only [stripEq, isEqIdx]
-    by_cases h1 : i = elow ∨ i = ehigh ∨ j = elow ∨ j = ehigh
-    · have hb : (decide (i = elow ∨ i = ehigh) || decide (j = elow ∨ j = ehigh)) = true := by
-        rcases h1 with h | h | h | h <;> simp_all
-      rw [ite_eq_left hb]
+    funext i j; rw [hM2_ent i j, hM1_ent i j]; dsimp only [stripEq]
+    by_cases heq : isEqIdx n hn i || isEqIdx n hn j
+    · rw [ite_eq_left heq]
+      have h1 : i = elow ∨ i = ehigh ∨ j = elow ∨ j = ehigh := by
+        dsimp only [isEqIdx] at heq
+        rcases Bool.or_eq_true_iff.mp heq with hi | hj
+        · rcases of_decide_eq_true hi with h | h; exact Or.inl h; exact Or.inr (Or.inl h)
+        · rcases of_decide_eq_true hj with h | h; exact Or.inr (Or.inr (Or.inl h)); exact Or.inr (Or.inr (Or.inr h))
       rcases h1 with h | h | h | h
       · rw [ite_eq_right (fun hx : i = ehigh ∨ j = ehigh => by cases hx <;> simp_all), ite_eq_left (Or.inl h)]
       · rw [ite_eq_left (Or.inl h)]
       · rw [ite_eq_right (fun hx : i = ehigh ∨ j = ehigh => by cases hx <;> simp_all), ite_eq_left (Or.inr h)]
       · rw [ite_eq_left (Or.inr h)]
-    · have hb : (decide (i = elow ∨ i = ehigh) || decide (j = elow ∨ j = ehigh)) = false := by
-        cases h2 : decide (i = elow ∨ i = ehigh) <;> cases h3 : decide (j = elow ∨ j = ehigh) <;> simp_all
-      have nh_eh : ¬(i = ehigh ∨ j = ehigh) := fun hx => h1 (hx.elim (fun a => Or.inr (Or.inl a)) (fun b => Or.inr (Or.inr (Or.inr b))))
-      have nh_el : ¬(i = elow ∨ j = elow) := fun hx => h1 (hx.elim Or.inl (fun b => Or.inr (Or.inr (Or.inl b))))
-      rw [ite_eq_right hb, ite_eq_right nh_eh, ite_eq_right nh_el]
+    · rw [ite_eq_right heq]; dsimp only [isEqIdx] at heq
+      have hni : decide (i = elow ∨ i = ehigh) = false := by
+        cases h : decide (i = elow ∨ i = ehigh) <;> simp_all
+      have hnj : decide (j = elow ∨ j = ehigh) = false := by
+        cases h : decide (j = elow ∨ j = ehigh) <;> simp_all
+      have hi2 := of_decide_eq_false hni; have hj2 := of_decide_eq_false hnj
+      have nh_eh : ¬(i = ehigh ∨ j = ehigh) := fun hx => hx.elim (fun a => hi2 (Or.inr a)) (fun b => hj2 (Or.inr b))
+      have nh_el : ¬(i = elow ∨ j = elow) := fun hx => hx.elim (fun a => hi2 (Or.inl a)) (fun b => hj2 (Or.inl b))
+      rw [ite_eq_right nh_eh, ite_eq_right nh_el]
   rwa [heq]
 
 -- === [RANKJUMP-BLOCK 26-2-7-3B-2 END] ===
