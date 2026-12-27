@@ -3402,7 +3402,7 @@ private theorem eq_row_crossTerm_mem_span (n : Nat) (hn : 4 ≤ n)
   have hpow : 2 ^ (n + 1) = 2 ^ n + 2 ^ n := by rw [Nat.pow_succ, Nat.mul_two]
   have hshift : 1 <<< k.val < 2 ^ n := by
     rw [Nat.one_shiftLeft]; exact Nat.pow_lt_pow_right (by decide : 1 < 2) k.isLt
-  have hr_bounds : r.val + 1 ≤ 2 ^ n := by
+  have hr_bounds : 2 ^ n - 1 ≤ r.val + 1 ∧ r.val + 1 ≤ 2 ^ n := by
     dsimp only [isEqIdx] at hr
     rcases of_decide_eq_true hr with h | h <;> have hv := congrArg Fin.val h <;>
       dsimp only [eqLowIdx, eqHighIdx] at hv <;> omega
@@ -3410,7 +3410,13 @@ private theorem eq_row_crossTerm_mem_span (n : Nat) (hn : 4 ≤ n)
     intro hz
     have h1 := (nat_xor_cancel_left (1 <<< k.val) (r.val + 1)).symm.trans (congrArg ((1 <<< k.val) ^^^ ·) hz)
     rw [Nat.xor_zero, Nat.one_shiftLeft] at h1
-    exact Nat.ne_of_gt Nat.one_le_two_pow h1
+    rcases Nat.eq_zero_or_pos k.val with hk0 | hkpos
+    · rw [hk0] at h1; change r.val + 1 = 1 at h1; omega
+    · have h2k : 2 ^ k.val = 2 * 2 ^ (k.val - 1) := by
+        rw [← (by decide : 2 ^ 1 = 2), Nat.mul_comm, ← Nat.pow_add, Nat.sub_add_cancel hkpos]
+      have h2n : 2 ^ n = 2 * 2 ^ (n - 1) := by
+        rw [← (by decide : 2 ^ 1 = 2), Nat.mul_comm, ← Nat.pow_add, Nat.sub_add_cancel (by omega : 1 ≤ n)]
+      omega
   have hxor_bound : ((1 <<< k.val) ^^^ (r.val + 1)) < 2 ^ (n + 1) - 1 := by
     by_cases hlt : r.val + 1 < 2 ^ n
     · have h := nat_xor_lt_two_pow_of_lt hshift hlt; omega
