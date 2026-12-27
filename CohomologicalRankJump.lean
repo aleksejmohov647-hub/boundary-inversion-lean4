@@ -3150,41 +3150,37 @@ private theorem slTwistCochain_antisymm_direct (n : Nat) (x y : CubeIdx n) :
   let a : Fin 8 := ⟨x.val &&& 7, hx⟩
   let b : Fin 8 := ⟨y.val &&& 7, hy⟩
   have h1 : slTwistCochain n x y = slTwistCochain 3 ⟨a.val, by dsimp only [a]; omega⟩ ⟨b.val, by dsimp only [b]; omega⟩ := by
-    rw [slTwistCochain_mod8, slTwistCochain_mod8]; dsimp only [a, b]; rw [Nat.and_assoc, Nat.and_assoc]; rfl
+    rw [slTwistCochain_mod8, slTwistCochain_mod8]; dsimp only [a, b]; simp only [Nat.and_assoc]; rfl
   have h2 : slTwistCochain n y x = slTwistCochain 3 ⟨b.val, by dsimp only [b]; omega⟩ ⟨a.val, by dsimp only [a]; omega⟩ := by
-    rw [slTwistCochain_mod8, slTwistCochain_mod8]; dsimp only [a, b]; rw [Nat.and_assoc, Nat.and_assoc]; rfl
-  rw [h1, h2]; revert a b; decide
+    rw [slTwistCochain_mod8, slTwistCochain_mod8]; dsimp only [a, b]; simp only [Nat.and_assoc]; rfl
+  rw [h1, h2]; clear x y hx hy h1 h2; revert a b; decide
 
 private theorem compressedL_skew (n : Nat) (a : Fin n) (i j : WorkIdx n) :
     compressedL (slTwistCochain n) a i j = - compressedL (slTwistCochain n) a j i := by
-  dsimp only [compressedL]
-  by_cases h1 : ((basisCubeIdx a).val ^^^ (workToCubeIdx j).val) = (workToCubeIdx i).val
-  · have h2 : ((basisCubeIdx a).val ^^^ (workToCubeIdx i).val) = (workToCubeIdx j).val := by
-      have h0 := congrArg ((basisCubeIdx a).val ^^^ ·) h1
+  dsimp only [compressedL, basisCubeIdx, workToCubeIdx]
+  by_cases h1 : ((1 <<< a.val) ^^^ (j.val + 1)) = i.val + 1
+  · have h2 : ((1 <<< a.val) ^^^ (i.val + 1)) = j.val + 1 := by
+      have h0 := congrArg ((1 <<< a.val) ^^^ ·) h1
       rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor] at h0; exact h0.symm
     rw [ite_eq_left h1, ite_eq_left h2]; exact slTwistCochain_antisymm_direct n _ _
-  · have h2 : ((basisCubeIdx a).val ^^^ (workToCubeIdx i).val) ≠ (workToCubeIdx j).val := by
+  · have h2 : ((1 <<< a.val) ^^^ (i.val + 1)) ≠ j.val + 1 := by
       intro h; apply h1
-      have h0 := congrArg ((basisCubeIdx a).val ^^^ ·) h
+      have h0 := congrArg ((1 <<< a.val) ^^^ ·) h
       rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor] at h0; exact h0.symm
     rw [ite_eq_right h1, ite_eq_right h2]; rfl
 
 private theorem compressedR_skew (n : Nat) (b : Fin n) (i j : WorkIdx n) :
     compressedR (slTwistCochain n) b i j = - compressedR (slTwistCochain n) b j i := by
-  dsimp only [compressedR]
-  by_cases h1 : ((workToCubeIdx j).val ^^^ (basisCubeIdx b).val) = (workToCubeIdx i).val
-  · have h2 : ((workToCubeIdx i).val ^^^ (basisCubeIdx b).val) = (workToCubeIdx j).val := by
-      have h0 := congrArg (· ^^^ (basisCubeIdx b).val) h1
+  dsimp only [compressedR, basisCubeIdx, workToCubeIdx]
+  by_cases h1 : ((j.val + 1) ^^^ (1 <<< b.val)) = i.val + 1
+  · have h2 : ((i.val + 1) ^^^ (1 <<< b.val)) = j.val + 1 := by
+      have h0 := congrArg (· ^^^ (1 <<< b.val)) h1
       rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero] at h0; exact h0.symm
     rw [ite_eq_left h1, ite_eq_left h2]; exact slTwistCochain_antisymm_direct n _ _
-  · have h2 : ((workToCubeIdx i).val ^^^ (basisCubeIdx b).val) ≠ (workToCubeIdx j).val := by
+  · have h2 : ((i.val + 1) ^^^ (1 <<< b.val)) ≠ j.val + 1 := by
       intro h; apply h1
-      have h0 := congrArg (· ^^^ (basisCubeIdx b).val) h
+      have h0 := congrArg (· ^^^ (1 <<< b.val)) h
       rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero] at h0; exact h0.symm
     rw [ite_eq_right h1, ite_eq_right h2]; rfl
 
 -- === [RANKJUMP-BLOCK 26-2-4 END] ===
-
-
-
-
