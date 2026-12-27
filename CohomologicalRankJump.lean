@@ -4001,17 +4001,11 @@ private theorem core14_pureLieSpan_to_span4 {A : Mat 14}
     cases hg with
     | genL a =>
       have heq : coreL15 14 (by decide) a = compressedL (slTwistCochain 4) a := by
-        funext i j; dsimp only [coreL15, compressedL, basisCubeIdx, workToCubeIdx]
-        by_cases hc : ((1 <<< a.val) ^^^ (j.val + 1)) = i.val + 1
-        · rw [ite_eq_left hc]
-        · rw [ite_eq_right hc]
+        funext i j; rfl
       rw [heq]; exact DyadicLieSpan.of_gen (CompressedGen.left a)
     | genR b =>
       have heq : coreR15 14 (by decide) b = compressedR (slTwistCochain 4) b := by
-        funext i j; dsimp only [coreR15, compressedR, basisCubeIdx, workToCubeIdx]
-        by_cases hc : ((j.val + 1) ^^^ (1 <<< b.val)) = i.val + 1
-        · rw [ite_eq_left hc]
-        · rw [ite_eq_right hc]
+        funext i j; rfl
       rw [heq]; exact DyadicLieSpan.of_gen (CompressedGen.right b)
   | add _ _ ih1 ih2 => exact DyadicLieSpan.add ih1 ih2
   | smul c _ ih => exact DyadicLieSpan.smul c ih
