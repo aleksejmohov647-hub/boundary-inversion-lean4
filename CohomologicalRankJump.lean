@@ -2402,5 +2402,92 @@ private theorem slTwistCochain_one_sub_one {n : Nat} (hn : 4 ≤ n) :
       ⟨2 ^ n - 1, by have := sixteen_le_two_pow hn; rw [Nat.pow_succ]; omega⟩ = 1 := by
   rw [slTwistCochain_mod8]; dsimp only; rw [sub_one_and_seven hn]; decide
 
--- === [RANKJUMP-BLOCK 25-1 END] ===
+-- === [RANKJUMP-BLOCK 25-2 START: Матричные элементы L_0 и R_0 на экваторе e_low] ===
+
+private theorem slTwistCochain_sub_one_one {n : Nat} (hn : 4 ≤ n) :
+    slTwistCochain (n + 1) ⟨2 ^ n - 1, by have := sixteen_le_two_pow hn; rw [Nat.pow_succ]; omega⟩
+      ⟨1, by have := sixteen_le_two_pow hn; rw [Nat.pow_succ]; omega⟩ = -1 := by
+  rw [slTwistCochain_mod8]; dsimp only; rw [sub_one_and_seven hn]; decide
+
+private theorem slTwistCochain_sub_two_one {n : Nat} (hn : 4 ≤ n) :
+    slTwistCochain (n + 1) ⟨2 ^ n - 2, by have := sixteen_le_two_pow hn; rw [Nat.pow_succ]; omega⟩
+      ⟨1, by have := sixteen_le_two_pow hn; rw [Nat.pow_succ]; omega⟩ = 1 := by
+  dsimp only [slTwistCochain]
+  have hp := sixteen_le_two_pow hn
+  have hmul2 : 2 ^ n = 2 * 2 ^ (n - 1) := by
+    rw [← (by decide : 2 ^ 1 = 2), Nat.mul_comm, ← Nat.pow_add, Nat.sub_add_cancel (by omega : 1 ≤ n)]
+  have hb0 : (2 ^ n - 2) &&& 1 = 0 := by
+    apply Nat.eq_of_testBit_eq; intro k; rw [Nat.testBit_and]
+    cases k with
+    | zero => rw [Nat.testBit_zero, Nat.testBit_zero, decide_eq_false (by omega : (2 ^ n - 2) % 2 = 1)]; decide
+    | succ m => rw [testBit_one_succ m, Bool.and_false]; rfl
+  rw [hb0]; decide
+
+private theorem slTwistCochain_one_sub_two {n : Nat} (hn : 4 ≤ n) :
+    slTwistCochain (n + 1) ⟨1, by have := sixteen_le_two_pow hn; rw [Nat.pow_succ]; omega⟩
+      ⟨2 ^ n - 2, by have := sixteen_le_two_pow hn; rw [Nat.pow_succ]; omega⟩ = 1 := by
+  have h1 : (2 ^ n - 2) &&& 7 = 6 := by
+    have h8 : 2 ^ n = 8 * 2 ^ (n - 3) := by
+      rw [← (by decide : 2 ^ 3 = 8), Nat.mul_comm, ← Nat.pow_add, Nat.sub_add_cancel (by omega : 3 ≤ n)]
+    have hp := sixteen_le_two_pow hn
+    apply Nat.eq_of_testBit_eq; intro k; rw [Nat.testBit_and]
+    rcases (by omega : k = 0 ∨ k = 1 ∨ k = 2 ∨ 3 ≤ k) with rfl | rfl | rfl | hk3
+    · rw [Nat.testBit_zero, Nat.testBit_zero, decide_eq_false (by omega : (2 ^ n - 2) % 2 = 1)]; decide
+    · rw [Nat.testBit_eq_decide_div_mod_eq, decide_eq_true (by omega : ((2 ^ n - 2) / 2 ^ 1) % 2 = 1)]; decide
+    · rw [Nat.testBit_eq_decide_div_mod_eq, decide_eq_true (by omega : ((2 ^ n - 2) / 2 ^ 2) % 2 = 1)]; decide
+    · have hlt : 7 < 2 ^ k := Nat.lt_of_lt_of_le (by decide : 7 < 2 ^ 3)
+        (Nat.pow_le_pow_right (by decide : 1 ≤ 2) hk3)
+      have h7k : (7 : Nat).testBit k = false := by
+        rw [Nat.testBit_eq_decide_div_mod_eq, Nat.div_eq_of_lt hlt]; rfl
+      rw [h7k, Bool.and_false]
+  rw [slTwistCochain_mod8]; dsimp only; rw [h1]; decide
+
+theorem eqLow_axis0_entries (n : Nat) (hn : 4 ≤ n) :
+    let a0 : Fin (n + 1) := ⟨0, by omega⟩
+    let elow : WorkIdx (n + 1) := eqLowIdx n (by omega)
+    let ulow : WorkIdx (n + 1) := embedLower ⟨2 ^ n - 3, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+    (∀ q : WorkIdx (n + 1), compressedL (slTwistCochain (n + 1)) a0 elow q = if q = ulow then 1 else 0) ∧
+    (∀ p : WorkIdx (n + 1), compressedL (slTwistCochain (n + 1)) a0 p elow = if p = ulow then 1 else 0) ∧
+    (∀ q : WorkIdx (n + 1), compressedR (slTwistCochain (n + 1)) a0 elow q = if q = ulow then 1 else 0) ∧
+    (∀ p : WorkIdx (n + 1), compressedR (slTwistCochain (n + 1)) a0 p elow = if p = ulow then -1 else 0) := by
+  intro a0 elow ulow
+  have hp := sixteen_le_two_pow hn
+  have hsh : 1 <<< 0 = 1 := rfl
+  have hel_val : elow.val + 1 = 2 ^ n - 1 := by dsimp only [elow, eqLowIdx]; omega
+  have hul_val : ulow.val + 1 = 2 ^ n - 2 := by dsimp only [ulow, embedLower]; omega
+  have hxor1 : (2 ^ n - 1) ^^^ 1 = 2 ^ n - 2 := sub_one_xor_one_eq_sub_two hn
+  have hxor2 : (2 ^ n - 2) ^^^ 1 = 2 ^ n - 1 := by
+    have := congrArg (· ^^^ 1) hxor1; rwa [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero] at this
+  refine ⟨fun q => ?_, fun p => ?_, fun q => ?_, fun p => ?_⟩
+  · dsimp only [compressedL, a0, basisCubeIdx, workToCubeIdx]; rw [hsh, hel_val]
+    by_cases hq : q = ulow
+    · rw [ite_eq_left hq, hq, hul_val, Nat.xor_comm 1 (2 ^ n - 2), ite_eq_left hxor2]
+      exact (congrArg (fun x => slTwistCochain (n + 1) _ x) (Fin.ext hul_val)).trans (slTwistCochain_one_sub_two hn)
+    · rw [ite_eq_right hq]; apply ite_eq_right; intro hc
+      have hq1 := (nat_xor_cancel_left 1 (q.val + 1)).symm.trans (congrArg (1 ^^^ ·) hc)
+      rw [Nat.xor_comm 1 (2 ^ n - 1), hxor1] at hq1
+      exact hq (Fin.ext (by omega))
+  · dsimp only [compressedL, a0, basisCubeIdx, workToCubeIdx]; rw [hsh, hel_val]
+    by_cases hp' : p = ulow
+    · rw [ite_eq_left hp', hp', hul_val, Nat.xor_comm 1 (2 ^ n - 1), ite_eq_left hxor1]
+      exact (congrArg (fun x => slTwistCochain (n + 1) _ x) (Fin.ext hel_val)).trans (slTwistCochain_one_sub_one hn)
+    · rw [ite_eq_right hp']; apply ite_eq_right; intro hc
+      rw [Nat.xor_comm 1 (2 ^ n - 1), hxor1] at hc; exact hp' (Fin.ext (by omega))
+  · dsimp only [compressedR, a0, basisCubeIdx, workToCubeIdx]; rw [hsh, hel_val]
+    by_cases hq : q = ulow
+    · rw [ite_eq_left hq, hq, hul_val, ite_eq_left hxor2]
+      exact (congrArg (fun x => slTwistCochain (n + 1) x _) (Fin.ext hul_val)).trans (slTwistCochain_sub_two_one hn)
+    · rw [ite_eq_right hq]; apply ite_eq_right; intro hc
+      have hq1 := (nat_xor_cancel_left 1 (q.val + 1)).symm.trans (congrArg (1 ^^^ ·) (by rwa [Nat.xor_comm] at hc))
+      rw [Nat.xor_comm 1 (2 ^ n - 1), hxor1] at hq1
+      exact hq (Fin.ext (by omega))
+  · dsimp only [compressedR, a0, basisCubeIdx, workToCubeIdx]; rw [hsh, hel_val]
+    by_cases hp' : p = ulow
+    · rw [ite_eq_left hp', hp', hul_val, ite_eq_left hxor1]
+      exact (congrArg (fun x => slTwistCochain (n + 1) x _) (Fin.ext hel_val)).trans (slTwistCochain_sub_one_one hn)
+    · rw [ite_eq_right hp']; apply ite_eq_right; intro hc
+      rw [hxor1] at hc; exact hp' (Fin.ext (by omega))
+
+-- === [RANKJUMP-BLOCK 25-2 END] ===
+
  
