@@ -2184,6 +2184,17 @@ theorem sl_compressedL_top_comm_elemSkew_lower {n : Nat} (hn : 4 ≤ n) (u v : W
   rw [ite_nested_one_zero, ite_nested_one_zero, ite_nested_one_zero, ite_nested_one_zero,
       ite_swap_and (q = embedLower v) (p = embedUpper u),
       ite_swap_and (q = embedLower u) (p = embedUpper v)]
-  omega
+  by_cases h1 : p = embedUpper u ∧ q = embedLower v
+  · rw [ite_eq_left' h1]; try rw [ite_eq_left' h1]; omega
+  · rw [ite_eq_right' h1]; try rw [ite_eq_right' h1]
+    by_cases h2 : p = embedUpper v ∧ q = embedLower u
+    · rw [ite_eq_left' h2]; try rw [ite_eq_left' h2]; omega
+    · rw [ite_eq_right' h2]; try rw [ite_eq_right' h2]
+      by_cases h3 : p = embedLower u ∧ q = embedUpper v
+      · rw [ite_eq_left' h3]; try rw [ite_eq_left' h3]; omega
+      · rw [ite_eq_right' h3]; try rw [ite_eq_right' h3]
+        by_cases h4 : p = embedLower v ∧ q = embedUpper u
+        · rw [ite_eq_left' h4]; try rw [ite_eq_left' h4]; omega
+        · rw [ite_eq_right' h4]; try rw [ite_eq_right' h4]; omega
 
 -- === [RANKJUMP-BLOCK 24B-5 END] ===
