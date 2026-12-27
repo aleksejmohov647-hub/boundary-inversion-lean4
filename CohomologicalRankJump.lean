@@ -2977,22 +2977,22 @@ private theorem lift_zero_on_eq (n : Nat) (hn : 4 ≤ n) (A : WorkIdx n → Work
            q = eqLowIdx n (by omega) ∨ q = eqHighIdx n (by omega)) :
     liftLower A p q = 0 ∧ liftUpper A p q = 0 := by
   have hp := sixteen_le_two_pow hn
-  dsimp only [liftLower, liftUpper, workDim]
+  dsimp only [liftLower, liftUpper]
   refine ⟨?_, ?_⟩
   · by_cases h1 : p.val < 2 ^ n - 2
     · by_cases h2 : q.val < 2 ^ n - 2
       · exfalso; rcases hpq with h | h | h | h <;> have hv := congrArg Fin.val h <;>
           dsimp only [eqLowIdx, eqHighIdx] at hv <;> omega
-      · rw [dif_pos h1, dif_neg h2]
-    · rw [dif_neg h1]
+      · simp only [h1, h2, dite_true, dite_false]
+    · simp only [h1, dite_false]
   · by_cases h1 : 2 ^ n ≤ p.val
     · by_cases h2 : 2 ^ n ≤ q.val
       · exfalso; rcases hpq with h | h | h | h <;> have hv := congrArg Fin.val h <;>
           dsimp only [eqLowIdx, eqHighIdx] at hv <;> omega
-      · rw [dif_pos h1, dif_neg h2]
-    · rw [dif_neg h1]
+      · simp only [h1, h2, dite_true, dite_false]
+    · simp only [h1, dite_false]
 
-private theorem stripEq_compressedL_eq_lift (n : Nat) (hn : 4 ≤ n) (k : Fin n) (hk : k.val + 1 < n) :
+private theorem stripEq_compressedL_eq_lift (n : Nat) (hn : 4 ≤ n) (k : Fin n) :
     stripEq n hn (compressedL (slTwistCochain (n + 1)) ⟨k.val + 1, by omega⟩) =
       matAdd (liftLower (compressedL (slTwistCochain n) k)) (liftUpper (compressedL (slTwistCochain n) k)) := by
   funext i j; dsimp only [stripEq, matAdd]
@@ -3012,10 +3012,11 @@ private theorem stripEq_compressedL_eq_lift (n : Nat) (hn : 4 ≤ n) (k : Fin n)
     have hnj : decide (j = eqLowIdx n (by omega) ∨ j = eqHighIdx n (by omega)) = false := by
       cases h : decide (j = eqLowIdx n (by omega) ∨ j = eqHighIdx n (by omega)) <;> simp_all
     have hi2 := of_decide_eq_false hni; have hj2 := of_decide_eq_false hnj
-    exact compressedL_sl_split_off_eq n hn k hk i j
+    exact compressedL_sl_split_off_eq n hn k i j
       (fun h => hi2 (Or.inl (Fin.ext (by dsimp only [eqLowIdx]; exact h))))
       (fun h => hi2 (Or.inr (Fin.ext (by dsimp only [eqHighIdx]; exact h))))
       (fun h => hj2 (Or.inl (Fin.ext (by dsimp only [eqLowIdx]; exact h))))
       (fun h => hj2 (Or.inr (Fin.ext (by dsimp only [eqHighIdx]; exact h))))
 
 -- === [RANKJUMP-BLOCK 26-2-1 END] ===
+
