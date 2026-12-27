@@ -3422,9 +3422,9 @@ private theorem eq_row_crossTerm_mem_span (n : Nat) (hn : 4 ≤ n)
     by_cases hlt : r.val + 1 < 2 ^ n
     · have h := nat_xor_lt_two_pow_of_lt hshift hlt; omega
     · have heq : r.val + 1 = 2 ^ n := by omega
-      rw [heq, Nat.xor_comm, xor_two_pow_of_lt hshift, Nat.one_shiftLeft]
+      rw [heq, Nat.xor_comm, xor_two_pow_of_lt hshift, Nat.one_shiftLeft, hpow]
       have h2k_le : 2 ^ k.val < 2 ^ n := Nat.pow_lt_pow_right (by decide : 1 < 2) k.isLt
-      omega
+      exact Nat.lt_pred_iff.mpr (by rw [Nat.succ_eq_add_one]; omega)
   have hx_lt : ((1 <<< k.val) ^^^ (r.val + 1)) - 1 < workDim (n + 1) := by omega
   let c : WorkIdx (n + 1) := ⟨((1 <<< k.val) ^^^ (r.val + 1)) - 1, hx_lt⟩
   refine ⟨c, axis_shift_unique_col k M hsupport r hx_lt, ?_⟩
@@ -3451,4 +3451,3 @@ private theorem eq_row_crossTerm_mem_span (n : Nat) (hn : 4 ≤ n)
       · exact absurd (hblock r c (Ne.symm hside)) hz
 
 -- === [RANKJUMP-BLOCK 26-2-7-3A END] ===
-
