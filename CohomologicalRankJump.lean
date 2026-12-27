@@ -3525,10 +3525,10 @@ private theorem lt_two_pow_of_xor_lt_two_pow {a m x : Nat} (ha : a < m)
 
 -- === [RANKJUMP-BLOCK 27-1B START: Блочная изоляция осевых генераторов на подкубе K_m] ===
 
-private theorem axis_shift_subcube_zero {n m k : Nat} (hk : k < m)
+private theorem axis_shift_subcube_off_diag_zero {n m k : Nat} (hk : k < m)
     (M : WorkIdx n → WorkIdx n → Int)
     (hsupport : ∀ i j : WorkIdx n, M i j ≠ 0 → ((1 <<< k) ^^^ (j.val + 1)) = i.val + 1)
-    (i j : WorkIdx n) (hout : ¬(i.val < 2 ^ m - 1 ∧ j.val < 2 ^ m - 1)) :
+    (i j : WorkIdx n) (hsep : (i.val < 2 ^ m - 1) ≠ (j.val < 2 ^ m - 1)) :
     M i j = 0 := by
   by_cases hne : M i j = 0
   · exact hne
@@ -3539,12 +3539,14 @@ private theorem axis_shift_subcube_zero {n m k : Nat} (hk : k < m)
     · have hi_lt : ((1 <<< k) ^^^ (j.val + 1)) < 2 ^ m := by
         have _ := hpow; omega
       have hj_lt : j.val + 1 < 2 ^ m := lt_two_pow_of_xor_lt_two_pow hk hi_lt
-      exact hout ⟨hi, by have _ := hpow; omega⟩
-    · by_cases hj : j.val < 2 ^ m - 1
-      · have hj_lt : j.val + 1 < 2 ^ m := by have _ := hpow; omega
-        have hi_lt : ((1 <<< k) ^^^ (j.val + 1)) < 2 ^ m := xor_lt_two_pow_of_shift_lt hk hj_lt
-        exact hi (by have _ := hpow; omega)
-      · exact hout (fun h => hj h.2)
+      have hj : j.val < 2 ^ m - 1 := by have _ := hpow; omega
+      exact hsep (propext ⟨fun _ => hj, fun _ => hi⟩)
+    · have hj : j.val < 2 ^ m - 1 := by
+        by_cases hj' : j.val < 2 ^ m - 1
+        · exact hj'
+        · exact absurd (propext ⟨fun h => absurd h hi, fun h => absurd h hj'⟩) hsep
+      have hj_lt : j.val + 1 < 2 ^ m := by have _ := hpow; omega
+      have hi_lt : ((1 <<< k) ^^^ (j.val + 1)) < 2 ^ m := xor_lt_two_pow_of_shift_lt hk hj_lt
+      exact hi (by have _ := hpow; omega)
 
 -- === [RANKJUMP-BLOCK 27-1B END] ===
-
