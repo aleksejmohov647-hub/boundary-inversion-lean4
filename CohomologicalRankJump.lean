@@ -3386,67 +3386,44 @@ private theorem sub_eqCrossTerm_eq {m : Nat} (M : Fin m → Fin m → Int)
       have h12 : ¬(i = r ∨ j = r) := fun h => h.elim hir hjr
       rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h12]; omega
 
--- === [RANKJUMP-BLOCK 26-2-7-3A START: Существование и принадлежность eqCrossTerm для экваториальной строки] ===
+-- === [RANKJUMP-BLOCK 26-2-7-3A-1 START: Границы образа экваториальной строки при XOR-сдвиге] ===
 
-private theorem eq_row_crossTerm_mem_span (n : Nat) (hn : 4 ≤ n)
-    (hlow : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v))
-    (hup : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedUpper u) (embedUpper v))
-    (k : Fin n) (M : WorkIdx (n + 1) → WorkIdx (n + 1) → Int)
-    (hsym_or_skew : ∀ i j : WorkIdx (n + 1), M j i = M i j ∨ M j i = - M i j)
-    (hsupport : ∀ i j : WorkIdx (n + 1), M i j ≠ 0 → ((1 <<< k.val) ^^^ (j.val + 1)) = i.val + 1)
-    (hblock : ∀ i j : WorkIdx (n + 1), isLowerSide n i ≠ isLowerSide n j → M i j = 0)
+private theorem eq_row_xor_bounds (n : Nat) (hn : 4 ≤ n) (k : Fin n)
     {r : WorkIdx (n + 1)} (hr : isEqIdx n hn r = true) :
-    ∃ c : WorkIdx (n + 1), (∀ j : WorkIdx (n + 1), j ≠ c → M r j = 0) ∧
-      DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) (eqCrossTerm M r c) := by
-  have : 16 ≤ 2 ^ n := sixteen_le_two_pow hn
-  have : 2 ^ (n + 1) = 2 ^ n + 2 ^ n := by rw [Nat.pow_succ, Nat.mul_two]
+    ((1 <<< k.val) ^^^ (r.val + 1)) ≠ 0 ∧
+    ((1 <<< k.val) ^^^ (r.val + 1)) - 1 < workDim (n + 1) := by
+  have hp16 : 16 ≤ 2 ^ n := sixteen_le_two_pow hn
+  have h2n : 2 ^ (n + 1) = 2 ^ n + 2 ^ n := by rw [Nat.pow_succ, Nat.mul_two]
   have hshift : 1 <<< k.val < 2 ^ n := by
-    rw [Nat.one_shiftLeft]; exact Nat.pow_lt_pow_right (by decide : 1 < 2) k.isLt
-  have : 2 ^ n - 1 ≤ r.val + 1 ∧ r.val + 1 ≤ 2 ^ n := by
+    rw [Nat.shiftLeft_eq, Nat.one_mul]; exact Nat.pow_lt_pow_right (by decide : 1 < 2) k.isLt
+  have hr_range : 2 ^ n - 1 ≤ r.val + 1 ∧ r.val + 1 ≤ 2 ^ n := by
     dsimp only [isEqIdx] at hr
     rcases of_decide_eq_true hr with h | h <;> have hv := congrArg Fin.val h <;>
       dsimp only [eqLowIdx, eqHighIdx] at hv <;> omega
-  have hx_ne : ((1 <<< k.val) ^^^ (r.val + 1)) ≠ 0 := by
-    intro hz
+  refine ⟨?_, ?_⟩
+  · intro hz
     have h1 := (nat_xor_cancel_left (1 <<< k.val) (r.val + 1)).symm.trans (congrArg ((1 <<< k.val) ^^^ ·) hz)
-    rw [Nat.xor_zero, Nat.one_shiftLeft] at h1
-    rcases Nat.eq_zero_or_pos k.val with hk0 | hkpos
-    · rw [hk0] at h1; change r.val + 1 = 1 at h1; omega
-    · have : 2 ^ k.val = 2 * 2 ^ (k.val - 1) := by
-        rw [← (by decide : 2 ^ 1 = 2), Nat.mul_comm, ← Nat.pow_add, Nat.sub_add_cancel hkpos]
-      have : 2 ^ n = 2 * 2 ^ (n - 1) := by
-        rw [← (by decide : 2 ^ 1 = 2), Nat.mul_comm, ← Nat.pow_add, Nat.sub_add_cancel (by omega : 1 ≤ n)]
-      omega
-  have hx_bound : ((1 <<< k.val) ^^^ (r.val + 1)) < 2 ^ (n + 1) - 1 := by
-    by_cases hlt : r.val + 1 < 2 ^ n
-    · have := nat_xor_lt_two_pow_of_lt hshift hlt; omega
-    · have heq : r.val + 1 = 2 ^ n := by omega
-      rw [heq, Nat.xor_comm, xor_two_pow_of_lt hshift]; omega
-  have hx_lt : ((1 <<< k.val) ^^^ (r.val + 1)) - 1 < workDim (n + 1) := by
-    show ((1 <<< k.val) ^^^ (r.val + 1)) - 1 < 2 ^ (n + 1) - 2
+    rw [Nat.xor_zero, Nat.shiftLeft_eq, Nat.one_mul] at h1
+    have hk_le : 2 ^ k.val ≤ 2 ^ (n - 1) :=
+      Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by have := k.isLt; omega)
+    have hn_split : 2 ^ n = 2 ^ (n - 1) + 2 ^ (n - 1) := by
+      have hn_eq : n = (n - 1) + 1 := by omega
+      have hp_eq : 2 ^ n = 2 ^ ((n - 1) + 1) := congrArg (2 ^ ·) hn_eq
+      rw [hp_eq, Nat.pow_succ, Nat.mul_two]
+    have _ := (hp16, h1, hk_le, hn_split, hr_range)
     omega
-  let c : WorkIdx (n + 1) := ⟨((1 <<< k.val) ^^^ (r.val + 1)) - 1, hx_lt⟩
-  refine ⟨c, axis_shift_unique_col k M hsupport r hx_lt, ?_⟩
-  by_cases hrc : r = c
-  · have hrc_val := congrArg Fin.val hrc; dsimp only [c] at hrc_val
-    have hx_eq : ((1 <<< k.val) ^^^ (r.val + 1)) = r.val + 1 := by omega
-    exact absurd hx_eq (shiftLeft_xor_ne_self k.val (r.val + 1))
-  · by_cases hz : M r c = 0
-    · have hbr := build_eq_low_bridge_succ n hn hlow
-      dsimp only [DyadicSkewReach] at hbr
-      have hzero : eqCrossTerm M r c = matSmul 0 (elemSkew (eqLowIdx n (by omega)) (embedLower ⟨2 ^ n - 3, by show 2 ^ n - 3 < 2 ^ n - 2; omega⟩)) := by
-        funext i j; dsimp only [eqCrossTerm, matSmul]
-        by_cases h1 : i = r ∧ j = c
-        · rw [ite_eq_left h1, hz]; omega
-        · by_cases h2 : i = c ∧ j = r
-          · rw [ite_eq_right h1, ite_eq_left h2]
-            rcases hsym_or_skew r c with hpos | hneg
-            · rw [hpos, hz]; omega
-            · rw [hneg, hz]; omega
-          · rw [ite_eq_right h1, ite_eq_right h2]; omega
-      rw [hzero]; exact DyadicLieSpan.smul 0 hbr
-    · by_cases hside : isLowerSide n c = isLowerSide n r
-      · exact eqCrossTerm_mem_span n hn hlow hup M hr hrc hside (hsym_or_skew r c)
-      · exact absurd (hblock r c (Ne.symm hside)) hz
+  · have hx_bound : ((1 <<< k.val) ^^^ (r.val + 1)) < 2 ^ (n + 1) - 1 := by
+      by_cases hlt : r.val + 1 < 2 ^ n
+      · have hlt_n := nat_xor_lt_two_pow_of_lt hshift hlt
+        have _ := (hp16, h2n, hlt_n)
+        omega
+      · have heq : r.val + 1 = 2 ^ n := by have _ := hr_range; omega
+        have hxor_eq : ((1 <<< k.val) ^^^ (r.val + 1)) = (1 <<< k.val) + 2 ^ n := by
+          rw [heq, Nat.xor_comm, xor_two_pow_of_lt hshift]
+        have _ := (hp16, h2n, hshift, hxor_eq)
+        omega
+    show ((1 <<< k.val) ^^^ (r.val + 1)) - 1 < 2 ^ (n + 1) - 2
+    have _ := (hp16, h2n, hx_bound)
+    omega
 
--- === [RANKJUMP-BLOCK 26-2-7-3A END] ===
+-- === [RANKJUMP-BLOCK 26-2-7-3A-1 END] ===
