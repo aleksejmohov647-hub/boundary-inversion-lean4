@@ -2916,7 +2916,55 @@ theorem build_eq_high_bridge_succ (n : Nat) (hn : 4 ≤ n)
   have hc3 := DyadicLieSpan.smul (-1) hc2
   rwa [hflip] at hc3
 
--- === [RANKJUMP-BLOCK 25-4B-3-2 END] ===
+-- === [RANKJUMP-BLOCK 26-1 START: Блочно-диагональность генераторов при k + 1 < n] ===
+
+def isLowerSide (n : Nat) (i : WorkIdx (n + 1)) : Bool :=
+  decide (i.val + 1 < 2 ^ n)
+
+private theorem nat_xor_lt_two_pow_of_lt {n x y : Nat} (hx : x < 2 ^ n) (hy : y < 2 ^ n) :
+    x ^^^ y < 2 ^ n := by
+  have hsr : (x ^^^ y) >>> n = 0 := by
+    apply Nat.eq_of_testBit_eq; intro k
+    have hx' : x < 2 ^ (n + k) := Nat.lt_of_lt_of_le hx (Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega))
+    have hy' : y < 2 ^ (n + k) := Nat.lt_of_lt_of_le hy (Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega))
+    rw [Nat.testBit_shiftRight, Nat.testBit_xor,
+        Nat.testBit_eq_decide_div_mod_eq, Nat.div_eq_of_lt hx',
+        Nat.testBit_eq_decide_div_mod_eq, Nat.div_eq_of_lt hy']; rfl
+  rw [Nat.shiftRight_eq_div_pow] at hsr
+  have hdm := Nat.div_add_mod (x ^^^ y) (2 ^ n)
+  have hml := Nat.mod_lt (x ^^^ y) (Nat.pow_pos (by decide : 0 < 2))
+  rw [hsr] at hdm; omega
+
+private theorem xor_shift_preserves_lowerSide (n : Nat) (k : Fin n) (hk : k.val + 1 < n)
+    {i j : WorkIdx (n + 1)} (hc : ((1 <<< (k.val + 1)) ^^^ (j.val + 1)) = i.val + 1) :
+    isLowerSide n i = isLowerSide n j := by
+  have hshift : 1 <<< (k.val + 1) < 2 ^ n := by
+    rw [Nat.one_shiftLeft]; exact Nat.pow_lt_pow_right (by decide : 1 < 2) hk
+  have hiff : j.val + 1 < 2 ^ n ↔ i.val + 1 < 2 ^ n := by
+    refine ⟨fun hj => by rw [← hc]; exact nat_xor_lt_two_pow_of_lt hshift hj, fun hi => ?_⟩
+    have h1 := (nat_xor_cancel_left (1 <<< (k.val + 1)) (j.val + 1)).symm.trans
+      (congrArg ((1 <<< (k.val + 1)) ^^^ ·) hc)
+    rw [h1]; exact nat_xor_lt_two_pow_of_lt hshift hi
+  dsimp only [isLowerSide]
+  by_cases hi : i.val + 1 < 2 ^ n
+  · have hj := hiff.mpr hi; simp only [hi, hj, decide_true]
+  · have hj : ¬(j.val + 1 < 2 ^ n) := fun h => hi (hiff.mp h); simp only [hi, hj, decide_false]
+
+private theorem compressedL_side_block_diag (n : Nat) (k : Fin n) (hk : k.val + 1 < n)
+    (i j : WorkIdx (n + 1)) (hside : isLowerSide n i ≠ isLowerSide n j) :
+    compressedL (slTwistCochain (n + 1)) ⟨k.val + 1, by omega⟩ i j = 0 := by
+  dsimp only [compressedL, basisCubeIdx, workToCubeIdx]; apply ite_eq_right; intro hc
+  exact absurd (xor_shift_preserves_lowerSide n k hk hc) hside
+
+private theorem compressedR_side_block_diag (n : Nat) (k : Fin n) (hk : k.val + 1 < n)
+    (i j : WorkIdx (n + 1)) (hside : isLowerSide n i ≠ isLowerSide n j) :
+    compressedR (slTwistCochain (n + 1)) ⟨k.val + 1, by omega⟩ i j = 0 := by
+  dsimp only [compressedR, basisCubeIdx, workToCubeIdx]; apply ite_eq_right; intro hc
+  exact absurd (xor_shift_preserves_lowerSide n k hk hc) hside
+
+-- === [RANKJUMP-BLOCK 26-1 END] ===
+
+
 
 
 
