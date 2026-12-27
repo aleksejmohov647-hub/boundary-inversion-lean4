@@ -2183,9 +2183,7 @@ theorem sl_compressedL_top_comm_elemSkew_lower {n : Nat} (hn : 4 ≤ n) (u v : W
   dsimp only [elemE]
   rw [ite_nested_one_zero, ite_nested_one_zero, ite_nested_one_zero, ite_nested_one_zero,
       ite_swap_and (q = embedLower v) (p = embedUpper u),
-      ite_swap_and (q = embedLower u) (p = embedUpper v),
-      ite_swap_and (q = embedUpper v) (p = embedLower u),
-      ite_swap_and (q = embedUpper u) (p = embedLower v)]
+      ite_swap_and (q = embedLower u) (p = embedUpper v)]
   omega
 
 -- === [RANKJUMP-BLOCK 24B-5 END] ===
