@@ -2968,10 +2968,11 @@ private theorem compressedR_side_block_diag (n : Nat) (k : Fin n) (hk : k.val + 
 def isEqIdx (n : Nat) (hn : 4 ≤ n) (i : WorkIdx (n + 1)) : Bool :=
   decide (i = eqLowIdx n (by omega) ∨ i = eqHighIdx n (by omega))
 
-def stripEq (n : Nat) (hn : 4 ≤ n) (M : IntMat (workDim (n + 1))) : IntMat (workDim (n + 1)) :=
+def stripEq (n : Nat) (hn : 4 ≤ n) (M : WorkIdx (n + 1) → WorkIdx (n + 1) → Int) :
+    WorkIdx (n + 1) → WorkIdx (n + 1) → Int :=
   fun i j => if isEqIdx n hn i || isEqIdx n hn j then 0 else M i j
 
-private theorem lift_zero_on_eq (n : Nat) (hn : 4 ≤ n) (A : IntMat (workDim n)) {p q : WorkIdx (n + 1)}
+private theorem lift_zero_on_eq (n : Nat) (hn : 4 ≤ n) (A : WorkIdx n → WorkIdx n → Int) {p q : WorkIdx (n + 1)}
     (hpq : p = eqLowIdx n (by omega) ∨ p = eqHighIdx n (by omega) ∨
            q = eqLowIdx n (by omega) ∨ q = eqHighIdx n (by omega)) :
     liftLower A p q = 0 ∧ liftUpper A p q = 0 := by
