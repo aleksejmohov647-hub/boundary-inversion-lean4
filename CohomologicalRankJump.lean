@@ -2335,7 +2335,37 @@ theorem build_interlayer_bridge_succ (n : Nat) (hn : 4 ≤ n)
         (embedLower_ne_embedUpper v3 z₀)] at hbr
   exact hbr
 
+-- === [RANKJUMP-BLOCK 24C-3 START: Финальный межслойный мост hbridge из hlow и hup] ===
+
+theorem build_interlayer_bridge_succ (n : Nat) (hn : 4 ≤ n)
+    (hlow : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v))
+    (hup : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedUpper u) (embedUpper v)) :
+    let z₀ : WorkIdx n := ⟨0, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+    DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower z₀) (embedUpper z₀) := by
+  intro z₀
+  have hm : 14 ≤ workDim n := by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega
+  let u5 : WorkIdx n := ⟨5, by omega⟩
+  let v3 : WorkIdx n := ⟨3, by omega⟩
+  have h53 : DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) (elemSym (embedLower u5) (embedLower v3)) :=
+    lower_elemSym_53_of_hlow n hn hlow
+  have h03 := DyadicLieSpan.comm h53 (hlow u5 z₀)
+  rw [elemSym_symm (embedLower u5) (embedLower v3),
+      comm_elemSym_elemSkew (embedLower v3) (embedLower u5) (embedLower z₀)
+        (fun h => by have := congrArg Fin.val (embedLower_inj h); dsimp only [v3, u5] at this; omega)
+        (fun h => by have := congrArg Fin.val (embedLower_inj h); dsimp only [v3, z₀] at this; omega)
+        (fun h => by have := congrArg Fin.val (embedLower_inj h); dsimp only [u5, z₀] at this; omega)] at h03
+  have hinter := extract_interlayer_sym_of_skew hn u5 v3 z₀
+    (fun h => by have := congrArg Fin.val h; dsimp only [u5, v3] at this; omega)
+    (fun h => by have := congrArg Fin.val h; dsimp only [u5, z₀] at this; omega)
+    (fun h => by have := congrArg Fin.val h; dsimp only [v3, z₀] at this; omega)
+    (hlow u5 v3) (hup u5 z₀)
+  have hbr := DyadicLieSpan.comm h03 hinter
+  rw [elemSym_symm (embedLower v3) (embedLower z₀),
+      elemSym_symm (embedUpper z₀) (embedLower v3),
+      comm_elemSym_chain (embedLower z₀) (embedLower v3) (embedUpper z₀)
+        (fun h => by have := congrArg Fin.val (embedLower_inj h); dsimp only [z₀, v3] at this; omega)
+        (embedLower_ne_embedUpper z₀ z₀)
+        (embedLower_ne_embedUpper v3 z₀)] at hbr
+  exact hbr
+
 -- === [RANKJUMP-BLOCK 24C-3 END] ===
-
-
-
