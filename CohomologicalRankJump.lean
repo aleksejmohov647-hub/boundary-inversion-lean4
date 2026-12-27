@@ -2159,14 +2159,6 @@ private theorem ite_nested_one_zero (P Q : Prop) [Decidable P] [Decidable Q] :
     · rw [ite_eq_left hQ, ite_eq_right hP, ite_eq_right (fun h => hP h.1)]
   · rw [ite_eq_right hQ, ite_eq_right (fun h => hQ h.2)]
 
-private theorem ite_nested_one_zero_comm (P Q : Prop) [Decidable P] [Decidable Q] :
-    (if Q then (if P then (1 : Int) else 0) else 0) = if Q ∧ P then 1 else 0 := by
-  by_cases hQ : Q
-  · by_cases hP : P
-    · rw [ite_eq_left hQ, ite_eq_left hP, ite_eq_left ⟨hQ, hP⟩]
-    · rw [ite_eq_left hQ, ite_eq_right hP, ite_eq_right (fun h => hP h.2)]
-  · rw [ite_eq_right hQ, ite_eq_right (fun h => hQ h.1)]
-
 theorem sl_compressedL_top_comm_elemSkew_lower {n : Nat} (hn : 4 ≤ n) (u v : WorkIdx n) :
     let top : Fin (n + 1) := ⟨n, Nat.lt_succ_self n⟩
     matComm (compressedL (slTwistCochain (n + 1)) top) (elemSkew (embedLower u) (embedLower v)) =
@@ -2181,7 +2173,11 @@ theorem sl_compressedL_top_comm_elemSkew_lower {n : Nat} (hn : 4 ≤ n) (u v : W
   rw [sl_compressedL_top_col_lower hn p u, sl_compressedL_top_col_lower hn p v,
       sl_compressedL_top_row_lower hn v q, sl_compressedL_top_row_lower hn u q]
   dsimp only [elemE]
-  rw [ite_nested_one_zero, ite_nested_one_zero,
-      ite_nested_one_zero_comm, ite_nested_one_zero_comm]; omega
+  rw [ite_nested_one_zero, ite_nested_one_zero, ite_nested_one_zero, ite_nested_one_zero]
+  by_cases c1 : p = embedUpper u ∧ q = embedLower v <;>
+  by_cases c2 : p = embedLower v ∧ q = embedUpper u <;>
+  by_cases c3 : p = embedLower u ∧ q = embedUpper v <;>
+  by_cases c4 : p = embedUpper v ∧ q = embedLower u <;>
+  simp only [c1, c2, c3, c4, ite_true, ite_false] <;> omega
 
 -- === [RANKJUMP-BLOCK 24B-5 END] ===
