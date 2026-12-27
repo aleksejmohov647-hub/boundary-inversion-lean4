@@ -2653,6 +2653,49 @@ theorem build_eq_low_bridge_succ (n : Nat) (hn : 4 ≤ n)
   have hc3 := DyadicLieSpan.smul (-1) hc2
   rwa [hflip] at hc3
 
--- === [RANKJUMP-BLOCK 25-3B-2B END] ===
+-- === [RANKJUMP-BLOCK 25-4A-1 START: Побитовые формулы и знаки T_{2,1} на верхнем экваторе] ===
+
+private theorem two_pow_and_seven_zero {n : Nat} (hn : 4 ≤ n) :
+    (2 ^ n) &&& 7 = 0 := by
+  have h8 : 2 ^ n = 8 * 2 ^ (n - 3) := by
+    rw [← (by decide : 2 ^ 3 = 8), Nat.mul_comm, ← Nat.pow_add, Nat.sub_add_cancel (by omega : 3 ≤ n)]
+  apply Nat.eq_of_testBit_eq; intro k; rw [Nat.testBit_and]
+  rcases (by omega : k = 0 ∨ k = 1 ∨ k = 2 ∨ 3 ≤ k) with rfl | rfl | rfl | hk3
+  · rw [Nat.testBit_zero]; simp only [decide_eq_false (by omega : (2 ^ n) % 2 ≠ 1)]; decide
+  · rw [Nat.testBit_eq_decide_div_mod_eq]; simp only [decide_eq_false (by omega : ((2 ^ n) / 2 ^ 1) % 2 ≠ 1)]; decide
+  · rw [Nat.testBit_eq_decide_div_mod_eq]; simp only [decide_eq_false (by omega : ((2 ^ n) / 2 ^ 2) % 2 ≠ 1)]; decide
+  · have hlt : 7 < 2 ^ k := Nat.lt_of_lt_of_le (by decide : 7 < 2 ^ 3)
+      (Nat.pow_le_pow_right (by decide : 1 ≤ 2) hk3)
+    have h7 : (7 : Nat).testBit k = false := by
+      rw [Nat.testBit_eq_decide_div_mod_eq, Nat.div_eq_of_lt hlt]; rfl
+    rw [h7, Bool.and_false]
+
+private theorem two_pow_add_one_and_seven {n : Nat} (hn : 4 ≤ n) :
+    (2 ^ n + 1) &&& 7 = 1 := by
+  have h8 : 2 ^ n = 8 * 2 ^ (n - 3) := by
+    rw [← (by decide : 2 ^ 3 = 8), Nat.mul_comm, ← Nat.pow_add, Nat.sub_add_cancel (by omega : 3 ≤ n)]
+  apply Nat.eq_of_testBit_eq; intro k; rw [Nat.testBit_and]
+  rcases (by omega : k = 0 ∨ k = 1 ∨ k = 2 ∨ 3 ≤ k) with rfl | rfl | rfl | hk3
+  · rw [Nat.testBit_zero, Nat.testBit_zero]; simp only [decide_eq_true (by omega : (2 ^ n + 1) % 2 = 1)]; decide
+  · rw [Nat.testBit_eq_decide_div_mod_eq]; simp only [decide_eq_false (by omega : ((2 ^ n + 1) / 2 ^ 1) % 2 ≠ 1)]; decide
+  · rw [Nat.testBit_eq_decide_div_mod_eq]; simp only [decide_eq_false (by omega : ((2 ^ n + 1) / 2 ^ 2) % 2 ≠ 1)]; decide
+  · have hlt : 7 < 2 ^ k := Nat.lt_of_lt_of_le (by decide : 7 < 2 ^ 3)
+      (Nat.pow_le_pow_right (by decide : 1 ≤ 2) hk3)
+    have h7 : (7 : Nat).testBit k = false := by
+      rw [Nat.testBit_eq_decide_div_mod_eq, Nat.div_eq_of_lt hlt]; rfl
+    rw [h7, Bool.and_false]
+
+private theorem slTwistCochain_one_two_pow {n : Nat} (hn : 4 ≤ n) :
+    slTwistCochain (n + 1) ⟨1, by have := sixteen_le_two_pow hn; rw [Nat.pow_succ]; omega⟩
+      ⟨2 ^ n, two_pow_lt_two_pow_succ n⟩ = 1 := by
+  rw [slTwistCochain_mod8]; dsimp only; rw [two_pow_and_seven_zero hn]; decide
+
+private theorem slTwistCochain_one_two_pow_add_one {n : Nat} (hn : 4 ≤ n) :
+    slTwistCochain (n + 1) ⟨1, by have := sixteen_le_two_pow hn; rw [Nat.pow_succ]; omega⟩
+      ⟨2 ^ n + 1, by have := sixteen_le_two_pow hn; rw [Nat.pow_succ]; omega⟩ = -1 := by
+  rw [slTwistCochain_mod8]; dsimp only; rw [two_pow_add_one_and_seven hn]; decide
+
+-- === [RANKJUMP-BLOCK 25-4A-1 END] ===
+
 
 
