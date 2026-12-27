@@ -3578,11 +3578,10 @@ private theorem extendTopLeft_restrictTopLeft_of_outer_zero {n d : Nat} (hd : d 
   · rw [dite_eq_left hi]
     by_cases hj : j.val < d
     · rw [dite_eq_left hj]
-    · rw [dite_eq_right hj]; exact (hblk i j (propext ⟨fun h => absurd h hj, fun h => absurd h hj⟩)).symm
+    · rw [dite_eq_right hj]; exact (hblk i j (fun heq => hj (heq ▸ hi))).symm
   · rw [dite_eq_right hi]
     by_cases hj : j.val < d
-    · exact (hblk i j (propext ⟨fun h => absurd h hi, fun h => absurd h hi⟩)).symm
+    · exact (hblk i j (fun heq => hi (heq ▸ hj))).symm
     · exact (houter i j hi hj).symm
 
 -- === [RANKJUMP-BLOCK 27-1C END] ===
-
