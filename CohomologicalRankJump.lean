@@ -2979,19 +2979,25 @@ private theorem lift_zero_on_eq (n : Nat) (hn : 4 ≤ n) (A : WorkIdx n → Work
   have hp := sixteen_le_two_pow hn
   dsimp only [liftLower, liftUpper, workDim]
   refine ⟨?_, ?_⟩
-  · split <;> split <;> try rfl
-    exfalso; rcases hpq with h | h | h | h <;> have hv := congrArg Fin.val h <;>
-      dsimp only [eqLowIdx, eqHighIdx] at hv <;> omega
-  · split <;> split <;> try rfl
-    exfalso; rcases hpq with h | h | h | h <;> have hv := congrArg Fin.val h <;>
-      dsimp only [eqLowIdx, eqHighIdx] at hv <;> omega
+  · by_cases h1 : p.val < 2 ^ n - 2
+    · by_cases h2 : q.val < 2 ^ n - 2
+      · exfalso; rcases hpq with h | h | h | h <;> have hv := congrArg Fin.val h <;>
+          dsimp only [eqLowIdx, eqHighIdx] at hv <;> omega
+      · rw [dif_pos h1, dif_neg h2]
+    · rw [dif_neg h1]
+  · by_cases h1 : 2 ^ n ≤ p.val
+    · by_cases h2 : 2 ^ n ≤ q.val
+      · exfalso; rcases hpq with h | h | h | h <;> have hv := congrArg Fin.val h <;>
+          dsimp only [eqLowIdx, eqHighIdx] at hv <;> omega
+      · rw [dif_pos h1, dif_neg h2]
+    · rw [dif_neg h1]
 
 private theorem stripEq_compressedL_eq_lift (n : Nat) (hn : 4 ≤ n) (k : Fin n) (hk : k.val + 1 < n) :
     stripEq n hn (compressedL (slTwistCochain (n + 1)) ⟨k.val + 1, by omega⟩) =
       matAdd (liftLower (compressedL (slTwistCochain n) k)) (liftUpper (compressedL (slTwistCochain n) k)) := by
   funext i j; dsimp only [stripEq, matAdd]
   by_cases heq : isEqIdx n hn i || isEqIdx n hn j
-  · rw [if_pos heq]
+  · rw [ite_eq_left heq]
     have hcases : i = eqLowIdx n (by omega) ∨ i = eqHighIdx n (by omega) ∨
         j = eqLowIdx n (by omega) ∨ j = eqHighIdx n (by omega) := by
       dsimp only [isEqIdx] at heq
@@ -3000,13 +3006,16 @@ private theorem stripEq_compressedL_eq_lift (n : Nat) (hn : 4 ≤ n) (k : Fin n)
       · rcases of_decide_eq_true hj with h | h; exact Or.inr (Or.inr (Or.inl h)); exact Or.inr (Or.inr (Or.inr h))
     obtain ⟨hl, hu⟩ := lift_zero_on_eq n hn (compressedL (slTwistCochain n) k) hcases
     rw [hl, hu]; rfl
-  · rw [if_neg heq]; dsimp only [isEqIdx] at heq
+  · rw [ite_eq_right heq]; dsimp only [isEqIdx] at heq
     have hni : decide (i = eqLowIdx n (by omega) ∨ i = eqHighIdx n (by omega)) = false := by
       cases h : decide (i = eqLowIdx n (by omega) ∨ i = eqHighIdx n (by omega)) <;> simp_all
     have hnj : decide (j = eqLowIdx n (by omega) ∨ j = eqHighIdx n (by omega)) = false := by
       cases h : decide (j = eqLowIdx n (by omega) ∨ j = eqHighIdx n (by omega)) <;> simp_all
     have hi2 := of_decide_eq_false hni; have hj2 := of_decide_eq_false hnj
-    exact compressedL_sl_split_off_eq n k hk i j
-      (fun h => hi2 (Or.inl h)) (fun h => hi2 (Or.inr h)) (fun h => hj2 (Or.inl h)) (fun h => hj2 (Or.inr h))
+    exact compressedL_sl_split_off_eq n hn k hk i j
+      (fun h => hi2 (Or.inl (Fin.ext (by dsimp only [eqLowIdx]; exact h))))
+      (fun h => hi2 (Or.inr (Fin.ext (by dsimp only [eqHighIdx]; exact h))))
+      (fun h => hj2 (Or.inl (Fin.ext (by dsimp only [eqLowIdx]; exact h))))
+      (fun h => hj2 (Or.inr (Fin.ext (by dsimp only [eqHighIdx]; exact h))))
 
 -- === [RANKJUMP-BLOCK 26-2-1 END] ===
