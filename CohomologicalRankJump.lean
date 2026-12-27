@@ -3510,86 +3510,46 @@ private theorem sub_eqCrossTerm_mem_span (n : Nat) (hn : 4 ≤ n)
     · rw [ite_eq_left h]
     · rw [ite_eq_right h]; exact hblock i j hs
 
--- === [RANKJUMP-BLOCK 27-1A START: Побитовая локализация на 14-мерное ядро {0..13}] ===
+-- === [RANKJUMP-BLOCK 26-2-7-3B-2 START: Завершение stripEq_mem_span_of_axis_lt] ===
 
-private theorem one_shiftLeft_lt_sixteen {a : Nat} (ha : a < 4) : 1 <<< a < 16 := by
-  rw [Nat.shiftLeft_eq, Nat.one_mul, ← (by decide : 2 ^ 4 = 16)]
-  exact Nat.pow_lt_pow_right (by decide : 1 < 2) ha
+private theorem stripEq_mem_span_of_axis_lt (n : Nat) (hn : 4 ≤ n)
+    (hlow : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v))
+    (hup : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedUpper u) (embedUpper v))
+    (k : Fin n) (M : WorkIdx (n + 1) → WorkIdx (n + 1) → Int)
+    (hM_span : DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) M)
+    (hsym_or_skew : ∀ i j : WorkIdx (n + 1), M j i = M i j ∨ M j i = - M i j)
+    (hsupport : ∀ i j : WorkIdx (n + 1), M i j ≠ 0 → ((1 <<< k.val) ^^^ (j.val + 1)) = i.val + 1)
+    (hblock : ∀ i j : WorkIdx (n + 1), isLowerSide n i ≠ isLowerSide n j → M i j = 0) :
+    DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) (stripEq n hn M) := by
+  let elow := eqLowIdx n (by omega)
+  let ehigh := eqHighIdx n (by omega)
+  have hdiag : ∀ i : WorkIdx (n + 1), M i i = 0 := by
+    intro i; by_cases h0 : M i i = 0; exact h0
+    exfalso; exact shiftLeft_xor_ne_self k.val (i.val + 1) (hsupport i i h0)
+  have hel_eq : isEqIdx n hn elow = true := by
+    dsimp only [isEqIdx]; simp only [Or.inl rfl, decide_true]
+  have heh_eq : isEqIdx n hn ehigh = true := by
+    dsimp only [isEqIdx]; simp only [Or.inr rfl, decide_true]
+  obtain ⟨M1, hM1_span, hM1_ent, hM1_diag, hM1_sym, hM1_sup, hM1_blk⟩ :=
+    sub_eqCrossTerm_mem_span n hn hlow hup k M hM_span hdiag hsym_or_skew hsupport hblock hel_eq
+  obtain ⟨M2, hM2_span, hM2_ent, _, _, _, _⟩ :=
+    sub_eqCrossTerm_mem_span n hn hlow hup k M1 hM1_span hM1_diag hM1_sym hM1_sup hM1_blk heh_eq
+  have heq : stripEq n hn M = M2 := by
+    funext i j; rw [hM2_ent i j, hM1_ent i j]; dsimp only [stripEq, isEqIdx]
+    by_cases h1 : i = elow ∨ i = ehigh ∨ j = elow ∨ j = ehigh
+    · have hb : (decide (i = elow ∨ i = ehigh) || decide (j = elow ∨ j = ehigh)) = true := by
+        rcases h1 with h | h | h | h <;> simp_all
+      rw [ite_eq_left hb]
+      rcases h1 with h | h | h | h
+      · rw [ite_eq_right (fun hx : i = ehigh ∨ j = ehigh => by cases hx <;> simp_all), ite_eq_left (Or.inl h)]
+      · rw [ite_eq_left (Or.inl h)]
+      · rw [ite_eq_right (fun hx : i = ehigh ∨ j = ehigh => by cases hx <;> simp_all), ite_eq_left (Or.inr h)]
+      · rw [ite_eq_left (Or.inr h)]
+    · have hb : (decide (i = elow ∨ i = ehigh) || decide (j = elow ∨ j = ehigh)) = false := by
+        cases h2 : decide (i = elow ∨ i = ehigh) <;> cases h3 : decide (j = elow ∨ j = ehigh) <;> simp_all
+      have nh_eh : ¬(i = ehigh ∨ j = ehigh) := fun hx => h1 (hx.elim (fun a => Or.inr (Or.inl a)) (fun b => Or.inr (Or.inr (Or.inr b))))
+      have nh_el : ¬(i = elow ∨ j = elow) := fun hx => h1 (hx.elim Or.inl (fun b => Or.inr (Or.inr (Or.inl b))))
+      rw [ite_eq_right hb, ite_eq_right nh_eh, ite_eq_right nh_el]
+  rwa [heq]
 
-private theorem xor_lt_fifteen_of_one_to_fourteen {a x : Nat} (ha : a < 4)
-    (hx1 : 1 ≤ x) (hx2 : x ≤ 14) :
-    1 ≤ ((1 <<< a) ^^^ x) ∧ ((1 <<< a) ^^^ x) ≤ 14 := by
-  have hlt16 : ((1 <<< a) ^^^ x) < 16 := by
-    have h16 : 2 ^ 4 = 16 := by decide
-    rw [← h16]
-    exact Nat.xor_lt_two_pow (by rw [h16]; exact one_shiftLeft_lt_sixteen ha) (by omega : x < 2 ^ 4)
-  have hne0 : ((1 <<< a) ^^^ x) ≠ 0 := by
-    intro hz
-    have h1 := (nat_xor_cancel_left (1 <<< a) x).symm.trans (congrArg ((1 <<< a) ^^^ ·) hz)
-    rw [Nat.xor_zero] at h1
-    rcases (by omega : a = 0 ∨ a = 1 ∨ a = 2 ∨ a = 3) with rfl | rfl | rfl | rfl <;>
-      (first | rw [(by decide : (1 <<< 0 : Nat) = 1)] at h1
-             | rw [(by decide : (1 <<< 1 : Nat) = 2)] at h1
-             | rw [(by decide : (1 <<< 2 : Nat) = 4)] at h1
-             | rw [(by decide : (1 <<< 3 : Nat) = 8)] at h1) <;> omega
-  have hne15 : ((1 <<< a) ^^^ x) ≠ 15 := by
-    intro h15
-    have h1 := (nat_xor_cancel_left (1 <<< a) x).symm.trans (congrArg ((1 <<< a) ^^^ ·) h15)
-    rcases (by omega : a = 0 ∨ a = 1 ∨ a = 2 ∨ a = 3) with rfl | rfl | rfl | rfl <;>
-      (first | rw [(by decide : ((1 <<< 0) ^^^ 15 : Nat) = 14)] at h1
-             | rw [(by decide : ((1 <<< 1) ^^^ 15 : Nat) = 13)] at h1
-             | rw [(by decide : ((1 <<< 2) ^^^ 15 : Nat) = 11)] at h1
-             | rw [(by decide : ((1 <<< 3) ^^^ 15 : Nat) = 7)] at h1) <;> omega
-  omega
-
-private theorem one_to_fourteen_of_xor_one_to_fourteen {a x : Nat} (ha : a < 4)
-    (h1 : 1 ≤ ((1 <<< a) ^^^ x)) (h2 : ((1 <<< a) ^^^ x) ≤ 14) :
-    1 ≤ x ∧ x ≤ 14 := by
-  have hinv : (1 <<< a) ^^^ ((1 <<< a) ^^^ x) = x := nat_xor_cancel_left (1 <<< a) x
-  have hb := xor_lt_fifteen_of_one_to_fourteen ha h1 h2
-  rwa [hinv] at hb
-
--- === [RANKJUMP-BLOCK 27-1A START: Побитовая локализация на 14-мерное ядро {0..13}] ===
-
-private theorem one_shiftLeft_lt_sixteen {a : Nat} (ha : a < 4) : 1 <<< a < 16 := by
-  rw [Nat.shiftLeft_eq, Nat.one_mul, ← (by decide : 2 ^ 4 = 16)]
-  exact Nat.pow_lt_pow_right (by decide : 1 < 2) ha
-
-private theorem xor_lt_fifteen_of_one_to_fourteen {a x : Nat} (ha : a < 4)
-    (hx1 : 1 ≤ x) (hx2 : x ≤ 14) :
-    1 ≤ ((1 <<< a) ^^^ x) ∧ ((1 <<< a) ^^^ x) ≤ 14 := by
-  have hlt16 : ((1 <<< a) ^^^ x) < 16 := by
-    have h16 : 2 ^ 4 = 16 := by decide
-    rw [← h16]
-    exact nat_xor_lt_two_pow_of_lt (by rw [h16]; exact one_shiftLeft_lt_sixteen ha) (by omega : x < 2 ^ 4)
-  have hne0 : ((1 <<< a) ^^^ x) ≠ 0 := by
-    intro hz
-    have h1 := (nat_xor_cancel_left (1 <<< a) x).symm.trans (congrArg ((1 <<< a) ^^^ ·) hz)
-    dsimp only at h1
-    rcases (by omega : a = 0 ∨ a = 1 ∨ a = 2 ∨ a = 3) with rfl | rfl | rfl | rfl <;>
-      (first | rw [(by decide : ((1 <<< 0) ^^^ 0 : Nat) = 1)] at h1
-             | rw [(by decide : ((1 <<< 1) ^^^ 0 : Nat) = 2)] at h1
-             | rw [(by decide : ((1 <<< 2) ^^^ 0 : Nat) = 4)] at h1
-             | rw [(by decide : ((1 <<< 3) ^^^ 0 : Nat) = 8)] at h1) <;> omega
-  have hne15 : ((1 <<< a) ^^^ x) ≠ 15 := by
-    intro h15
-    have h1 := (nat_xor_cancel_left (1 <<< a) x).symm.trans (congrArg ((1 <<< a) ^^^ ·) h15)
-    dsimp only at h1
-    rcases (by omega : a = 0 ∨ a = 1 ∨ a = 2 ∨ a = 3) with rfl | rfl | rfl | rfl <;>
-      (first | rw [(by decide : ((1 <<< 0) ^^^ 15 : Nat) = 14)] at h1
-             | rw [(by decide : ((1 <<< 1) ^^^ 15 : Nat) = 13)] at h1
-             | rw [(by decide : ((1 <<< 2) ^^^ 15 : Nat) = 11)] at h1
-             | rw [(by decide : ((1 <<< 3) ^^^ 15 : Nat) = 7)] at h1) <;> omega
-  omega
-
-private theorem one_to_fourteen_of_xor_one_to_fourteen {a x : Nat} (ha : a < 4)
-    (h1 : 1 ≤ ((1 <<< a) ^^^ x)) (h2 : ((1 <<< a) ^^^ x) ≤ 14) :
-    1 ≤ x ∧ x ≤ 14 := by
-  have hinv : (1 <<< a) ^^^ ((1 <<< a) ^^^ x) = x := nat_xor_cancel_left (1 <<< a) x
-  have hb := xor_lt_fifteen_of_one_to_fourteen ha h1 h2
-  rwa [hinv] at hb
-
--- === [RANKJUMP-BLOCK 27-1A END] ===
-
-
-
+-- === [RANKJUMP-BLOCK 26-2-7-3B-2 END] ===
