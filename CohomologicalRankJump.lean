@@ -2929,7 +2929,8 @@ private theorem nat_xor_lt_two_pow_of_lt {n x y : Nat} (hx : x < 2 ^ n) (hy : y 
     have hy' : y < 2 ^ (n + k) := Nat.lt_of_lt_of_le hy (Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega))
     rw [Nat.testBit_shiftRight, Nat.testBit_xor,
         Nat.testBit_eq_decide_div_mod_eq, Nat.div_eq_of_lt hx',
-        Nat.testBit_eq_decide_div_mod_eq, Nat.div_eq_of_lt hy']; rfl
+        Nat.testBit_eq_decide_div_mod_eq, Nat.div_eq_of_lt hy',
+        Nat.testBit_eq_decide_div_mod_eq, Nat.div_eq_of_lt (Nat.pow_pos (by decide : 0 < 2))]; rfl
   rw [Nat.shiftRight_eq_div_pow] at hsr
   have hdm := Nat.div_add_mod (x ^^^ y) (2 ^ n)
   have hml := Nat.mod_lt (x ^^^ y) (Nat.pow_pos (by decide : 0 < 2))
@@ -2960,11 +2961,7 @@ private theorem compressedR_side_block_diag (n : Nat) (k : Fin n) (hk : k.val + 
     (i j : WorkIdx (n + 1)) (hside : isLowerSide n i ≠ isLowerSide n j) :
     compressedR (slTwistCochain (n + 1)) ⟨k.val + 1, by omega⟩ i j = 0 := by
   dsimp only [compressedR, basisCubeIdx, workToCubeIdx]; apply ite_eq_right; intro hc
-  exact absurd (xor_shift_preserves_lowerSide n k hk hc) hside
+  exact absurd (xor_shift_preserves_lowerSide n k hk ((Nat.xor_comm _ _).trans hc)) hside
 
 -- === [RANKJUMP-BLOCK 26-1 END] ===
-
-
-
-
 
