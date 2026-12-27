@@ -2175,13 +2175,13 @@ theorem sl_compressedL_top_comm_elemSkew_lower {n : Nat} (hn : 4 ≤ n) (u v : W
   dsimp only [elemE]
   rw [ite_nested_one_zero, ite_nested_one_zero, ite_nested_one_zero, ite_nested_one_zero]
   by_cases c1 : q = embedLower v ∧ p = embedUpper u
-  · rw [ite_eq_left' c1, ite_eq_left' ⟨c1.2, c1.1⟩]
+  · rw [ite_eq_left' c1, ite_eq_left' (And.intro c1.2 c1.1)]
     by_cases c2 : q = embedLower u ∧ p = embedUpper v
-    · rw [ite_eq_left' c2, ite_eq_left' ⟨c2.2, c2.1⟩]; omega
-    · rw [ite_eq_right' c2, ite_eq_right' (fun h => c2 ⟨h.2, h.1⟩)]; omega
-  · rw [ite_eq_right' c1, ite_eq_right' (fun h => c1 ⟨h.2, h.1⟩)]
+    · rw [ite_eq_left' c2, ite_eq_left' (And.intro c2.2 c2.1)]; omega
+    · rw [ite_eq_right' c2, ite_eq_right' (fun h : p = embedUpper v ∧ q = embedLower u => c2 (And.intro h.2 h.1))]; omega
+  · rw [ite_eq_right' c1, ite_eq_right' (fun h : p = embedUpper u ∧ q = embedLower v => c1 (And.intro h.2 h.1))]
     by_cases c2 : q = embedLower u ∧ p = embedUpper v
-    · rw [ite_eq_left' c2, ite_eq_left' ⟨c2.2, c2.1⟩]; omega
-    · rw [ite_eq_right' c2, ite_eq_right' (fun h => c2 ⟨h.2, h.1⟩)]; omega
+    · rw [ite_eq_left' c2, ite_eq_left' (And.intro c2.2 c2.1)]; omega
+    · rw [ite_eq_right' c2, ite_eq_right' (fun h : p = embedUpper v ∧ q = embedLower u => c2 (And.intro h.2 h.1))]; omega
 
 -- === [RANKJUMP-BLOCK 24B-5 END] ===
