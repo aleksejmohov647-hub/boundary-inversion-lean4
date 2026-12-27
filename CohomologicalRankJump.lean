@@ -2336,27 +2336,44 @@ theorem build_interlayer_bridge_succ (n : Nat) (hn : 4 ≤ n)
 
 -- === [RANKJUMP-BLOCK 25-1 START: Побитовые формулы экватора по оси 0] ===
 
+private theorem sub_two_add_one_div_pow2 {n m : Nat} (hn : 4 ≤ n) :
+    (2 ^ n - 2 + 1) / 2 ^ (m + 1) = (2 ^ n - 2) / 2 ^ (m + 1) := by
+  have hp : 16 ≤ 2 ^ n := sixteen_le_two_pow hn
+  by_cases hmn : m + 1 ≤ n
+  · obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le hmn
+    have hpow : 2 ^ n = 2 ^ (m + 1) * 2 ^ d := by rw [hd, Nat.pow_add]
+    have h2m : 2 ≤ 2 ^ (m + 1) := Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega : 1 ≤ m + 1)
+    have h1d : 1 ≤ 2 ^ d := Nat.one_le_two_pow
+    have hdec1 : 2 ^ n - 2 + 1 = 2 ^ (m + 1) * (2 ^ d - 1) + (2 ^ (m + 1) - 1) := by
+      rw [hpow]; have : 2 ^ (m + 1) * 2 ^ d = 2 ^ (m + 1) * (2 ^ d - 1) + 2 ^ (m + 1) := by
+        rw [Nat.mul_sub_left_distrib, Nat.mul_one]; omega
+      omega
+    have hdec2 : 2 ^ n - 2 = 2 ^ (m + 1) * (2 ^ d - 1) + (2 ^ (m + 1) - 2) := by omega
+    rw [hdec1, hdec2, Nat.mul_add_div (by omega : 0 < 2 ^ (m + 1)),
+        Nat.mul_add_div (by omega : 0 < 2 ^ (m + 1)),
+        Nat.div_eq_of_lt (by omega : 2 ^ (m + 1) - 1 < 2 ^ (m + 1)),
+        Nat.div_eq_of_lt (by omega : 2 ^ (m + 1) - 2 < 2 ^ (m + 1))]
+  · have hlt : 2 ^ n < 2 ^ (m + 1) := Nat.pow_lt_pow_right (by decide : 1 < 2) (by omega)
+    rw [Nat.div_eq_of_lt (by omega), Nat.div_eq_of_lt (by omega)]
+
 private theorem sub_one_xor_one_eq_sub_two {n : Nat} (hn : 4 ≤ n) :
     (2 ^ n - 1) ^^^ 1 = 2 ^ n - 2 := by
   have hp : 16 ≤ 2 ^ n := sixteen_le_two_pow hn
   have hmul2 : 2 ^ n = 2 * 2 ^ (n - 1) := by
-    rw [Nat.mul_comm, ← Nat.pow_succ, Nat.sub_add_cancel (by omega : 1 ≤ n)]
+    rw [← (by decide : 2 ^ 1 = 2), Nat.mul_comm, ← Nat.pow_add, Nat.sub_add_cancel (by omega : 1 ≤ n)]
   have h1 : (2 ^ n - 2) + 1 = (2 ^ n - 2) ^^^ 1 := by
     apply Nat.eq_of_testBit_eq; intro k; rw [Nat.testBit_xor]
     cases k with
     | zero =>
       rw [Nat.testBit_zero, Nat.testBit_zero]
-      have hev : decide ((2 ^ n - 2) % 2 = 1) = false :=
-        decide_eq_false (by omega)
-      have hodd : decide ((2 ^ n - 2 + 1) % 2 = 1) = true :=
-        decide_eq_true (by omega)
+      have hev : decide ((2 ^ n - 2) % 2 = 1) = false := decide_eq_false (by omega)
+      have hodd : decide ((2 ^ n - 2 + 1) % 2 = 1) = true := decide_eq_true (by omega)
       rw [hev, hodd]; decide
     | succ m =>
       have h2 : 2 ≤ 2 ^ (m + 1) := Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega : 1 ≤ m + 1)
-      have hdiv : (2 ^ n - 2 + 1) / 2 ^ (m + 1) = (2 ^ n - 2) / 2 ^ (m + 1) := by omega
       rw [Nat.testBit_eq_decide_div_mod_eq, Nat.testBit_eq_decide_div_mod_eq,
-          Nat.testBit_eq_decide_div_mod_eq, Nat.div_eq_of_lt (by omega : 1 < 2 ^ (m + 1)), hdiv]
-      simp only [Nat.zero_mod, Bool.xor_false]; rfl
+          Nat.testBit_eq_decide_div_mod_eq, Nat.div_eq_of_lt (by omega : 1 < 2 ^ (m + 1)),
+          sub_two_add_one_div_pow2 hn, Nat.zero_mod, (by decide : decide (0 = 1) = false), Bool.xor_false]
   have h2 : ((2 ^ n - 2) ^^^ 1) ^^^ 1 = (2 ^ n - 1) ^^^ 1 :=
     congrArg (· ^^^ 1) (by rw [← h1]; omega)
   rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero] at h2
