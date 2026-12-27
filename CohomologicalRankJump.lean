@@ -3838,7 +3838,7 @@ private theorem lift_sum_compressedL_mem_span (n : Nat) (hn : 4 ≤ n)
   · obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hkpos)
     have hkm : m < n := by have := k.isLt; omega
     have hk_eq : k' = ⟨m + 1, by omega⟩ := Fin.ext hm
-    rw [hk_eq]; exact compressedL_side_block_diag n ⟨m, hkm⟩ (by omega) i j hside
+    rw [hk_eq]; exact compressedL_side_block_diag n ⟨m, hkm⟩ (by dsimp only; omega) i j hside
 
 private theorem lift_sum_compressedR_mem_span (n : Nat) (hn : 4 ≤ n)
     (hlow : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v))
@@ -3864,6 +3864,6 @@ private theorem lift_sum_compressedR_mem_span (n : Nat) (hn : 4 ≤ n)
   · obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hkpos)
     have hkm : m < n := by have := k.isLt; omega
     have hk_eq : k' = ⟨m + 1, by omega⟩ := Fin.ext hm
-    rw [hk_eq]; exact compressedR_side_block_diag n ⟨m, hkm⟩ (by omega) i j hside
+    rw [hk_eq]; exact compressedR_side_block_diag n ⟨m, hkm⟩ (by dsimp only; omega) i j hside
 
 -- === [RANKJUMP-BLOCK 26-2-8 END] ===
