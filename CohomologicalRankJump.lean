@@ -2541,5 +2541,27 @@ theorem lower_elemDiag_of_hlow (n : Nat) (hn : 4 ≤ n)
   have hc2 := DyadicLieSpan.smul (-1) hc
   rw [hpos] at hc2; exact DyadicLieSpan.div2 hc2
 
--- === [RANKJUMP-BLOCK 25-3A END] ===
+-- === [RANKJUMP-BLOCK 25-3B-1 START: Нулевая строка и столбец w = embedLower 0 в L_0^{(n+1)}] ===
+
+private theorem compressedL_axis0_w0_zero (n : Nat) (hn : 4 ≤ n) :
+    let a0 : Fin (n + 1) := ⟨0, by omega⟩
+    let w : WorkIdx (n + 1) := embedLower ⟨0, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+    (∀ j : WorkIdx (n + 1), compressedL (slTwistCochain (n + 1)) a0 w j = 0) ∧
+    (∀ i : WorkIdx (n + 1), compressedL (slTwistCochain (n + 1)) a0 i w = 0) := by
+  intro a0 w
+  have hw_val : w.val = 0 := rfl
+  refine ⟨fun j => ?_, fun i => ?_⟩
+  · dsimp only [compressedL, a0, basisCubeIdx, workToCubeIdx]
+    apply ite_eq_right; intro hc
+    rw [hw_val] at hc
+    have h1 := (nat_xor_cancel_left (1 <<< 0) (j.val + 1)).symm.trans (congrArg ((1 <<< 0) ^^^ ·) hc)
+    have h0 : (1 <<< 0) ^^^ (0 + 1) = 0 := by decide
+    rw [h0] at h1; omega
+  · dsimp only [compressedL, a0, basisCubeIdx, workToCubeIdx]
+    apply ite_eq_right; intro hc
+    rw [hw_val] at hc
+    have h0 : (1 <<< 0) ^^^ (0 + 1) = 0 := by decide
+    rw [h0] at hc; omega
+
+-- === [RANKJUMP-BLOCK 25-3B-1 END] ===
 
