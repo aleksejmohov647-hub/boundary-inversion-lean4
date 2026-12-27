@@ -3866,4 +3866,70 @@ private theorem lift_sum_compressedR_mem_span (n : Nat) (hn : 4 ≤ n)
     have hk_eq : k' = ⟨m + 1, by omega⟩ := Fin.ext hm
     rw [hk_eq]; exact compressedR_side_block_diag n ⟨m, hkm⟩ (by dsimp only; omega) i j hside
 
--- === [RANKJUMP-BLOCK 26-2-8 END] ===
+-- === [RANKJUMP-BLOCK 26-3A START: Индуктивный перенос DyadicLieSpan уровня n в диагональную пару n + 1] ===
+
+private theorem matMul_liftLower_liftUpper_zero (n : Nat) (hn : 4 ≤ n) (A B : Mat (workDim n)) :
+    matMul (liftLower A) (liftUpper B) = fun _ _ => (0 : Int) := by
+  have hp16 := sixteen_le_two_pow hn
+  funext p q; dsimp only [matMul, liftLower, liftUpper]
+  apply foldl_zero_int; intro k
+  by_cases hk1 : k.val < workDim n
+  · have hk2 : ¬(2 ^ n ≤ k.val) := by dsimp only [workDim] at hk1; omega
+    rw [dite_eq_right hk2, Int.mul_zero]
+  · rw [dite_eq_right hk1, Int.zero_mul]
+
+private theorem matMul_liftUpper_liftLower_zero (n : Nat) (hn : 4 ≤ n) (A B : Mat (workDim n)) :
+    matMul (liftUpper A) (liftLower B) = fun _ _ => (0 : Int) := by
+  have hp16 := sixteen_le_two_pow hn
+  funext p q; dsimp only [matMul, liftLower, liftUpper]
+  apply foldl_zero_int; intro k
+  by_cases hk1 : 2 ^ n ≤ k.val
+  · have hk2 : ¬(k.val < workDim n) := by dsimp only [workDim]; omega
+    rw [dite_eq_right hk2, Int.mul_zero]
+  · rw [dite_eq_right hk1, Int.zero_mul]
+
+private theorem matComm_lift_diag_pair (n : Nat) (hn : 4 ≤ n) (A B : Mat (workDim n)) :
+    matComm (matAdd (liftLower A) (liftUpper A)) (matAdd (liftLower B) (liftUpper B)) =
+      matAdd (liftLower (matComm A B)) (liftUpper (matComm A B)) := by
+  dsimp only [matComm]
+  rw [matMul_add_left, matMul_add_right, matMul_add_right,
+      matMul_add_left, matMul_add_right, matMul_add_right,
+      matMul_liftLower_liftUpper_zero n hn A B, matMul_liftUpper_liftLower_zero n hn A B,
+      matMul_liftLower_liftUpper_zero n hn B A, matMul_liftUpper_liftLower_zero n hn B A,
+      ← liftLower_mul (by omega : 2 ≤ n) A B, ← liftUpper_mul (by omega : 2 ≤ n) A B,
+      ← liftLower_mul (by omega : 2 ≤ n) B A, ← liftUpper_mul (by omega : 2 ≤ n) B A,
+      liftLower_sub, liftUpper_sub]
+  funext i j; dsimp only [matAdd, matSub]; omega
+
+private theorem lift_sum_mem_span_of_dyadicLieSpan (n : Nat) (hn : 4 ≤ n)
+    (hlow : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v))
+    (hup : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedUpper u) (embedUpper v))
+    {X : Mat (workDim n)} (hX : DyadicLieSpan (CompressedGen (slTwistCochain n)) X) :
+    DyadicLieSpan (CompressedGen (slTwistCochain (n + 1)))
+      (matAdd (liftLower X) (liftUpper X)) := by
+  induction hX with
+  | of_gen hg =>
+    cases hg with
+    | left k => exact lift_sum_compressedL_mem_span n hn hlow hup k
+    | right k => exact lift_sum_compressedR_mem_span n hn hlow hup k
+  | @add A B _ _ ihA ihB =>
+    have heq : matAdd (liftLower (matAdd A B)) (liftUpper (matAdd A B)) =
+        matAdd (matAdd (liftLower A) (liftUpper A)) (matAdd (liftLower B) (liftUpper B)) := by
+      rw [liftLower_add, liftUpper_add]; funext i j; dsimp only [matAdd]; omega
+    rw [heq]; exact DyadicLieSpan.add ihA ihB
+  | @smul c A _ ih =>
+    have heq : matAdd (liftLower (matSmul c A)) (liftUpper (matSmul c A)) =
+        matSmul c (matAdd (liftLower A) (liftUpper A)) := by
+      rw [liftLower_smul, liftUpper_smul]; funext i j; dsimp only [matAdd, matSmul]; omega
+    rw [heq]; exact DyadicLieSpan.smul c ih
+  | @comm A B _ _ ihA ihB =>
+    have hc := DyadicLieSpan.comm ihA ihB
+    rwa [matComm_lift_diag_pair n hn A B] at hc
+  | @div2 A _ ih =>
+    have heq : matAdd (liftLower (matSmul 2 A)) (liftUpper (matSmul 2 A)) =
+        matSmul 2 (matAdd (liftLower A) (liftUpper A)) := by
+      rw [liftLower_smul, liftUpper_smul]; funext i j; dsimp only [matAdd, matSmul]; omega
+    rw [heq] at ih; exact DyadicLieSpan.div2 ih
+
+-- === [RANKJUMP-BLOCK 26-3A END] ===
+
