@@ -3396,6 +3396,12 @@ private theorem eq_row_xor_bounds (n : Nat) (hn : 4 ≤ n) (k : Fin n)
   have h2n : 2 ^ (n + 1) = 2 ^ n + 2 ^ n := by rw [Nat.pow_succ, Nat.mul_two]
   have hshift : 1 <<< k.val < 2 ^ n := by
     rw [Nat.shiftLeft_eq, Nat.one_mul]; exact Nat.pow_lt_pow_right (by decide : 1 < 2) k.isLt
+  have hk_le : 2 ^ k.val ≤ 2 ^ (n - 1) :=
+    Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by have := k.isLt; omega)
+  have hn_split : 2 ^ n = 2 ^ (n - 1) + 2 ^ (n - 1) := by
+    have hn_eq : n = (n - 1) + 1 := by omega
+    have hp_eq : 2 ^ n = 2 ^ ((n - 1) + 1) := congrArg (2 ^ ·) hn_eq
+    rw [hp_eq, Nat.pow_succ, Nat.mul_two]
   have hr_range : 2 ^ n - 1 ≤ r.val + 1 ∧ r.val + 1 ≤ 2 ^ n := by
     dsimp only [isEqIdx] at hr
     rcases of_decide_eq_true hr with h | h <;> have hv := congrArg Fin.val h <;>
@@ -3404,12 +3410,6 @@ private theorem eq_row_xor_bounds (n : Nat) (hn : 4 ≤ n) (k : Fin n)
   · intro hz
     have h1 := (nat_xor_cancel_left (1 <<< k.val) (r.val + 1)).symm.trans (congrArg ((1 <<< k.val) ^^^ ·) hz)
     rw [Nat.xor_zero, Nat.shiftLeft_eq, Nat.one_mul] at h1
-    have hk_le : 2 ^ k.val ≤ 2 ^ (n - 1) :=
-      Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by have := k.isLt; omega)
-    have hn_split : 2 ^ n = 2 ^ (n - 1) + 2 ^ (n - 1) := by
-      have hn_eq : n = (n - 1) + 1 := by omega
-      have hp_eq : 2 ^ n = 2 ^ ((n - 1) + 1) := congrArg (2 ^ ·) hn_eq
-      rw [hp_eq, Nat.pow_succ, Nat.mul_two]
     have _ := hp16; have _ := h1; have _ := hk_le; have _ := hn_split; have _ := hr_range
     omega
   · have hx_bound : ((1 <<< k.val) ^^^ (r.val + 1)) < 2 ^ n + 2 ^ n - 1 := by
@@ -3418,9 +3418,9 @@ private theorem eq_row_xor_bounds (n : Nat) (hn : 4 ≤ n) (k : Fin n)
         have _ := hp16; have _ := hlt_n
         omega
       · have heq : r.val + 1 = 2 ^ n := by have _ := hr_range; omega
-        have hxor_eq : ((1 <<< k.val) ^^^ (r.val + 1)) = (1 <<< k.val) + 2 ^ n := by
-          rw [heq, Nat.xor_comm, xor_two_pow_of_lt hshift]
-        have _ := hp16; have _ := hshift; have _ := hxor_eq
+        have hxor_eq : ((1 <<< k.val) ^^^ (r.val + 1)) = 2 ^ k.val + 2 ^ n := by
+          rw [heq, Nat.xor_comm, xor_two_pow_of_lt hshift, Nat.shiftLeft_eq, Nat.one_mul]
+        have _ := hp16; have _ := hk_le; have _ := hn_split; have _ := hxor_eq
         omega
     rw [h2n]
     have _ := hp16; have _ := hx_bound
