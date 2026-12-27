@@ -4130,4 +4130,44 @@ private theorem cSkew14_stepL (a : Fin 4) (u v u' : Fin 14)
     funext fun i => funext fun j => heq i j
   rw [← hmat]; exact PureLieSpan.comm (PureLieSpan.of_gen (CoreGen4_15.genL a)) hsym
 
--- === [RANKJUMP-BLOCK 27-3B-1 END] ===
+-- === [RANKJUMP-BLOCK 27-3B-2 START: Базовые рёбра масштаба 16 и 256 (5-6, 5-12, 12-6, 1-7) на Fin 14] ===
+
+private theorem c16_skew_5_6 :
+    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 16 (cSkew15 (5 : Fin 14) 6)) := by
+  have heq : matSmul 8 (matSmul 2 (cSkew15 (5 : Fin 14) 6)) = matSmul 16 (cSkew15 (5 : Fin 14) 6) := by
+    funext i j; dsimp only [matSmul]; omega
+  rw [← heq]; exact PureLieSpan.smul 8 cTwoSkew14_5_6
+
+private theorem c16_skew_5_12 :
+    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 16 (cSkew15 (5 : Fin 14) 12)) := by
+  have hc := PureLieSpan.comm c16_skew_5_6 cSkew14_pair_1_7_12_6
+  have heq : matSmul (-1) (matComm (matSmul 16 (cSkew15 (5 : Fin 14) 6))
+      (matAdd (cSkew15 (1 : Fin 14) 7) (cSkew15 (12 : Fin 14) 6))) =
+      matSmul 16 (cSkew15 (5 : Fin 14) 12) := by
+    funext i j; revert i j; decide
+  rw [← heq]; exact PureLieSpan.smul (-1) hc
+
+private theorem c256_skew_12_6 :
+    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 256 (cSkew15 (12 : Fin 14) 6)) := by
+  have h1 : PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 16 (cSkew15 (12 : Fin 14) 5)) := by
+    have heq : matSmul (-1) (matSmul 16 (cSkew15 (5 : Fin 14) 12)) = matSmul 16 (cSkew15 (12 : Fin 14) 5) := by
+      funext i j; dsimp only [matSmul, cSkew15, elemSkew, matSub]; omega
+    rw [← heq]; exact PureLieSpan.smul (-1) c16_skew_5_12
+  have hc := PureLieSpan.comm h1 c16_skew_5_6
+  have heq : matComm (matSmul 16 (cSkew15 (12 : Fin 14) 5)) (matSmul 16 (cSkew15 (5 : Fin 14) 6)) =
+      matSmul 256 (cSkew15 (12 : Fin 14) 6) := by
+    funext i j; revert i j; decide
+  rwa [heq] at hc
+
+private theorem c256_skew_1_7 :
+    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 256 (cSkew15 (1 : Fin 14) 7)) := by
+  have hpair := PureLieSpan.smul 256 cSkew14_pair_1_7_12_6
+  have hsub := PureLieSpan.add hpair (PureLieSpan.smul (-1) c256_skew_12_6)
+  have heq : matAdd (matSmul 256 (matAdd (cSkew15 (1 : Fin 14) 7) (cSkew15 (12 : Fin 14) 6)))
+      (matSmul (-1) (matSmul 256 (cSkew15 (12 : Fin 14) 6))) =
+      matSmul 256 (cSkew15 (1 : Fin 14) 7) := by
+    funext i j; dsimp only [matAdd, matSmul]; omega
+  rwa [heq] at hsub
+
+-- === [RANKJUMP-BLOCK 27-3B-2 END] ===
+
