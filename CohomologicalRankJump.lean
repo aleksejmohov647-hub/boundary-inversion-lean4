@@ -2803,6 +2803,49 @@ private theorem compressedL_axis0_w1_support (n : Nat) (hn : 4 ≤ n) :
     rw [hw1_val] at hc
     rw [hxor1] at hc
     exact hi (Fin.ext (by dsimp only [w1', embedUpper]; omega))
+-- === [RANKJUMP-BLOCK 25-4A-2 START: Матричные элементы L_0 на верхнем экваторе ehigh и uhigh] ===
+
+theorem eqHigh_axis0_entries (n : Nat) (hn : 4 ≤ n) :
+    let a0 : Fin (n + 1) := ⟨0, by omega⟩
+    let ehigh : WorkIdx (n + 1) := eqHighIdx n (by omega)
+    let uhigh : WorkIdx (n + 1) := embedUpper ⟨0, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+    (∀ q : WorkIdx (n + 1), compressedL (slTwistCochain (n + 1)) a0 ehigh q = if q = uhigh then -1 else 0) ∧
+    (∀ p : WorkIdx (n + 1), compressedL (slTwistCochain (n + 1)) a0 p ehigh = if p = uhigh then 1 else 0) := by
+  intro a0 ehigh uhigh
+  have heh_val : ehigh.val + 1 = 2 ^ n := by have := sixteen_le_two_pow hn; dsimp only [ehigh, eqHighIdx]; omega
+  have huh_val : uhigh.val + 1 = 2 ^ n + 1 := by dsimp only [uhigh, embedUpper]; omega
+  have hxor1 : (2 ^ n) ^^^ 1 = 2 ^ n + 1 :=
+    (xor_two_pow_of_lt (by have := sixteen_le_two_pow hn; omega : 1 < 2 ^ n)).trans (Nat.add_comm 1 (2 ^ n))
+  have hxor2 : (2 ^ n + 1) ^^^ 1 = 2 ^ n := by
+    have h0 := congrArg (· ^^^ 1) hxor1
+    rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero] at h0; exact h0.symm
+  refine ⟨fun q => ?_, fun p => ?_⟩
+  · dsimp only [compressedL, a0, basisCubeIdx, workToCubeIdx]
+    by_cases hq : q = uhigh
+    · have hcond : ((1 <<< 0) ^^^ (q.val + 1)) = ehigh.val + 1 := by
+        rw [hq, huh_val, heh_val, Nat.xor_comm (1 <<< 0) (2 ^ n + 1), (by decide : (1 <<< 0 : Nat) = 1)]; exact hxor2
+      have hq_val : q.val + 1 = 2 ^ n + 1 := (congrArg (fun x : WorkIdx (n + 1) => x.val + 1) hq).trans huh_val
+      rw [ite_eq_left hq, ite_eq_left hcond]
+      exact (congrArg (fun x => slTwistCochain (n + 1) x _) (Fin.ext (by decide : (1 <<< 0 : Nat) = 1))).trans
+        ((congrArg (slTwistCochain (n + 1) ⟨1, by have := sixteen_le_two_pow hn; rw [Nat.pow_succ]; omega⟩)
+          (Fin.ext hq_val)).trans (slTwistCochain_one_two_pow_add_one hn))
+    · rw [ite_eq_right hq]; apply ite_eq_right; intro hc
+      rw [heh_val] at hc
+      have h1 := (nat_xor_cancel_left (1 <<< 0) (q.val + 1)).symm.trans (congrArg ((1 <<< 0) ^^^ ·) hc)
+      rw [Nat.xor_comm (1 <<< 0) (2 ^ n), (by decide : (1 <<< 0 : Nat) = 1), hxor1] at h1
+      exact hq (Fin.ext (by dsimp only [uhigh, embedUpper]; omega))
+  · dsimp only [compressedL, a0, basisCubeIdx, workToCubeIdx]
+    by_cases hp' : p = uhigh
+    · have hcond : ((1 <<< 0) ^^^ (ehigh.val + 1)) = p.val + 1 := by
+        rw [hp', huh_val, heh_val, Nat.xor_comm (1 <<< 0) (2 ^ n), (by decide : (1 <<< 0 : Nat) = 1)]; exact hxor1
+      rw [ite_eq_left hp', ite_eq_left hcond]
+      exact (congrArg (fun x => slTwistCochain (n + 1) x _) (Fin.ext (by decide : (1 <<< 0 : Nat) = 1))).trans
+        ((congrArg (slTwistCochain (n + 1) ⟨1, by have := sixteen_le_two_pow hn; rw [Nat.pow_succ]; omega⟩)
+          (Fin.ext heh_val)).trans (slTwistCochain_one_two_pow hn))
+    · rw [ite_eq_right hp']; apply ite_eq_right; intro hc
+      rw [heh_val, Nat.xor_comm (1 <<< 0) (2 ^ n), (by decide : (1 <<< 0 : Nat) = 1), hxor1] at hc
+      exact hp' (Fin.ext (by dsimp only [uhigh, embedUpper]; omega))
+
 
 -- === [RANKJUMP-BLOCK 25-4B-3-2 START: Выделение экваториального моста heq_high] ===
 
