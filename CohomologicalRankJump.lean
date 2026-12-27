@@ -3423,7 +3423,8 @@ private theorem eq_row_crossTerm_mem_span (n : Nat) (hn : 4 ≤ n)
     · have heq : r.val + 1 = 2 ^ n := by omega
       rw [heq, Nat.xor_comm, xor_two_pow_of_lt hshift]; omega
   have hx_lt : ((1 <<< k.val) ^^^ (r.val + 1)) - 1 < workDim (n + 1) := by
-    rw [workDim]; omega
+    show ((1 <<< k.val) ^^^ (r.val + 1)) - 1 < 2 ^ (n + 1) - 2
+    omega
   let c : WorkIdx (n + 1) := ⟨((1 <<< k.val) ^^^ (r.val + 1)) - 1, hx_lt⟩
   refine ⟨c, axis_shift_unique_col k M hsupport r hx_lt, ?_⟩
   by_cases hrc : r = c
@@ -3433,7 +3434,7 @@ private theorem eq_row_crossTerm_mem_span (n : Nat) (hn : 4 ≤ n)
   · by_cases hz : M r c = 0
     · have hbr := build_eq_low_bridge_succ n hn hlow
       dsimp only [DyadicSkewReach] at hbr
-      have hzero : eqCrossTerm M r c = matSmul 0 (elemSkew (eqLowIdx n (by omega)) (embedLower ⟨2 ^ n - 3, by rw [workDim]; omega⟩)) := by
+      have hzero : eqCrossTerm M r c = matSmul 0 (elemSkew (eqLowIdx n (by omega)) (embedLower ⟨2 ^ n - 3, by show 2 ^ n - 3 < 2 ^ n - 2; omega⟩)) := by
         funext i j; dsimp only [eqCrossTerm, matSmul]
         by_cases h1 : i = r ∧ j = c
         · rw [ite_eq_left h1, hz]; omega
