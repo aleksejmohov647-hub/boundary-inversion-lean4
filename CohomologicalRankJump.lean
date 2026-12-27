@@ -4309,7 +4309,24 @@ private theorem c65536_skew_10_12 :
     funext i j; revert i j; decide
   rwa [heq] at hL1
 
--- === [RANKJUMP-BLOCK 27-3C-3 END] ===
+
+-- === [RANKJUMP-BLOCK 27-3C-4 START: Закрытие последней вершины 2 (ребро 2-12) на Fin 14] ===
+
+private theorem c16777216_sym_2_12 :
+    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 16777216 (cSym15 (2 : Fin 14) 12)) := by
+  have hc := PureLieSpan.comm c65536_sym_0_3 c256_sym_3_12
+  have h012 : PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 16777216 (cSkew15 (0 : Fin 14) 12)) := by
+    have heq : matComm (matSmul 65536 (cSym15 (0 : Fin 14) 3)) (matSmul 256 (cSym15 (3 : Fin 14) 12)) =
+        matSmul 16777216 (cSkew15 (0 : Fin 14) 12) := by
+      funext i j; revert i j; decide
+    rwa [heq] at hc
+  have hL1 := PureLieSpan.comm (PureLieSpan.of_gen (CoreGen4_15.genL 1)) h012
+  have heq : matComm (coreL15 14 (by decide) 1) (matSmul 16777216 (cSkew15 (0 : Fin 14) 12)) =
+      matSmul 16777216 (cSym15 (2 : Fin 14) 12) := by
+    funext i j; revert i j; decide
+  rwa [heq] at hL1
+
+-- === [RANKJUMP-BLOCK 27-3C-4 END] ===
 
 
 
