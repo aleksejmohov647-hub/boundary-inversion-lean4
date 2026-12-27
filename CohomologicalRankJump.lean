@@ -4033,13 +4033,17 @@ private theorem lift_coreGen4_15_exists {n : Nat} (hn : 5 ≤ n) {A : Mat 15}
       fun i j hsep => axis_shift_subcube_off_diag_zero (m := 4) a.isLt _ (fun p q hpq => ?_) i j hsep,
       restrictTopLeft_compressedL_eq_coreL15 (by omega) hd15 (Nat.le_refl 15) a⟩
     dsimp only [compressedL, basisCubeIdx, workToCubeIdx, a'] at hpq
-    by_cases hc : ((1 <<< a.val) ^^^ (q.val + 1)) = p.val + 1; exact hc; rw [ite_eq_right hc] at hpq; exact absurd rfl hpq
+    by_cases hc : ((1 <<< a.val) ^^^ (q.val + 1)) = p.val + 1
+    · exact hc
+    · rw [ite_eq_right hc] at hpq; exact absurd rfl hpq
   | genR b =>
     let b' : Fin n := ⟨b.val, Nat.lt_of_lt_of_le b.isLt (by omega)⟩
     refine ⟨compressedR (slTwistCochain n) b', CompressedGen.right b',
       fun i j hsep => axis_shift_subcube_off_diag_zero (m := 4) b.isLt _ (fun p q hpq => ?_) i j hsep,
       restrictTopLeft_compressedR_eq_coreR15 (by omega) hd15 (Nat.le_refl 15) b⟩
     dsimp only [compressedR, basisCubeIdx, workToCubeIdx, b'] at hpq
-    by_cases hc : ((q.val + 1) ^^^ (1 <<< b.val)) = p.val + 1; exact (Nat.xor_comm _ _).trans hc; rw [ite_eq_right hc] at hpq; exact absurd rfl hpq
+    by_cases hc : ((q.val + 1) ^^^ (1 <<< b.val)) = p.val + 1
+    · exact (Nat.xor_comm _ _).trans hc
+    · rw [ite_eq_right hc] at hpq; exact absurd rfl hpq
 
 -- === [RANKJUMP-BLOCK 27-2C END] ===
