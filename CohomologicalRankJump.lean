@@ -2483,5 +2483,63 @@ theorem eqLow_axis0_entries (n : Nat) (hn : 4 ≤ n) :
       rw [hsh, hel_val, Nat.xor_comm 1 (2 ^ n - 1), hxor1] at hc
       exact hp' (Fin.ext (by omega))
 
--- === [RANKJUMP-BLOCK 25-2B END] ===
+
+-- === [RANKJUMP-BLOCK 25-3A START: Диагональный базис нижнего слоя из hlow] ===
+
+private theorem lower_elemSym_53_target (n : Nat) (hn : 4 ≤ n)
+    (hlow : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v))
+    (w : WorkIdx n) (hw5 : w.val ≠ 5) :
+    DyadicLieSpan (CompressedGen (slTwistCochain (n + 1)))
+      (elemSym (embedLower ⟨5, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩) (embedLower w)) := by
+  let u5 : WorkIdx n := ⟨5, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+  let v3 : WorkIdx n := ⟨3, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+  have h53 : DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) (elemSym (embedLower u5) (embedLower v3)) :=
+    lower_elemSym_53_of_hlow n hn hlow
+  by_cases hw3 : w.val = 3
+  · have hw_eq : w = v3 := Fin.ext hw3
+    have hgoal : elemSym (embedLower u5) (embedLower w) = elemSym (embedLower u5) (embedLower v3) :=
+      congrArg (fun x => elemSym (embedLower u5) (embedLower x)) hw_eq
+    dsimp only [u5] at hgoal ⊢
+    rwa [hgoal]
+  · have hc := DyadicLieSpan.comm h53 (hlow v3 w)
+    rw [comm_elemSym_elemSkew (embedLower u5) (embedLower v3) (embedLower w)
+      (fun h => by have := congrArg Fin.val (embedLower_inj h); dsimp only [u5, v3] at this; omega)
+      (fun h => hw5 (congrArg Fin.val (embedLower_inj h)).symm)
+      (fun h => hw3 (congrArg Fin.val (embedLower_inj h)).symm)] at hc
+    exact hc
+
+theorem lower_elemDiag_of_hlow (n : Nat) (hn : 4 ≤ n)
+    (hlow : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v))
+    (a b : WorkIdx n) (hab : a ≠ b) :
+    DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) (elemDiag (embedLower a) (embedLower b)) := by
+  let u5 : WorkIdx n := ⟨5, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+  have hsym : DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) (elemSym (embedLower a) (embedLower b)) := by
+    by_cases ha5 : a.val = 5
+    · have ha_eq : a = u5 := Fin.ext ha5
+      have hb5 : b.val ≠ 5 := fun h => hab (ha_eq.trans (Fin.ext h).symm)
+      have hgoal : elemSym (embedLower a) (embedLower b) = elemSym (embedLower u5) (embedLower b) :=
+        congrArg (fun x => elemSym (embedLower x) (embedLower b)) ha_eq
+      rw [hgoal]; exact lower_elemSym_53_target n hn hlow b hb5
+    · have h5a : DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) (elemSym (embedLower a) (embedLower u5)) := by
+        rw [elemSym_symm]; exact lower_elemSym_53_target n hn hlow a ha5
+      by_cases hb5 : b.val = 5
+      · have hb_eq : b = u5 := Fin.ext hb5
+        have hgoal : elemSym (embedLower a) (embedLower b) = elemSym (embedLower a) (embedLower u5) :=
+          congrArg (fun x => elemSym (embedLower a) (embedLower x)) hb_eq
+        rw [hgoal]; exact h5a
+      · have hc := DyadicLieSpan.comm h5a (hlow u5 b)
+        rw [comm_elemSym_elemSkew (embedLower a) (embedLower u5) (embedLower b)
+          (fun h => ha5 (congrArg Fin.val (embedLower_inj h)))
+          (fun h => hab (embedLower_inj h))
+          (fun h => hb5 (congrArg Fin.val (embedLower_inj h)).symm)] at hc
+        exact hc
+  have hc := DyadicLieSpan.comm hsym (hlow a b)
+  rw [comm_elemSym_elemSkew_diag (embedLower a) (embedLower b) (fun h => hab (embedLower_inj h))] at hc
+  have hpos : matSmul (-1) (matSmul (-2) (elemDiag (embedLower a) (embedLower b))) =
+      matSmul 2 (elemDiag (embedLower a) (embedLower b)) := by
+    funext i j; dsimp only [matSmul]; omega
+  have hc2 := DyadicLieSpan.smul (-1) hc
+  rw [hpos] at hc2; exact DyadicLieSpan.div2 hc2
+
+-- === [RANKJUMP-BLOCK 25-3A END] ===
 
