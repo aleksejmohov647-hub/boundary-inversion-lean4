@@ -2180,7 +2180,7 @@ private theorem ite_swap_and (P Q : Prop) [Decidable (P ∧ Q)] [Decidable (Q �
 -- === [RANKJUMP-BLOCK 24B-5B START: Коммутатор L_n с вращением в нижнем полукубе] ===
 
 private theorem comm_four_indicators (a b c d : Int) :
-    (a - b) - (c - d) = (a - d) + (c - b) := by
+    (a - c) - (b - d) = (a - d) + (c - b) := by
   omega
 
 theorem sl_compressedL_top_comm_elemSkew_lower {n : Nat} (hn : 4 ≤ n) (u v : WorkIdx n) :
@@ -2203,7 +2203,5 @@ theorem sl_compressedL_top_comm_elemSkew_lower {n : Nat} (hn : 4 ≤ n) (u v : W
       ite_swap_and (q = embedLower v) (p = embedUpper u),
       ite_swap_and (q = embedLower u) (p = embedUpper v),
       comm_four_indicators]
-  congr 1 <;> congr 1 <;> exact congrArg (fun d => @ite Int _ d 1 0) (Subsingleton.elim _ _)
 
 -- === [RANKJUMP-BLOCK 24B-5B END] ===
-
