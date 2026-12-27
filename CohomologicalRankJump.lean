@@ -1823,19 +1823,7 @@ private theorem compressedR_block7_val {n : Nat} (hn : 4 ≤ n) (b : Fin n) (i j
   · rw [ite_eq_left hcond, ite_eq_left hcond, slTwistCochain_mod8]; rfl
   · rw [ite_eq_right hcond, ite_eq_right hcond]
 
--- === [RANKJUMP-BLOCK 23F START: Конечная 7x7 модель изолированного дефекта на паре (1, 3)] ===
-
-private def l0Model7 : Mat 7 := fun i j =>
-  if ((1 <<< 0) ^^^ (j.val + 1)) = i.val + 1 then
-    let x3 := (1 <<< 0) &&& 7; let y3 := (j.val + 1) &&& 7
-    if (((x3 &&& 1) &&& (y3 &&& 1)) ^^^ ((x3 &&& 1) &&& ((y3 >>> 1) &&& 1) &&& ((y3 >>> 2) &&& 1))) = 1 then -1 else 1
-  else 0
-
-private def r0Model7 : Mat 7 := fun i j =>
-  if ((j.val + 1) ^^^ (1 <<< 0)) = i.val + 1 then
-    let x3 := (j.val + 1) &&& 7; let y3 := (1 <<< 0) &&& 7
-    if (((x3 &&& 1) &&& (y3 &&& 1)) ^^^ ((x3 &&& 1) &&& ((y3 >>> 1) &&& 1) &&& ((y3 >>> 2) &&& 1))) = 1 then -1 else 1
-  else 0
+-- === [RANKJUMP-BLOCK 23F START: Конечная 7x7 модель единичного дефекта S_{5,3}] ===
 
 private def r1Model7 : Mat 7 := fun i j =>
   if ((j.val + 1) ^^^ (1 <<< 1)) = i.val + 1 then
@@ -1849,14 +1837,12 @@ private def r2Model7 : Mat 7 := fun i j =>
     if (((x3 &&& 1) &&& (y3 &&& 1)) ^^^ ((x3 &&& 1) &&& ((y3 >>> 1) &&& 1) &&& ((y3 >>> 2) &&& 1))) = 1 then -1 else 1
   else 0
 
-private def dModel7 : Mat 7 :=
-  matComm r2Model7 (matComm r1Model7 (matComm l0Model7 (matSub l0Model7 r0Model7)))
+private def sym53Model7 : Mat 7 :=
+  matComm r2Model7 (matComm r2Model7 r1Model7)
 
-private def dScale7 : Int := dModel7 ⟨1, by decide⟩ ⟨3, by decide⟩
-
-private theorem dModel7_cross_spec (i j : Fin 7)
-    (h : i = ⟨1, by decide⟩ ∨ i = ⟨3, by decide⟩ ∨ j = ⟨1, by decide⟩ ∨ j = ⟨3, by decide⟩) :
-    dModel7 i j = matSmul dScale7 (elemSym ⟨1, by decide⟩ ⟨3, by decide⟩) i j := by
+private theorem sym53Model7_cross_spec (i j : Fin 7)
+    (h : i = ⟨5, by decide⟩ ∨ i = ⟨3, by decide⟩ ∨ j = ⟨5, by decide⟩ ∨ j = ⟨3, by decide⟩) :
+    sym53Model7 i j = matSmul 1 (elemSym ⟨5, by decide⟩ ⟨3, by decide⟩) i j := by
   rcases h with rfl | rfl | rfl | rfl
   · revert j; decide
   · revert j; decide
@@ -1864,4 +1850,3 @@ private theorem dModel7_cross_spec (i j : Fin 7)
   · revert i; decide
 
 -- === [RANKJUMP-BLOCK 23F END] ===
-
