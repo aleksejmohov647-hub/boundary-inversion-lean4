@@ -4351,14 +4351,9 @@ private theorem dyadic_div_pow2_16 {m : Nat} {Gen : Mat m → Prop} {A : Mat m}
 
 private theorem dyadic_div_pow2_24 {m : Nat} {Gen : Mat m → Prop} {A : Mat m}
     (h : DyadicLieSpan Gen (matSmul 16777216 A)) : DyadicLieSpan Gen A := by
-  have h1 : matSmul 16777216 A = matSmul 256 (matSmul 65536 A) := by
+  have h1 : matSmul 16777216 A = matSmul 65536 (matSmul 256 A) := by
     funext i j; dsimp only [matSmul]; omega
   rw [h1] at h
   exact dyadic_div_pow2_8 (dyadic_div_pow2_16 h)
 
 -- === [RANKJUMP-BLOCK 27-3D-1 END] ===
-
-
-
-
-
