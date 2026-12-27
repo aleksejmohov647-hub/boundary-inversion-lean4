@@ -4221,6 +4221,31 @@ private theorem c256_sym_13_6 :
     rw [← heq]; exact PureLieSpan.smul 16 c16_skew_5_6
   exact c256_stepL_to_sym 3 256 (Or.inl rfl) 5 6 13 h56 (by intro i j; revert i j; decide)
 
--- === [RANKJUMP-BLOCK 27-3C-1 END] ===
+-- === [RANKJUMP-BLOCK 27-3C-2 START: Одиночные рёбра масштаба 256 (8-3, 9-7, 4-6) на Fin 14] ===
+
+private theorem c256_sym_symm {u v : Fin 14}
+    (h : PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 256 (cSym15 u v))) :
+    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 256 (cSym15 v u)) := by
+  have heq : matSmul 256 (cSym15 u v) = matSmul 256 (cSym15 v u) := by
+    funext i j; dsimp only [matSmul, cSym15, elemSym, matAdd]; omega
+  rwa [← heq]
+
+private theorem c256_skew_8_3 :
+    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 256 (cSkew15 (8 : Fin 14) 3)) :=
+  c256_stepL_to_skew 2 256 (Or.inl rfl) 12 3 8 (c256_sym_symm c256_sym_3_12)
+    (by intro i j; revert i j; decide)
+
+private theorem c256_sym_9_7 :
+    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 256 (cSym15 (9 : Fin 14) 7)) :=
+  c256_stepL_to_sym 3 256 (Or.inl rfl) 1 7 9 c256_skew_1_7
+    (by intro i j; revert i j; decide)
+
+private theorem c256_sym_4_6 :
+    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 256 (cSym15 (4 : Fin 14) 6)) :=
+  c256_stepL_to_sym 3 256 (Or.inl rfl) 12 6 4 c256_skew_12_6
+    (by intro i j; revert i j; decide)
+
+-- === [RANKJUMP-BLOCK 27-3C-2 END] ===
+
 
 
