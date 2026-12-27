@@ -3739,16 +3739,16 @@ private theorem slTwistCochain_eq_four {n : Nat} (hn : 4 ≤ n) (x y : Nat) (hx 
     slTwistCochain n ⟨x, Nat.lt_of_lt_of_le hx (Nat.pow_le_pow_right (by decide : 0 < 2) hn)⟩
                      ⟨y, Nat.lt_of_lt_of_le hy (Nat.pow_le_pow_right (by decide : 0 < 2) hn)⟩ =
     slTwistCochain 4 ⟨x, hx⟩ ⟨y, hy⟩ := by
-  dsimp only [slTwistCochain]; rfl
+  dsimp only [slTwistCochain]
 
 private theorem restrictTopLeft_compressedL_eq_coreL {n d : Nat} (hn : 4 ≤ n)
     (hd : d ≤ workDim n) (hd14 : d ≤ 14) (a : Fin 4) :
     restrictTopLeft hd (compressedL (slTwistCochain n) ⟨a.val, Nat.lt_of_lt_of_le a.isLt hn⟩) =
     coreL d hd14 a := by
-  funext i j; dsimp only [restrictTopLeft, compressedL, coreL]
+  funext i j; dsimp only [restrictTopLeft, compressedL, coreL, basisCubeIdx, workToCubeIdx]
   by_cases heq : ((1 <<< a.val) ^^^ (j.val + 1)) = i.val + 1
   · rw [ite_eq_left heq, ite_eq_left heq]
-    exact slTwistCochain_eq_four hn _ _ (one_shiftLeft_lt16 a.isLt) (by have := j.isLt; omega)
+    exact slTwistCochain_eq_four hn (1 <<< a.val) (j.val + 1) (one_shiftLeft_lt16 a.isLt) (by have := j.isLt; omega)
   · rw [ite_eq_right heq, ite_eq_right heq]
 
 -- === [RANKJUMP-BLOCK 27-2A END] ===
