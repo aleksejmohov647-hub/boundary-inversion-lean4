@@ -1824,7 +1824,7 @@ private theorem compressedR_block7_val {n : Nat} (hn : 4 ≤ n) (b : Fin n) (i j
   · rw [ite_eq_right hcond, ite_eq_right hcond]
 
 
- -- === [RANKJUMP-BLOCK 23F START: Конечная 7x7 модель изолированного дефекта на паре (1, 3)] ===
+-- === [RANKJUMP-BLOCK 23F START: Конечная 7x7 модель изолированного дефекта на паре (1, 3)] ===
 
 private def l0Model7 : Mat 7 := fun i j =>
   if ((1 <<< 0) ^^^ (j.val + 1)) = i.val + 1 then
@@ -1855,7 +1855,7 @@ private def dModel7 : Mat 7 :=
 
 private theorem dModel7_cross_spec (i j : Fin 7)
     (h : i = ⟨1, by decide⟩ ∨ i = ⟨3, by decide⟩ ∨ j = ⟨1, by decide⟩ ∨ j = ⟨3, by decide⟩) :
-    dModel7 i j = matSmul 2 (elemSym ⟨1, by decide⟩ ⟨3, by decide⟩) i j := by
+    dModel7 i j = matSmul (-2) (elemSym ⟨1, by decide⟩ ⟨3, by decide⟩) i j := by
   rcases h with rfl | rfl | rfl | rfl
   · revert j; decide
   · revert j; decide
@@ -1863,3 +1863,4 @@ private theorem dModel7_cross_spec (i j : Fin 7)
   · revert i; decide
 
 -- === [RANKJUMP-BLOCK 23F END] ===
+ 
