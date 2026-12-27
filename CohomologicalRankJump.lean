@@ -3065,6 +3065,68 @@ private theorem eqLow_skew_reach_all_lower (n : Nat) (hn : 4 ≤ n)
     rwa [comm_elemSkew_chain (eqLowIdx n (by omega)) (embedLower ulow) (embedLower u)
       hne1 hne2 (fun h => hu (embedLower_inj h).symm)] at hc
 
--- === [RANKJUMP-BLOCK 26-2-2 END] ===
+-- === [RANKJUMP-BLOCK 26-2-3 START: Верхний экватор и экваториальная компенсация] ===
+
+private theorem eqHigh_skew_reach_all_upper (n : Nat) (hn : 4 ≤ n)
+    (hlow : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v))
+    (hup : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedUpper u) (embedUpper v))
+    (u : WorkIdx n) :
+    DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (eqHighIdx n (by omega)) (embedUpper u) := by
+  let uhigh : WorkIdx n := ⟨0, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+  have hbr := build_eq_high_bridge_succ n hn hlow hup
+  by_cases hu : u = uhigh
+  · dsimp only [DyadicSkewReach] at hbr ⊢
+    have hgoal : elemSkew (eqHighIdx n (by omega)) (embedUpper u) =
+        elemSkew (eqHighIdx n (by omega)) (embedUpper uhigh) :=
+      congrArg (fun x => elemSkew (eqHighIdx n (by omega)) (embedUpper x)) hu
+    rwa [hgoal]
+  · have hc := DyadicLieSpan.comm hbr (hup uhigh u)
+    have hne1 : eqHighIdx n (by omega) ≠ embedUpper uhigh := by
+      intro h; have := congrArg Fin.val h; have := sixteen_le_two_pow hn; dsimp only [eqHighIdx, embedUpper, uhigh] at *; omega
+    have hne2 : eqHighIdx n (by omega) ≠ embedUpper u := by
+      intro h; have := congrArg Fin.val h; have := sixteen_le_two_pow hn
+      have hu_lt := u.isLt; dsimp only [eqHighIdx, embedUpper, workDim] at *; omega
+    rwa [comm_elemSkew_chain (eqHighIdx n (by omega)) (embedUpper uhigh) (embedUpper u)
+      hne1 hne2 (fun h => hu (embedUpper_inj h).symm)] at hc
+
+private theorem eqLow_span_of_lowerSide (n : Nat) (hn : 4 ≤ n)
+    (hlow : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v))
+    (i : WorkIdx (n + 1)) (hside : isLowerSide n i = true) :
+    DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) (elemSkew (eqLowIdx n (by omega)) i) := by
+  have hp := sixteen_le_two_pow hn
+  dsimp only [isLowerSide] at hside
+  have hi_lt : i.val + 1 < 2 ^ n := of_decide_eq_true hside
+  by_cases hiel : i = eqLowIdx n (by omega)
+  · have hz : elemSkew (eqLowIdx n (by omega)) i = matSmul 0 (elemSkew (eqLowIdx n (by omega)) (embedLower ⟨0, by dsimp only [workDim]; omega⟩)) := by
+      rw [hiel]; funext a b; dsimp only [elemSkew, matSub, matSmul]; omega
+    rw [hz]; exact DyadicLieSpan.smul 0 (eqLow_skew_reach_all_lower n hn hlow ⟨0, by dsimp only [workDim]; omega⟩)
+  · have hne : i.val ≠ 2 ^ n - 2 := fun h => hiel (Fin.ext (by dsimp only [eqLowIdx]; exact h))
+    let u : WorkIdx n := ⟨i.val, by dsimp only [workDim]; omega⟩
+    have hgoal : elemSkew (eqLowIdx n (by omega)) i = elemSkew (eqLowIdx n (by omega)) (embedLower u) :=
+      congrArg (fun x => elemSkew (eqLowIdx n (by omega)) x) (Fin.ext rfl)
+    rw [hgoal]; exact eqLow_skew_reach_all_lower n hn hlow u
+
+private theorem eqHigh_span_of_upperSide (n : Nat) (hn : 4 ≤ n)
+    (hlow : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v))
+    (hup : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedUpper u) (embedUpper v))
+    (i : WorkIdx (n + 1)) (hside : isLowerSide n i = false) :
+    DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) (elemSkew (eqHighIdx n (by omega)) i) := by
+  have hp := sixteen_le_two_pow hn
+  have hpow : 2 ^ (n + 1) = 2 ^ n * 2 := Nat.pow_succ 2 n
+  dsimp only [isLowerSide] at hside
+  have hi_ge : ¬(i.val + 1 < 2 ^ n) := of_decide_eq_false hside
+  by_cases hieh : i = eqHighIdx n (by omega)
+  · have hz : elemSkew (eqHighIdx n (by omega)) i = matSmul 0 (elemSkew (eqHighIdx n (by omega)) (embedUpper ⟨0, by dsimp only [workDim]; omega⟩)) := by
+      rw [hieh]; funext a b; dsimp only [elemSkew, matSub, matSmul]; omega
+    rw [hz]; exact DyadicLieSpan.smul 0 (eqHigh_skew_reach_all_upper n hn hlow hup ⟨0, by dsimp only [workDim]; omega⟩)
+  · have hne : i.val ≠ 2 ^ n - 1 := fun h => hieh (Fin.ext (by dsimp only [eqHighIdx]; exact h))
+    have hi_lt := i.isLt; dsimp only [workDim] at hi_lt
+    let u : WorkIdx n := ⟨i.val - 2 ^ n, by dsimp only [workDim]; omega⟩
+    have hgoal : elemSkew (eqHighIdx n (by omega)) i = elemSkew (eqHighIdx n (by omega)) (embedUpper u) :=
+      congrArg (fun x => elemSkew (eqHighIdx n (by omega)) x) (Fin.ext (by dsimp only [embedUpper, u]; omega))
+    rw [hgoal]; exact eqHigh_skew_reach_all_upper n hn hlow hup u
+
+-- === [RANKJUMP-BLOCK 26-2-3 END] ===
+
 
 
