@@ -3143,17 +3143,31 @@ private theorem axis_shift_unique_col {n : Nat} (k : Fin n)
     have h1 := (nat_xor_cancel_left (1 <<< k.val) (j.val + 1)).symm.trans (congrArg ((1 <<< k.val) ^^^ ·) hc)
     omega
 
-private theorem slTwistCochain_antisymm_direct (n : Nat) (x y : CubeIdx n) :
-    slTwistCochain n x y = - slTwistCochain n y x := by
+private theorem slTwistCochain_xor_skew_left (n : Nat) (x y z : CubeIdx n) (h : (x.val ^^^ y.val) = z.val) :
+    slTwistCochain n x y = - slTwistCochain n x z := by
+  have hmod : (x.val &&& 7) ^^^ (y.val &&& 7) = z.val &&& 7 := by
+    rw [← Nat.and_xor_distrib_right, h]
+  rw [slTwistCochain_mod8, slTwistCochain_mod8]; dsimp only
   have hx : x.val &&& 7 < 8 := Nat.lt_of_le_of_lt Nat.and_le_right (by decide : 7 < 8)
   have hy : y.val &&& 7 < 8 := Nat.lt_of_le_of_lt Nat.and_le_right (by decide : 7 < 8)
-  let a : Fin 8 := ⟨x.val &&& 7, hx⟩
-  let b : Fin 8 := ⟨y.val &&& 7, hy⟩
-  have h1 : slTwistCochain n x y = slTwistCochain 3 ⟨a.val, by dsimp only [a]; omega⟩ ⟨b.val, by dsimp only [b]; omega⟩ := by
-    rw [slTwistCochain_mod8, slTwistCochain_mod8]; dsimp only [a, b]; simp only [Nat.and_assoc]; rfl
-  have h2 : slTwistCochain n y x = slTwistCochain 3 ⟨b.val, by dsimp only [b]; omega⟩ ⟨a.val, by dsimp only [a]; omega⟩ := by
-    rw [slTwistCochain_mod8, slTwistCochain_mod8]; dsimp only [a, b]; simp only [Nat.and_assoc]; rfl
-  rw [h1, h2]; clear x y hx hy h1 h2; revert a b; decide
+  rw [← hmod]; generalize x.val &&& 7 = u at hx ⊢; generalize y.val &&& 7 = v at hy ⊢
+  let a : Fin 8 := ⟨u, hx⟩; let b : Fin 8 := ⟨v, hy⟩
+  change (if a.val &&& (1 &&& (b.val &&& 1)) ^^^ a.val &&& 1 &&& (b.val >>> 1 &&& 1) &&& (b.val >>> 2 &&& 1) = 1 then -1 else 1) =
+    -(if a.val &&& (1 &&& ((a.val ^^^ b.val) &&& 1)) ^^^ a.val &&& 1 &&& ((a.val ^^^ b.val) >>> 1 &&& 1) &&& ((a.val ^^^ b.val) >>> 2 &&& 1) = 1 then -1 else 1)
+  clear hx hy; revert a b; decide
+
+private theorem slTwistCochain_xor_skew_right (n : Nat) (x y z : CubeIdx n) (h : (x.val ^^^ y.val) = z.val) :
+    slTwistCochain n x y = - slTwistCochain n z y := by
+  have hmod : (x.val &&& 7) ^^^ (y.val &&& 7) = z.val &&& 7 := by
+    rw [← Nat.and_xor_distrib_right, h]
+  rw [slTwistCochain_mod8, slTwistCochain_mod8]; dsimp only
+  have hx : x.val &&& 7 < 8 := Nat.lt_of_le_of_lt Nat.and_le_right (by decide : 7 < 8)
+  have hy : y.val &&& 7 < 8 := Nat.lt_of_le_of_lt Nat.and_le_right (by decide : 7 < 8)
+  rw [← hmod]; generalize x.val &&& 7 = u at hx ⊢; generalize y.val &&& 7 = v at hy ⊢
+  let a : Fin 8 := ⟨u, hx⟩; let b : Fin 8 := ⟨v, hy⟩
+  change (if a.val &&& (1 &&& (b.val &&& 1)) ^^^ a.val &&& 1 &&& (b.val >>> 1 &&& 1) &&& (b.val >>> 2 &&& 1) = 1 then -1 else 1) =
+    -(if (a.val ^^^ b.val) &&& (1 &&& (b.val &&& 1)) ^^^ (a.val ^^^ b.val) &&& 1 &&& (b.val >>> 1 &&& 1) &&& (b.val >>> 2 &&& 1) = 1 then -1 else 1)
+  clear hx hy; revert a b; decide
 
 private theorem compressedL_skew (n : Nat) (a : Fin n) (i j : WorkIdx n) :
     compressedL (slTwistCochain n) a i j = - compressedL (slTwistCochain n) a j i := by
@@ -3162,7 +3176,7 @@ private theorem compressedL_skew (n : Nat) (a : Fin n) (i j : WorkIdx n) :
   · have h2 : ((1 <<< a.val) ^^^ (i.val + 1)) = j.val + 1 := by
       have h0 := congrArg ((1 <<< a.val) ^^^ ·) h1
       rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor] at h0; exact h0.symm
-    rw [ite_eq_left h1, ite_eq_left h2]; exact slTwistCochain_antisymm_direct n _ _
+    rw [ite_eq_left h1, ite_eq_left h2]; exact slTwistCochain_xor_skew_left n _ _ _ h1
   · have h2 : ((1 <<< a.val) ^^^ (i.val + 1)) ≠ j.val + 1 := by
       intro h; apply h1
       have h0 := congrArg ((1 <<< a.val) ^^^ ·) h
@@ -3176,7 +3190,7 @@ private theorem compressedR_skew (n : Nat) (b : Fin n) (i j : WorkIdx n) :
   · have h2 : ((i.val + 1) ^^^ (1 <<< b.val)) = j.val + 1 := by
       have h0 := congrArg (· ^^^ (1 <<< b.val)) h1
       rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero] at h0; exact h0.symm
-    rw [ite_eq_left h1, ite_eq_left h2]; exact slTwistCochain_antisymm_direct n _ _
+    rw [ite_eq_left h1, ite_eq_left h2]; exact slTwistCochain_xor_skew_right n _ _ _ h1
   · have h2 : ((i.val + 1) ^^^ (1 <<< b.val)) ≠ j.val + 1 := by
       intro h; apply h1
       have h0 := congrArg (· ^^^ (1 <<< b.val)) h
