@@ -4088,5 +4088,36 @@ private theorem cSkew15_of_two_sym {d : Nat} {hd15 : d ≤ 15} {a b c : Fin d}
     comm_elemSym_chain a b c hab hac hbc
   rwa [heq] at hc
 
--- === [RANKJUMP-BLOCK 27-3A END] ===
+
+-- === [RANKJUMP-BLOCK 27-3B-1 START: Начальный корень S_{5,3} и полюсные шаги на Fin 14] ===
+
+private theorem cSym14_5_3 :
+    PureLieSpan (CoreGen4_15 14 (by decide)) (cSym15 (5 : Fin 14) 3) := by
+  have heq : matComm (coreR15 14 (by decide) 2) (matComm (coreR15 14 (by decide) 2) (coreR15 14 (by decide) 1)) =
+      cSym15 (5 : Fin 14) 3 := by
+    funext i j; revert i j; decide
+  rw [← heq]
+  exact PureLieSpan.comm (PureLieSpan.of_gen (CoreGen4_15.genR 2))
+    (PureLieSpan.comm (PureLieSpan.of_gen (CoreGen4_15.genR 2))
+                      (PureLieSpan.of_gen (CoreGen4_15.genR 1)))
+
+private theorem cSym14_stepL (a : Fin 4) (u v u' : Fin 14)
+    (hsk : PureLieSpan (CoreGen4_15 14 (by decide)) (cSkew15 u v))
+    (heq : ∀ i j : Fin 14, matComm (coreL15 14 (by decide) a) (cSkew15 u v) i j = cSym15 u' v i j) :
+    PureLieSpan (CoreGen4_15 14 (by decide)) (cSym15 u' v) := by
+  rw [← funext heq]; exact PureLieSpan.comm (PureLieSpan.of_gen (CoreGen4_15.genL a)) hsk
+
+private theorem cSkew14_stepL (a : Fin 4) (u v u' : Fin 14)
+    (hsym : PureLieSpan (CoreGen4_15 14 (by decide)) (cSym15 u v))
+    (heq : ∀ i j : Fin 14, matComm (coreL15 14 (by decide) a) (cSym15 u v) i j = cSkew15 u' v i j) :
+    PureLieSpan (CoreGen4_15 14 (by decide)) (cSkew15 u' v) := by
+  rw [← funext heq]; exact PureLieSpan.comm (PureLieSpan.of_gen (CoreGen4_15.genL a)) hsym
+
+private theorem cSkew14_stepR (b : Fin 4) (u v u' : Fin 14)
+    (hsym : PureLieSpan (CoreGen4_15 14 (by decide)) (cSym15 u v))
+    (heq : ∀ i j : Fin 14, matComm (coreR15 14 (by decide) b) (cSym15 u v) i j = cSkew15 u' v i j) :
+    PureLieSpan (CoreGen4_15 14 (by decide)) (cSkew15 u' v) := by
+  rw [← funext heq]; exact PureLieSpan.comm (PureLieSpan.of_gen (CoreGen4_15.genR b)) hsym
+
+-- === [RANKJUMP-BLOCK 27-3B-1 END] ===
 
