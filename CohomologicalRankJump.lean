@@ -2563,5 +2563,33 @@ private theorem compressedL_axis0_w0_zero (n : Nat) (hn : 4 ≤ n) :
     have h0 : (1 <<< 0) ^^^ (0 + 1) = 0 := by decide
     rw [h0] at hc; omega
 
--- === [RANKJUMP-BLOCK 25-3B-1 END] ===
+-- === [RANKJUMP-BLOCK 25-3B-2A START: Строка и столбец ulow в L_0^{(n+1)} вне экватора elow] ===
+
+private theorem compressedL_axis0_ulow_off_eq (n : Nat) (hn : 4 ≤ n) :
+    let a0 : Fin (n + 1) := ⟨0, by omega⟩
+    let elow : WorkIdx (n + 1) := eqLowIdx n (by omega)
+    let ulow : WorkIdx (n + 1) := embedLower ⟨2 ^ n - 3, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+    (∀ j : WorkIdx (n + 1), j ≠ elow → compressedL (slTwistCochain (n + 1)) a0 ulow j = 0) ∧
+    (∀ i : WorkIdx (n + 1), i ≠ elow → compressedL (slTwistCochain (n + 1)) a0 i ulow = 0) := by
+  intro a0 elow ulow
+  have hel_val : elow.val + 1 = 2 ^ n - 1 := by
+    have := sixteen_le_two_pow hn; dsimp only [elow, eqLowIdx]; omega
+  have hul_val : ulow.val + 1 = 2 ^ n - 2 := by
+    have := sixteen_le_two_pow hn; dsimp only [ulow, embedLower]; omega
+  have hxor2 : (2 ^ n - 2) ^^^ 1 = 2 ^ n - 1 := by
+    have h0 := congrArg (· ^^^ 1) (sub_one_xor_one_eq_sub_two hn)
+    rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero] at h0; exact h0.symm
+  refine ⟨fun j hje => ?_, fun i hie => ?_⟩
+  · dsimp only [compressedL, a0, basisCubeIdx, workToCubeIdx]; apply ite_eq_right; intro hc
+    rw [hul_val] at hc
+    have h1 := (nat_xor_cancel_left 1 (j.val + 1)).symm.trans (congrArg (1 ^^^ ·) hc)
+    rw [Nat.xor_comm 1 (2 ^ n - 2), hxor2] at h1
+    exact hje (Fin.ext (by omega))
+  · dsimp only [compressedL, a0, basisCubeIdx, workToCubeIdx]; apply ite_eq_right; intro hc
+    rw [hul_val] at hc
+    rw [Nat.xor_comm 1 (2 ^ n - 2), hxor2] at hc
+    exact hie (Fin.ext (by omega))
+
+-- === [RANKJUMP-BLOCK 25-3B-2A END] ===
+
 
