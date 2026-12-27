@@ -3510,51 +3510,17 @@ private theorem sub_eqCrossTerm_mem_span (n : Nat) (hn : 4 ≤ n)
     · rw [ite_eq_left h]
     · rw [ite_eq_right h]; exact hblock i j hs
 
--- === [RANKJUMP-BLOCK 27-1A START: Побитовая локализация на 14-мерное ядро {0..13}] ===
+-- === [RANKJUMP-BLOCK 27-1A START: Общая формула замкнутости подкуба {1 .. 2^m - 1} по XOR] ===
 
-private theorem one_shiftLeft_lt_sixteen {a : Nat} (ha : a < 4) : 1 <<< a < 2 ^ 4 := by
-  rw [Nat.shiftLeft_eq, Nat.one_mul]
-  exact Nat.pow_lt_pow_right (by decide : 1 < 2) ha
+private theorem xor_lt_two_pow_of_shift_lt {a m x : Nat} (ha : a < m) (hx : x < 2 ^ m) :
+    ((1 <<< a) ^^^ x) < 2 ^ m :=
+  Nat.xor_lt_two_pow (one_shiftLeft_lt_two_pow ha) hx
 
-private theorem xor_lt_fifteen_of_one_to_fourteen {a x : Nat} (ha : a < 4)
-    (hx1 : 1 ≤ x) (hx2 : x ≤ 14) :
-    1 ≤ ((1 <<< a) ^^^ x) ∧ ((1 <<< a) ^^^ x) ≤ 14 := by
-  have hlt16 : ((1 <<< a) ^^^ x) < 16 := by
-    have hlt := Nat.xor_lt_two_pow (one_shiftLeft_lt_sixteen ha) (by omega : x < 2 ^ 4)
-    have h16 : 2 ^ 4 = 16 := by decide
-    rw [h16] at hlt; exact hlt
-  have hne0 : ((1 <<< a) ^^^ x) ≠ 0 := by
-    intro hz
-    have h1 := (nat_xor_cancel_left (1 <<< a) x).symm.trans (congrArg ((1 <<< a) ^^^ ·) hz)
-    rw [Nat.xor_zero] at h1
-    rcases (by omega : a = 0 ∨ a = 1 ∨ a = 2 ∨ a = 3) with rfl | rfl | rfl | rfl
-    · have hc : (1 <<< 0 : Nat) = 1 := by decide
-      rw [hc] at h1; omega
-    · have hc : (1 <<< 1 : Nat) = 2 := by decide
-      rw [hc] at h1; omega
-    · have hc : (1 <<< 2 : Nat) = 4 := by decide
-      rw [hc] at h1; omega
-    · have hc : (1 <<< 3 : Nat) = 8 := by decide
-      rw [hc] at h1; omega
-  have hne15 : ((1 <<< a) ^^^ x) ≠ 15 := by
-    intro h15
-    have h1 := (nat_xor_cancel_left (1 <<< a) x).symm.trans (congrArg ((1 <<< a) ^^^ ·) h15)
-    rcases (by omega : a = 0 ∨ a = 1 ∨ a = 2 ∨ a = 3) with rfl | rfl | rfl | rfl
-    · have hc : ((1 <<< 0) ^^^ 15 : Nat) = 14 := by decide
-      rw [hc] at h1; omega
-    · have hc : ((1 <<< 1) ^^^ 15 : Nat) = 13 := by decide
-      rw [hc] at h1; omega
-    · have hc : ((1 <<< 2) ^^^ 15 : Nat) = 11 := by decide
-      rw [hc] at h1; omega
-    · have hc : ((1 <<< 3) ^^^ 15 : Nat) = 7 := by decide
-      rw [hc] at h1; omega
-  omega
-
-private theorem one_to_fourteen_of_xor_one_to_fourteen {a x : Nat} (ha : a < 4)
-    (h1 : 1 ≤ ((1 <<< a) ^^^ x)) (h2 : ((1 <<< a) ^^^ x) ≤ 14) :
-    1 ≤ x ∧ x ≤ 14 := by
+private theorem lt_two_pow_of_xor_lt_two_pow {a m x : Nat} (ha : a < m)
+    (hxor : ((1 <<< a) ^^^ x) < 2 ^ m) :
+    x < 2 ^ m := by
   have hinv : (1 <<< a) ^^^ ((1 <<< a) ^^^ x) = x := nat_xor_cancel_left (1 <<< a) x
-  have hb := xor_lt_fifteen_of_one_to_fourteen ha h1 h2
-  rwa [hinv] at hb
+  have hlt := Nat.xor_lt_two_pow (one_shiftLeft_lt_two_pow ha) hxor
+  rwa [hinv] at hlt
 
 -- === [RANKJUMP-BLOCK 27-1A END] ===
