@@ -2583,11 +2583,11 @@ private theorem compressedL_axis0_ulow_off_eq (n : Nat) (hn : 4 ≤ n) :
   · dsimp only [compressedL, a0, basisCubeIdx, workToCubeIdx]; apply ite_eq_right; intro hc
     rw [hul_val] at hc
     have h1 := (nat_xor_cancel_left (1 <<< 0) (j.val + 1)).symm.trans (congrArg ((1 <<< 0) ^^^ ·) hc)
-    rw [Nat.xor_comm (1 <<< 0) (2 ^ n - 2), hxor2] at h1
+    rw [Nat.xor_comm (1 <<< 0) (2 ^ n - 2), (by decide : (1 <<< 0 : Nat) = 1), hxor2] at h1
     exact hje (Fin.ext (by omega))
   · dsimp only [compressedL, a0, basisCubeIdx, workToCubeIdx]; apply ite_eq_right; intro hc
     rw [hul_val] at hc
-    rw [Nat.xor_comm (1 <<< 0) (2 ^ n - 2), hxor2] at hc
+    rw [Nat.xor_comm (1 <<< 0) (2 ^ n - 2), (by decide : (1 <<< 0 : Nat) = 1), hxor2] at hc
     exact hie (Fin.ext (by omega))
 
 -- === [RANKJUMP-BLOCK 25-3B-2A END] ===
