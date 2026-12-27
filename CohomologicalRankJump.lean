@@ -3638,4 +3638,64 @@ private theorem restrictTopLeft_mul_and_comm {n d : Nat} (hd : d ≤ workDim n)
   dsimp only [restrictTopLeft] at hAB hBA
   rw [hAB, hBA]
 
--- === [RANKJUMP-BLOCK 27-1D END] ===
+-- === [RANKJUMP-BLOCK 27-1E START: Индуктивный перенос скобок Ли с блока Fin d в DyadicLieSpan] ===
+
+private theorem isTopLeftBlock_add {n : Nat} (d : Nat) {A B : Mat (workDim n)}
+    (hA : IsTopLeftBlock d A) (hB : IsTopLeftBlock d B) : IsTopLeftBlock d (matAdd A B) := by
+  intro i j hsep; dsimp only [matAdd]; rw [hA i j hsep, hB i j hsep, Int.add_zero]
+
+private theorem isTopLeftBlock_smul {n : Nat} (d : Nat) (c : Int) {A : Mat (workDim n)}
+    (hA : IsTopLeftBlock d A) : IsTopLeftBlock d (matSmul c A) := by
+  intro i j hsep; dsimp only [matSmul]; rw [hA i j hsep, Int.mul_zero]
+
+private theorem isTopLeftBlock_comm {n : Nat} (d : Nat) {A B : Mat (workDim n)}
+    (hA : IsTopLeftBlock d A) (hB : IsTopLeftBlock d B) : IsTopLeftBlock d (matComm A B) := by
+  have hmul : ∀ X Y : Mat (workDim n), IsTopLeftBlock d X → IsTopLeftBlock d Y →
+      IsTopLeftBlock d (matMul X Y) := by
+    intro X Y hX hY i j hsep; dsimp only [matMul]
+    exact Fin.foldl_induction (motive := fun _ acc => acc = 0) rfl (fun t acc hacc => by
+      rw [hacc, Int.zero_add]
+      by_cases hi : i.val < d
+      · have hj : ¬(j.val < d) := fun hj => hsep (propext ⟨fun _ => hj, fun _ => hi⟩)
+        by_cases ht : t.val < d
+        · rw [hY t j (fun heq => hj (heq ▸ ht)), Int.mul_zero]
+        · rw [hX i t (fun heq => ht (heq ▸ hi)), Int.zero_mul]
+      · have hj : j.val < d := by
+          by_cases hj' : j.val < d
+          · exact hj'
+          · exact absurd (propext ⟨fun h => absurd h hi, fun h => absurd h hj'⟩) hsep
+        by_cases ht : t.val < d
+        · rw [hX i t (fun heq => hi (heq ▸ ht)), Int.zero_mul]
+        · rw [hY t j (fun heq => ht (heq ▸ hj)), Int.mul_zero])
+  intro i j hsep; dsimp only [matComm, matSub]
+  rw [hmul A B hA hB i j hsep, hmul B A hB hA i j hsep, Int.sub_zero]
+
+private inductive PureLieSpan {m : Nat} (G : Mat m → Prop) : Mat m → Prop where
+  | of_gen {A : Mat m} : G A → PureLieSpan G A
+  | add {A B : Mat m} : PureLieSpan G A → PureLieSpan G B → PureLieSpan G (matAdd A B)
+  | smul (c : Int) {A : Mat m} : PureLieSpan G A → PureLieSpan G (matSmul c A)
+  | comm {A B : Mat m} : PureLieSpan G A → PureLieSpan G B → PureLieSpan G (matComm A B)
+
+private theorem lift_pureLieSpan_exists {n d : Nat} (hd : d ≤ workDim n)
+    (G_big : Mat (workDim n) → Prop) (G_small : Mat d → Prop)
+    (hgen : ∀ A : Mat d, G_small A → ∃ M : Mat (workDim n),
+      G_big M ∧ IsTopLeftBlock d M ∧ restrictTopLeft hd M = A)
+    {A : Mat d} (hA : PureLieSpan G_small A) :
+    ∃ M : Mat (workDim n), DyadicLieSpan G_big M ∧ IsTopLeftBlock d M ∧ restrictTopLeft hd M = A := by
+  induction hA with
+  | of_gen hg =>
+    obtain ⟨M, hM, hblk, hres⟩ := hgen _ hg
+    exact ⟨M, DyadicLieSpan.of_gen hM, hblk, hres⟩
+  | add _ _ ih1 ih2 =>
+    obtain ⟨M1, h1, hb1, hr1⟩ := ih1; obtain ⟨M2, h2, hb2, hr2⟩ := ih2
+    exact ⟨matAdd M1 M2, DyadicLieSpan.add h1 h2, isTopLeftBlock_add d hb1 hb2, by rw [restrictTopLeft_add, hr1, hr2]⟩
+  | smul c _ ih =>
+    obtain ⟨M, h1, hb1, hr1⟩ := ih
+    exact ⟨matSmul c M, DyadicLieSpan.smul c h1, isTopLeftBlock_smul d c hb1, by rw [restrictTopLeft_smul, hr1]⟩
+  | comm _ _ ih1 ih2 =>
+    obtain ⟨M1, h1, hb1, hr1⟩ := ih1; obtain ⟨M2, h2, hb2, hr2⟩ := ih2
+    exact ⟨matComm M1 M2, DyadicLieSpan.comm h1 h2, isTopLeftBlock_comm d hb1 hb2,
+      by rw [(restrictTopLeft_mul_and_comm hd M1 M2 hb1 hb2).2, hr1, hr2]⟩
+
+-- === [RANKJUMP-BLOCK 27-1E END] ===
+
