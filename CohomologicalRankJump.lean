@@ -2123,4 +2123,31 @@ theorem sl_compressedL_top_col_lower {n : Nat} (hn : 4 ≤ n) (p : WorkIdx (n + 
   · rw [hhi, sl_compressedL_top_eq_zero hn _ _ (Or.inr (Or.inl rfl)), ite_eq_right]
     intro h; have hv := congrArg Fin.val h; dsimp only [eqHighIdx, embedUpper] at hv; omega
 
--- === [RANKJUMP-BLOCK 24B-3 END] ===
+-- === [RANKJUMP-BLOCK 24B-4 START: Строка embedLower u оператора L_n и индикаторное произведение] ===
+
+theorem sl_compressedL_top_row_lower {n : Nat} (hn : 4 ≤ n) (u : WorkIdx n) (q : WorkIdx (n + 1)) :
+    let top : Fin (n + 1) := ⟨n, Nat.lt_succ_self n⟩
+    compressedL (slTwistCochain (n + 1)) top (embedLower u) q =
+      if q = embedUpper u then 1 else 0 := by
+  intro top; have hp16 : 16 ≤ 2 ^ n := sixteen_le_two_pow hn
+  rcases workIdx_succ_cases n (by omega : 2 ≤ n) q with ⟨w, rfl⟩ | ⟨w, rfl⟩ | hlo | hhi
+  · rw [(sl_compressedL_top_same_half_zero hn u w).1, ite_eq_right (embedLower_ne_embedUpper w u)]
+  · rw [sl_compressedL_top_lower_upper hn u w]
+    by_cases huw : u = w
+    · rw [ite_eq_left huw, ite_eq_left (congrArg embedUpper huw.symm)]
+    · rw [ite_eq_right huw, ite_eq_right (fun h => huw (embedUpper_inj h).symm)]
+  · rw [hlo, sl_compressedL_top_eq_zero hn _ _ (Or.inr (Or.inr (Or.inl rfl))), ite_eq_right]
+    intro h; have hv := congrArg Fin.val h; dsimp only [eqLowIdx, embedUpper] at hv; omega
+  · rw [hhi, sl_compressedL_top_eq_zero hn _ _ (Or.inr (Or.inr (Or.inr rfl))), ite_eq_right]
+    intro h; have hv := congrArg Fin.val h; dsimp only [eqHighIdx, embedUpper] at hv; omega
+
+theorem ite_one_zero_mul (P Q : Prop) [Decidable P] [Decidable Q] :
+    (if P then (1 : Int) else 0) * (if Q then 1 else 0) = if P ∧ Q then 1 else 0 := by
+  by_cases hP : P
+  · by_cases hQ : Q
+    · rw [ite_eq_left hP, ite_eq_left hQ, ite_eq_left ⟨hP, hQ⟩]; rfl
+    · rw [ite_eq_left hP, ite_eq_right hQ, ite_eq_right (fun h => hQ h.2)]; rfl
+  · rw [ite_eq_right hP, ite_eq_right (fun h => hP h.1), Int.zero_mul]
+
+-- === [RANKJUMP-BLOCK 24B-4 END] ===
+
