@@ -4004,8 +4004,6 @@ private theorem core14_pureLieSpan_to_span4 {A : Mat 14}
         funext i j; dsimp only [coreL15, compressedL, basisCubeIdx, workToCubeIdx]
         by_cases hc : ((1 <<< a.val) ^^^ (j.val + 1)) = i.val + 1
         · rw [ite_eq_left hc, ite_eq_left hc]
-          exact (congrArg (fun x => slTwistCochain 4 x _) (Fin.ext rfl)).trans
-            (congrArg (slTwistCochain 4 _) (Fin.ext rfl))
         · rw [ite_eq_right hc, ite_eq_right hc]
       rw [heq]; exact DyadicLieSpan.of_gen (CompressedGen.left a)
     | genR b =>
@@ -4013,8 +4011,6 @@ private theorem core14_pureLieSpan_to_span4 {A : Mat 14}
         funext i j; dsimp only [coreR15, compressedR, basisCubeIdx, workToCubeIdx]
         by_cases hc : ((j.val + 1) ^^^ (1 <<< b.val)) = i.val + 1
         · rw [ite_eq_left hc, ite_eq_left hc]
-          exact (congrArg (fun x => slTwistCochain 4 x _) (Fin.ext rfl)).trans
-            (congrArg (slTwistCochain 4 _) (Fin.ext rfl))
         · rw [ite_eq_right hc, ite_eq_right hc]
       rw [heq]; exact DyadicLieSpan.of_gen (CompressedGen.right b)
   | add _ _ ih1 ih2 => exact DyadicLieSpan.add ih1 ih2
@@ -4047,6 +4043,3 @@ private theorem lift_coreGen4_15_exists {n : Nat} (hn : 5 ≤ n) {A : Mat 15}
     by_cases hc : ((q.val + 1) ^^^ (1 <<< b.val)) = p.val + 1; exact (Nat.xor_comm _ _).trans hc; rw [ite_eq_right hc] at hpq; exact absurd rfl hpq
 
 -- === [RANKJUMP-BLOCK 27-2C END] ===
-
-
-
