@@ -4245,7 +4245,72 @@ private theorem c256_sym_4_6 :
   c256_stepL_to_sym 3 256 (Or.inl rfl) 12 6 4 c256_skew_12_6
     (by intro i j; revert i j; decide)
 
--- === [RANKJUMP-BLOCK 27-3C-2 END] ===
+-- === [RANKJUMP-BLOCK 27-3C-3 START: Вершины 0, 11, 10 дерева на Fin 14 в масштабе 65536] ===
+
+private theorem c65536_sym_4_5 :
+    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 65536 (cSym15 (4 : Fin 14) 5)) := by
+  have h56 : PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 256 (cSkew15 (5 : Fin 14) 6)) := by
+    have heq : matSmul 16 (matSmul 16 (cSkew15 (5 : Fin 14) 6)) = matSmul 256 (cSkew15 (5 : Fin 14) 6) := by
+      funext i j; dsimp only [matSmul]; omega
+    rw [← heq]; exact PureLieSpan.smul 16 c16_skew_5_6
+  have hc := PureLieSpan.comm c256_sym_4_6 h56
+  have heq : matComm (matSmul 256 (cSym15 (4 : Fin 14) 6)) (matSmul 256 (cSkew15 (5 : Fin 14) 6)) =
+      matSmul (-65536) (cSym15 (4 : Fin 14) 5) := by
+    funext i j; revert i j; decide
+  rw [heq] at hc
+  have hpos : matSmul (-1) (matSmul (-65536) (cSym15 (4 : Fin 14) 5)) =
+      matSmul 65536 (cSym15 (4 : Fin 14) 5) := by
+    funext i j; dsimp only [matSmul]; omega
+  rw [← hpos]; exact PureLieSpan.smul (-1) hc
+
+private theorem c65536_sym_0_3 :
+    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 65536 (cSym15 (0 : Fin 14) 3)) := by
+  have h56 : PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 65536 (cSkew15 (5 : Fin 14) 6)) := by
+    have heq : matSmul 4096 (matSmul 16 (cSkew15 (5 : Fin 14) 6)) = matSmul 65536 (cSkew15 (5 : Fin 14) 6) := by
+      funext i j; dsimp only [matSmul]; omega
+    rw [← heq]; exact PureLieSpan.smul 4096 c16_skew_5_6
+  have hL1 := PureLieSpan.comm (PureLieSpan.of_gen (CoreGen4_15.genL 1)) c65536_sym_4_5
+  have h43 : PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 65536 (cSkew15 (4 : Fin 14) 3)) := by
+    have hsum := PureLieSpan.smul (-1) (PureLieSpan.add hL1 h56)
+    have heq : matSmul (-1) (matAdd (matComm (coreL15 14 (by decide) 1) (matSmul 65536 (cSym15 (4 : Fin 14) 5)))
+        (matSmul 65536 (cSkew15 (5 : Fin 14) 6))) = matSmul 65536 (cSkew15 (4 : Fin 14) 3) := by
+      funext i j; revert i j; decide
+    rwa [heq] at hsum
+  have hL2 := PureLieSpan.comm (PureLieSpan.of_gen (CoreGen4_15.genL 2)) h43
+  have heq : matComm (coreL15 14 (by decide) 2) (matSmul 65536 (cSkew15 (4 : Fin 14) 3)) =
+      matSmul 65536 (cSym15 (0 : Fin 14) 3) := by
+    funext i j; revert i j; decide
+  rwa [heq] at hL2
+
+private theorem c65536_skew_0_11 :
+    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 65536 (cSkew15 (0 : Fin 14) 11)) := by
+  have h83 : PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 65536 (cSkew15 (8 : Fin 14) 3)) := by
+    have heq : matSmul 256 (matSmul 256 (cSkew15 (8 : Fin 14) 3)) = matSmul 65536 (cSkew15 (8 : Fin 14) 3) := by
+      funext i j; dsimp only [matSmul]; omega
+    rw [← heq]; exact PureLieSpan.smul 256 c256_skew_8_3
+  have hL3 := PureLieSpan.comm (PureLieSpan.of_gen (CoreGen4_15.genL 3)) c65536_sym_0_3
+  have hsum := PureLieSpan.smul (-1) (PureLieSpan.add hL3 (PureLieSpan.smul (-1) h83))
+  have heq : matSmul (-1) (matAdd (matComm (coreL15 14 (by decide) 3) (matSmul 65536 (cSym15 (0 : Fin 14) 3)))
+      (matSmul (-1) (matSmul 65536 (cSkew15 (8 : Fin 14) 3)))) = matSmul 65536 (cSkew15 (0 : Fin 14) 11) := by
+    funext i j; revert i j; decide
+  rwa [heq] at hsum
+
+private theorem c65536_skew_10_12 :
+    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 65536 (cSkew15 (10 : Fin 14) 12)) := by
+  have hc := PureLieSpan.comm c256_skew_8_3 c256_sym_3_12
+  have h812 : PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 65536 (cSym15 (8 : Fin 14) 12)) := by
+    have heq : matComm (matSmul 256 (cSkew15 (8 : Fin 14) 3)) (matSmul 256 (cSym15 (3 : Fin 14) 12)) =
+        matSmul 65536 (cSym15 (8 : Fin 14) 12) := by
+      funext i j; revert i j; decide
+    rwa [heq] at hc
+  have hL1 := PureLieSpan.comm (PureLieSpan.of_gen (CoreGen4_15.genL 1)) h812
+  have heq : matComm (coreL15 14 (by decide) 1) (matSmul 65536 (cSym15 (8 : Fin 14) 12)) =
+      matSmul 65536 (cSkew15 (10 : Fin 14) 12) := by
+    funext i j; revert i j; decide
+  rwa [heq] at hL1
+
+-- === [RANKJUMP-BLOCK 27-3C-3 END] ===
+
 
 
 
