@@ -3421,7 +3421,9 @@ private theorem eq_row_crossTerm_mem_span (n : Nat) (hn : 4 ≤ n)
     by_cases hlt : r.val + 1 < 2 ^ n
     · have h := nat_xor_lt_two_pow_of_lt hshift hlt; omega
     · have heq : r.val + 1 = 2 ^ n := by omega
-      rw [heq, Nat.xor_comm, xor_two_pow_of_lt hshift]; omega
+      rw [heq, Nat.xor_comm, xor_two_pow_of_lt hshift, Nat.one_shiftLeft]
+      have h2k_le : 2 ^ k.val < 2 ^ n := Nat.pow_lt_pow_right (by decide : 1 < 2) k.isLt
+      omega
   have hxor_lt : ((1 <<< k.val) ^^^ (r.val + 1)) - 1 < workDim (n + 1) := by
     dsimp only [workDim]; omega
   let c : WorkIdx (n + 1) := ⟨((1 <<< k.val) ^^^ (r.val + 1)) - 1, hxor_lt⟩
