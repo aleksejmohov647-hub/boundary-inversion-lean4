@@ -2668,7 +2668,7 @@ private theorem two_pow_and_seven_zero {n : Nat} (hn : 4 ≤ n) :
       (Nat.pow_le_pow_right (by decide : 1 ≤ 2) hk3)
     have h7 : (7 : Nat).testBit k = false := by
       rw [Nat.testBit_eq_decide_div_mod_eq, Nat.div_eq_of_lt hlt]; rfl
-    rw [h7, Bool.and_false]
+    rw [h7, Bool.and_false, Nat.testBit_eq_decide_div_mod_eq, Nat.div_eq_of_lt (by omega : 0 < 2 ^ k)]; rfl
 
 private theorem two_pow_add_one_and_seven {n : Nat} (hn : 4 ≤ n) :
     (2 ^ n + 1) &&& 7 = 1 := by
@@ -2683,7 +2683,7 @@ private theorem two_pow_add_one_and_seven {n : Nat} (hn : 4 ≤ n) :
       (Nat.pow_le_pow_right (by decide : 1 ≤ 2) hk3)
     have h7 : (7 : Nat).testBit k = false := by
       rw [Nat.testBit_eq_decide_div_mod_eq, Nat.div_eq_of_lt hlt]; rfl
-    rw [h7, Bool.and_false]
+    rw [h7, Bool.and_false, Nat.testBit_eq_decide_div_mod_eq, Nat.div_eq_of_lt (by omega : 1 < 2 ^ k)]; rfl
 
 private theorem slTwistCochain_one_two_pow {n : Nat} (hn : 4 ≤ n) :
     slTwistCochain (n + 1) ⟨1, by have := sixteen_le_two_pow hn; rw [Nat.pow_succ]; omega⟩
@@ -2696,6 +2696,3 @@ private theorem slTwistCochain_one_two_pow_add_one {n : Nat} (hn : 4 ≤ n) :
   rw [slTwistCochain_mod8]; dsimp only; rw [two_pow_add_one_and_seven hn]; decide
 
 -- === [RANKJUMP-BLOCK 25-4A-1 END] ===
-
-
-
