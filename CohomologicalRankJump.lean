@@ -2632,7 +2632,7 @@ private theorem double_comm_elemDiag_eqLow_axis0 (n : Nat) (hn : 4 ≤ n) :
           · rw [hiw, hw_row j]; simp only [Int.mul_zero, Int.sub_self]
           · by_cases hjw : j = w
             · rw [hjw, hw_col i]; simp only [Int.mul_zero, Int.sub_self]
-            · rw [ite_inst_false hiw, ite_inst_false hjw]; simp only [Int.zero_sub, Int.zero_mul, Int.sub_self]
+            · rw [ite_inst_false hiw, ite_inst_false hjw]; simp only [Int.zero_mul, Int.mul_zero, Int.sub_self]
 
 theorem build_eq_low_bridge_succ (n : Nat) (hn : 4 ≤ n)
     (hlow : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v)) :
