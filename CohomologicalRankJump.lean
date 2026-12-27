@@ -4326,7 +4326,38 @@ private theorem c16777216_sym_2_12 :
     funext i j; revert i j; decide
   rwa [heq] at hL1
 
--- === [RANKJUMP-BLOCK 27-3C-4 END] ===
+-- === [RANKJUMP-BLOCK 27-3D-1 START: Снятие диадических масштабов 2^4, 2^8, 2^16, 2^24 через div2] ===
+
+private theorem dyadic_div_pow2_4 {m : Nat} {Gen : Mat m → Prop} {A : Mat m}
+    (h : DyadicLieSpan Gen (matSmul 16 A)) : DyadicLieSpan Gen A := by
+  have h1 : matSmul 16 A = matSmul 2 (matSmul 2 (matSmul 2 (matSmul 2 A))) := by
+    funext i j; dsimp only [matSmul]; omega
+  rw [h1] at h
+  exact DyadicLieSpan.div2 (DyadicLieSpan.div2 (DyadicLieSpan.div2 (DyadicLieSpan.div2 h)))
+
+private theorem dyadic_div_pow2_8 {m : Nat} {Gen : Mat m → Prop} {A : Mat m}
+    (h : DyadicLieSpan Gen (matSmul 256 A)) : DyadicLieSpan Gen A := by
+  have h1 : matSmul 256 A = matSmul 16 (matSmul 16 A) := by
+    funext i j; dsimp only [matSmul]; omega
+  rw [h1] at h
+  exact dyadic_div_pow2_4 (dyadic_div_pow2_4 h)
+
+private theorem dyadic_div_pow2_16 {m : Nat} {Gen : Mat m → Prop} {A : Mat m}
+    (h : DyadicLieSpan Gen (matSmul 65536 A)) : DyadicLieSpan Gen A := by
+  have h1 : matSmul 65536 A = matSmul 256 (matSmul 256 A) := by
+    funext i j; dsimp only [matSmul]; omega
+  rw [h1] at h
+  exact dyadic_div_pow2_8 (dyadic_div_pow2_8 h)
+
+private theorem dyadic_div_pow2_24 {m : Nat} {Gen : Mat m → Prop} {A : Mat m}
+    (h : DyadicLieSpan Gen (matSmul 16777216 A)) : DyadicLieSpan Gen A := by
+  have h1 : matSmul 16777216 A = matSmul 256 (matSmul 65536 A) := by
+    funext i j; dsimp only [matSmul]; omega
+  rw [h1] at h
+  exact dyadic_div_pow2_8 (dyadic_div_pow2_16 h)
+
+-- === [RANKJUMP-BLOCK 27-3D-1 END] ===
+
 
 
 
