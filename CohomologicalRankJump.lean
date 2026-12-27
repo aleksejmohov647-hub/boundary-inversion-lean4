@@ -2000,4 +2000,32 @@ theorem sl_compressedL_top_apply {n : Nat} (hn : 1 ≤ n) (i j : WorkIdx (n + 1)
   · have hcond' : ((2 ^ n) ^^^ (j.val + 1)) ≠ i.val + 1 := by rwa [← hsh]
     rw [ite_eq_right hcond, ite_eq_right hcond']
 
--- === [RANKJUMP-BLOCK 24A-1 END] ===
+-- === [RANKJUMP-BLOCK 24A-2 START: Старший правый сдвиг R_n в W_{n+1}] ===
+
+theorem sl_compressedR_top_apply {n : Nat} (hn : 4 ≤ n) (i j : WorkIdx (n + 1)) :
+    let top : Fin (n + 1) := ⟨n, Nat.lt_succ_self n⟩
+    compressedR (slTwistCochain (n + 1)) top i j =
+      if ((j.val + 1) ^^^ (2 ^ n)) = i.val + 1 then
+        if ((j.val + 1) &&& 1) = 1 then -1 else 1
+      else 0 := by
+  intro top; dsimp only [compressedR, top, basisCubeIdx, workToCubeIdx]
+  have hsh : 1 <<< n = 2 ^ n := by rw [Nat.shiftLeft_eq, Nat.one_mul]
+  by_cases hcond : ((j.val + 1) ^^^ (1 <<< n)) = i.val + 1
+  · have hcond' : ((j.val + 1) ^^^ (2 ^ n)) = i.val + 1 := by rwa [← hsh]
+    rw [ite_eq_left hcond, ite_eq_left hcond']
+    have hfin : (⟨1 <<< n, one_shiftLeft_lt_two_pow (Nat.lt_succ_self n)⟩ : CubeIdx (n + 1)) =
+        ⟨2 ^ n, two_pow_lt_two_pow_succ n⟩ := Fin.ext hsh
+    refine (congrArg (fun x => slTwistCochain (n + 1) _ x) hfin).trans ?_
+    dsimp only [slTwistCochain]
+    have hb1 : ((2 ^ n) >>> 1) &&& 1 = 0 := by
+      rw [← Nat.zero_add (2 ^ n), shiftRight_add_two_pow_of_lt (by omega : 1 < n) 0]
+      have hsub : n - 1 = (n - 2) + 1 := by omega
+      have h0 := and_one_add_two_pow_succ (0 >>> 1) (n - 2)
+      have hz : (0 >>> 1) = 0 := rfl
+      rw [← hsub, hz, Nat.zero_add] at h0; exact h0
+    rw [hb1, two_pow_and_one_zero (by omega : 1 ≤ n)]; simp only [Nat.and_zero, Nat.zero_and, Nat.zero_xor]; rfl
+  · have hcond' : ((j.val + 1) ^^^ (2 ^ n)) ≠ i.val + 1 := by rwa [← hsh]
+    rw [ite_eq_right hcond, ite_eq_right hcond']
+
+-- === [RANKJUMP-BLOCK 24A-2 END] ===
+
