@@ -1914,5 +1914,60 @@ private theorem sym53DefectMat_block7_val (n : Nat) (hn : 4 ≤ n) (i j : Fin 7)
     (matComm_block7_row_zero _ _ (compressedR_block7_row_zero ⟨2, by omega⟩ (by dsimp only; omega))
       (compressedR_block7_row_zero ⟨1, by omega⟩ (by dsimp only; omega))) hR2 hR21 i j
 
--- === [RANKJUMP-BLOCK 23G-2 END] ===
+
+-- === [RANKJUMP-BLOCK 23G-3 START: Изоляция дефекта на WorkIdx n и вывод каскада] ===
+
+private theorem smul_one_elemSym_apply {m : Nat} (u v i j : Fin m) :
+    matSmul 1 (elemSym u v) i j =
+      (if i.val = u.val ∧ j.val = v.val then 1 else 0) +
+      (if i.val = v.val ∧ j.val = u.val then 1 else 0) := by
+  dsimp only [matSmul, elemSym, matAdd, elemE]; simp only [Fin.ext_iff, Int.one_mul]
+
+private theorem smul_one_elemSym_zero_of_ge7 {m : Nat} (u v i j : Fin m)
+    (hu : u.val < 7) (hv : v.val < 7) (hij : 7 ≤ i.val ∨ 7 ≤ j.val) :
+    matSmul 1 (elemSym u v) i j = 0 := by
+  rw [smul_one_elemSym_apply, ite_eq_right (by omega), ite_eq_right (by omega), Int.add_zero]
+
+theorem sym53DefectMat_iso (n : Nat) (hn : 4 ≤ n) (a b : WorkIdx n)
+    (h : a = defectU5 n hn ∨ a = defectV3 n hn ∨ b = defectU5 n hn ∨ b = defectV3 n hn) :
+    sym53DefectMat n hn a b = matSmul 1 (elemSym (defectU5 n hn) (defectV3 n hn)) a b := by
+  rcases h with rfl | rfl | rfl | rfl
+  · by_cases hb : b.val < 7
+    · have h1 := (sym53DefectMat_block7_val n hn ⟨5, by decide⟩ ⟨b.val, hb⟩).trans
+        (sym53Model7_cross_spec ⟨5, by decide⟩ ⟨b.val, hb⟩ (Or.inl rfl))
+      rw [smul_one_elemSym_apply] at h1; rw [smul_one_elemSym_apply]; exact h1
+    · rw [sym53DefectMat_row_zero n hn _ b (by dsimp only [defectU5]; omega) (by omega),
+          smul_one_elemSym_zero_of_ge7 _ _ _ b (by dsimp only [defectU5]; omega) (by dsimp only [defectV3]; omega) (Or.inr (by omega))]
+  · by_cases hb : b.val < 7
+    · have h1 := (sym53DefectMat_block7_val n hn ⟨3, by decide⟩ ⟨b.val, hb⟩).trans
+        (sym53Model7_cross_spec ⟨3, by decide⟩ ⟨b.val, hb⟩ (Or.inr (Or.inl rfl)))
+      rw [smul_one_elemSym_apply] at h1; rw [smul_one_elemSym_apply]; exact h1
+    · rw [sym53DefectMat_row_zero n hn _ b (by dsimp only [defectV3]; omega) (by omega),
+          smul_one_elemSym_zero_of_ge7 _ _ _ b (by dsimp only [defectU5]; omega) (by dsimp only [defectV3]; omega) (Or.inr (by omega))]
+  · by_cases ha : a.val < 7
+    · have h1 := (sym53DefectMat_block7_val n hn ⟨a.val, ha⟩ ⟨5, by decide⟩).trans
+        (sym53Model7_cross_spec ⟨a.val, ha⟩ ⟨5, by decide⟩ (Or.inr (Or.inr (Or.inl rfl))))
+      rw [smul_one_elemSym_apply] at h1; rw [smul_one_elemSym_apply]; exact h1
+    · rw [sym53DefectMat_col_zero n hn a _ (by omega) (by dsimp only [defectU5]; omega),
+          smul_one_elemSym_zero_of_ge7 _ _ a _ (by dsimp only [defectU5]; omega) (by dsimp only [defectV3]; omega) (Or.inl (by omega))]
+  · by_cases ha : a.val < 7
+    · have h1 := (sym53DefectMat_block7_val n hn ⟨a.val, ha⟩ ⟨3, by decide⟩).trans
+        (sym53Model7_cross_spec ⟨a.val, ha⟩ ⟨3, by decide⟩ (Or.inr (Or.inr (Or.inr rfl))))
+      rw [smul_one_elemSym_apply] at h1; rw [smul_one_elemSym_apply]; exact h1
+    · rw [sym53DefectMat_col_zero n hn a _ (by omega) (by dsimp only [defectV3]; omega),
+          smul_one_elemSym_zero_of_ge7 _ _ a _ (by dsimp only [defectU5]; omega) (by dsimp only [defectV3]; omega) (Or.inl (by omega))]
+
+theorem rank_jump_cascade_of_skew_reach (n : Nat) (hn : 4 ≤ n)
+    (hconn : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain n)) u v) :
+    HasFullRankJumpCascade (CompressedGen (slTwistCochain n)) := by
+  have hchev := chevalley_from_isolated_defect hconn
+    (sym53DefectMat n hn) (sym53DefectMat_in_span n hn)
+    (defectU5 n hn) (defectV3 n hn) (defectU5_ne_defectV3 n hn)
+    (sym53DefectMat_iso n hn)
+    (fun G hG => by cases hG with
+      | left a => exact trace_compressedL_zero (slTwistCochain n) a
+      | right b => exact trace_compressedR_zero (slTwistCochain n) b)
+  exact ⟨hchev, unitary_cascade_of_chevalley hchev⟩
+
+-- === [RANKJUMP-BLOCK 23G-3 END] ===
 
