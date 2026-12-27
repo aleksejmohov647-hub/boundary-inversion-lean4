@@ -2180,15 +2180,15 @@ private theorem ite_swap_and (P Q : Prop) [Decidable (P ∧ Q)] [Decidable (Q �
 -- === [RANKJUMP-BLOCK 24B-5B START: Коммутатор L_n с вращением в нижнем полукубе] ===
 
 private theorem comm_four_indicators (a b c d : Int) :
-    (a - c) - (b - d) = (a - d) + (c - b) := by
+    (a - b) - (c - d) = (a + d) - (b + c) := by
   omega
 
 theorem sl_compressedL_top_comm_elemSkew_lower {n : Nat} (hn : 4 ≤ n) (u v : WorkIdx n) :
     let top : Fin (n + 1) := ⟨n, Nat.lt_succ_self n⟩
     matComm (compressedL (slTwistCochain (n + 1)) top) (elemSkew (embedLower u) (embedLower v)) =
-      matAdd (elemSkew (embedUpper u) (embedLower v)) (elemSkew (embedLower u) (embedUpper v)) := by
+      matSub (elemSym (embedUpper u) (embedLower v)) (elemSym (embedUpper v) (embedLower u)) := by
   intro top; funext p q
-  dsimp only [matComm, matSub, elemSkew, matAdd]
+  dsimp only [matComm, matSub, elemSkew, elemSym, matAdd]
   rw [matMul_sub_right (compressedL (slTwistCochain (n + 1)) top) (elemE (embedLower u) (embedLower v)) (elemE (embedLower v) (embedLower u)),
       matMul_sub_left (elemE (embedLower u) (embedLower v)) (elemE (embedLower v) (embedLower u)) (compressedL (slTwistCochain (n + 1)) top)]
   dsimp only [matSub]
@@ -2203,5 +2203,6 @@ theorem sl_compressedL_top_comm_elemSkew_lower {n : Nat} (hn : 4 ≤ n) (u v : W
       ite_swap_and (q = embedLower v) (p = embedUpper u),
       ite_swap_and (q = embedLower u) (p = embedUpper v),
       comm_four_indicators]
+  try (congr 1 <;> congr 1 <;> exact congrArg (fun d => @ite Int _ d 1 0) (Subsingleton.elim _ _))
 
 -- === [RANKJUMP-BLOCK 24B-5B END] ===
