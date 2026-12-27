@@ -2034,6 +2034,9 @@ private theorem two_pow_xor_sub_one_eq {n : Nat} (hn : 1 ≤ n) :
   have h1 := xor_two_pow_of_lt hlt
   rw [Nat.pow_succ, Nat.mul_two]; omega
 
+private theorem nat_xor_cancel_left (a b : Nat) : a ^^^ (a ^^^ b) = b := by
+  rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
+
 theorem sl_compressedL_top_eq_zero {n : Nat} (hn : 4 ≤ n) (p q : WorkIdx (n + 1))
     (hpq : p = eqLowIdx n (by omega) ∨ p = eqHighIdx n (by omega) ∨
            q = eqLowIdx n (by omega) ∨ q = eqHighIdx n (by omega)) :
@@ -2049,12 +2052,10 @@ theorem sl_compressedL_top_eq_zero {n : Nat} (hn : 4 ≤ n) (p q : WorkIdx (n + 
   have hsub2 : 2 ^ n - 1 + 1 = 2 ^ n := by omega
   rcases hpq with rfl | rfl | rfl | rfl
   · dsimp only [eqLowIdx] at hxor; rw [hsub1] at hxor
-    have hq1 : q.val + 1 = (2 ^ n) ^^^ (2 ^ n - 1) := by
-      rw [← hxor, ← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
+    have hq1 := (nat_xor_cancel_left (2 ^ n) (q.val + 1)).symm.trans (congrArg (2 ^ n ^^^ ·) hxor)
     rw [two_pow_xor_sub_one_eq (by omega), h2n] at hq1; omega
   · dsimp only [eqHighIdx] at hxor; rw [hsub2] at hxor
-    have hq1 : q.val + 1 = (2 ^ n) ^^^ (2 ^ n) := by
-      rw [← hxor, ← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
+    have hq1 := (nat_xor_cancel_left (2 ^ n) (q.val + 1)).symm.trans (congrArg (2 ^ n ^^^ ·) hxor)
     rw [Nat.xor_self] at hq1; omega
   · dsimp only [eqLowIdx] at hxor; rw [hsub1] at hxor
     rw [two_pow_xor_sub_one_eq (by omega), h2n] at hxor; omega
