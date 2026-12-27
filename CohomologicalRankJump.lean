@@ -2433,5 +2433,55 @@ private theorem slTwistCochain_one_sub_two {n : Nat} (hn : 4 ≤ n) :
       ⟨2 ^ n - 2, by have := sixteen_le_two_pow hn; rw [Nat.pow_succ]; omega⟩ = -1 := by
   rw [slTwistCochain_mod8]; dsimp only; rw [sub_two_and_seven hn]; decide
 
--- === [RANKJUMP-BLOCK 25-2A END] ===
+-- === [RANKJUMP-BLOCK 25-2B START: Матричные элементы L_0 на экваторе e_low] ===
+
+private theorem slTwistCochain_one_sub_one_25 {n : Nat} (hn : 4 ≤ n) :
+    slTwistCochain (n + 1) ⟨1, by have := sixteen_le_two_pow hn; rw [Nat.pow_succ]; omega⟩
+      ⟨2 ^ n - 1, by have := sixteen_le_two_pow hn; rw [Nat.pow_succ]; omega⟩ = 1 := by
+  rw [slTwistCochain_mod8]; dsimp only; rw [sub_one_and_seven hn]; decide
+
+theorem eqLow_axis0_entries (n : Nat) (hn : 4 ≤ n) :
+    let a0 : Fin (n + 1) := ⟨0, by omega⟩
+    let elow : WorkIdx (n + 1) := eqLowIdx n (by omega)
+    let ulow : WorkIdx (n + 1) := embedLower ⟨2 ^ n - 3, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+    (∀ q : WorkIdx (n + 1), compressedL (slTwistCochain (n + 1)) a0 elow q = if q = ulow then -1 else 0) ∧
+    (∀ p : WorkIdx (n + 1), compressedL (slTwistCochain (n + 1)) a0 p elow = if p = ulow then 1 else 0) := by
+  intro a0 elow ulow
+  have hp := sixteen_le_two_pow hn
+  have hsh : (1 <<< 0 : Nat) = 1 := rfl
+  have hel_val : elow.val + 1 = 2 ^ n - 1 := by dsimp only [elow, eqLowIdx]; omega
+  have hul_val : ulow.val + 1 = 2 ^ n - 2 := by dsimp only [ulow, embedLower]; omega
+  have hxor1 : (2 ^ n - 1) ^^^ 1 = 2 ^ n - 2 := sub_one_xor_one_eq_sub_two hn
+  have hxor2 : (2 ^ n - 2) ^^^ 1 = 2 ^ n - 1 := by
+    have h0 := congrArg (· ^^^ 1) hxor1
+    rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero] at h0
+    exact h0.symm
+  refine ⟨fun q => ?_, fun p => ?_⟩
+  · dsimp only [compressedL, a0, basisCubeIdx, workToCubeIdx]
+    by_cases hq : q = ulow
+    · have hcond : ((1 <<< 0) ^^^ (q.val + 1)) = elow.val + 1 := by
+        rw [hq, hsh, hul_val, hel_val, Nat.xor_comm 1 (2 ^ n - 2)]; exact hxor2
+      rw [ite_eq_left hq, ite_eq_left hcond]
+      exact (congrArg (fun x => slTwistCochain (n + 1) x _) (Fin.ext hsh)).trans
+        ((congrArg (slTwistCochain (n + 1) ⟨1, by rw [Nat.pow_succ]; omega⟩)
+          (Fin.ext (by rw [hq, hul_val]))).trans (slTwistCochain_one_sub_two hn))
+    · rw [ite_eq_right hq]; apply ite_eq_right; intro hc
+      rw [hsh, hel_val] at hc
+      have hq1 := (nat_xor_cancel_left 1 (q.val + 1)).symm.trans (congrArg (1 ^^^ ·) hc)
+      rw [Nat.xor_comm 1 (2 ^ n - 1), hxor1] at hq1
+      exact hq (Fin.ext (by omega))
+  · dsimp only [compressedL, a0, basisCubeIdx, workToCubeIdx]
+    by_cases hp' : p = ulow
+    · have hcond : ((1 <<< 0) ^^^ (elow.val + 1)) = p.val + 1 := by
+        rw [hp', hsh, hul_val, hel_val, Nat.xor_comm 1 (2 ^ n - 1)]; exact hxor1
+      rw [ite_eq_left hp', ite_eq_left hcond]
+      exact (congrArg (fun x => slTwistCochain (n + 1) x _) (Fin.ext hsh)).trans
+        ((congrArg (slTwistCochain (n + 1) ⟨1, by rw [Nat.pow_succ]; omega⟩)
+          (Fin.ext hel_val)).trans (slTwistCochain_one_sub_one_25 hn))
+    · rw [ite_eq_right hp']; apply ite_eq_right; intro hc
+      rw [hsh, hel_val, Nat.xor_comm 1 (2 ^ n - 1), hxor1] at hc
+      exact hp' (Fin.ext (by omega))
+
+-- === [RANKJUMP-BLOCK 25-2B END] ===
+
 
