@@ -3356,4 +3356,35 @@ private theorem eqCrossTerm_mem_span (n : Nat) (hn : 4 ≤ n)
         · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right' h1 (1 : Int) 0, ite_eq_right' h2 (1 : Int) 0]; omega
     rw [heq]; exact DyadicLieSpan.smul (M r c) hsk
 
--- === [RANKJUMP-BLOCK 26-2-7-1 END] ===
+-- === [RANKJUMP-BLOCK 26-2-7-2 START: Обнуление строки и столбца вычитанием eqCrossTerm] ===
+
+private theorem sub_eqCrossTerm_eq {m : Nat} (M : Fin m → Fin m → Int)
+    (hsym_or_skew : ∀ i j : Fin m, M j i = M i j ∨ M j i = - M i j)
+    {r c : Fin m} (hrr : M r r = 0) (hcol : ∀ j : Fin m, j ≠ c → M r j = 0) (i j : Fin m) :
+    matSub M (eqCrossTerm M r c) i j = if i = r ∨ j = r then 0 else M i j := by
+  have hrow0 : ∀ x : Fin m, x ≠ c → M x r = 0 := by
+    intro x hxc; rcases hsym_or_skew r x with h1 | h2
+    · rw [h1, hcol x hxc]
+    · rw [h2, hcol x hxc]; rfl
+  dsimp only [matSub, eqCrossTerm]
+  by_cases hir : i = r
+  · rw [ite_eq_left (Or.inl hir), hir]
+    by_cases hjc : j = c
+    · rw [hjc, ite_eq_left ⟨rfl, rfl⟩]; omega
+    · rw [ite_eq_right (fun h : r = r ∧ j = c => hjc h.2)]
+      by_cases hjr : j = r
+      · rw [hjr, ite_eq_right (fun h : r = c ∧ r = r => hjc h.1), hrr]; omega
+      · rw [ite_eq_right (fun h : r = c ∧ j = r => hjr h.2), hcol j hjc]; omega
+  · by_cases hjr : j = r
+    · rw [ite_eq_left (Or.inr hjr), hjr]
+      by_cases hic : i = c
+      · rw [hic, ite_eq_right (fun h : c = r ∧ r = r => hir (hic.trans h.1)), ite_eq_left ⟨rfl, rfl⟩]; omega
+      · rw [ite_eq_right (fun h : i = r ∧ r = c => hir h.1),
+            ite_eq_right (fun h : i = c ∧ r = r => hic h.1), hrow0 i hic]; omega
+    · have h1 : ¬(i = r ∧ j = c) := fun h => hir h.1
+      have h2 : ¬(i = c ∧ j = r) := fun h => hjr h.2
+      have h12 : ¬(i = r ∨ j = r) := fun h => h.elim hir hjr
+      rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h12]; omega
+
+-- === [RANKJUMP-BLOCK 26-2-7-2 END] ===
+
