@@ -2864,7 +2864,6 @@ private theorem filter_elemDiag_eqHigh_axis0 (n : Nat) (hn : 4 ≤ n) :
   have huh_w1 : uhigh ≠ w1 := by intro h; have := congrArg Fin.val h; dsimp only [uhigh, w1, embedUpper] at *; omega
   have huh_w2 : uhigh ≠ w2 := by intro h; have := congrArg Fin.val h; dsimp only [uhigh, w2, embedUpper] at *; omega
   let w1' : WorkIdx (n + 1) := embedUpper ⟨2, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
-  have hw1'_uh : w1' ≠ uhigh := by intro h; have := congrArg Fin.val h; dsimp only [w1', uhigh, embedUpper] at *; omega
   have hw1'_w2 : w1' ≠ w2 := by intro h; have := congrArg Fin.val h; dsimp only [w1', w2, embedUpper] at *; omega
   have hw1_w2 : w1 ≠ w2 := by intro h; have := congrArg Fin.val h; dsimp only [w1, w2, embedUpper] at *; omega
   obtain ⟨hrow_eh, hcol_eh⟩ := eqHigh_axis0_entries n hn
@@ -2890,11 +2889,11 @@ private theorem filter_elemDiag_eqHigh_axis0 (n : Nat) (hn : 4 ≤ n) :
         · rw [ite_inst_false hiu, ite_inst_false hju]
           by_cases hiw1 : i = w1
           · by_cases hjw1' : j = w1'
-            · rw [hiw1, hjw1', ite_inst_false hw1'_uh, ite_inst_false hw1'_w2, ite_inst_false hw1_w2]; simp only [Int.sub_self, Int.zero_mul, Int.mul_zero]
+            · rw [hiw1, hjw1', ite_inst_false hw1'_w2, ite_inst_false hw1_w2]; simp only [Int.sub_self, Int.zero_mul, Int.mul_zero]
             · rw [hiw1, hw1_row j hjw1']; simp only [Int.mul_zero, Int.sub_self]
           · by_cases hjw1 : j = w1
             · by_cases hiw1' : i = w1'
-              · rw [hiw1', hjw1, ite_inst_false hw1'_uh, ite_inst_false hw1'_w2, ite_inst_false hw1_w2]; simp only [Int.sub_self, Int.zero_mul, Int.mul_zero]
+              · rw [hiw1', hjw1, ite_inst_false hw1'_w2, ite_inst_false hw1_w2]; simp only [Int.sub_self, Int.zero_mul, Int.mul_zero]
               · rw [hjw1, hw1_col i hiw1']; simp only [Int.mul_zero, Int.sub_self]
             · rw [ite_inst_false hiw1, ite_inst_false hjw1]; simp only [Int.sub_self, Int.zero_mul, Int.mul_zero]
 
@@ -2918,7 +2917,6 @@ theorem build_eq_high_bridge_succ (n : Nat) (hn : 4 ≤ n)
   rwa [hflip] at hc3
 
 -- === [RANKJUMP-BLOCK 25-4B-3-2 END] ===
-
 
 
 
