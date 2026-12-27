@@ -3016,5 +3016,55 @@ private theorem stripEq_compressedL_eq_lift (n : Nat) (hn : 4 ≤ n) (k : Fin n)
       (fun h => hj2 (Or.inl (Fin.ext (by dsimp only [eqLowIdx]; exact h))))
       (fun h => hj2 (Or.inr (Fin.ext (by dsimp only [eqHighIdx]; exact h))))
 
--- === [RANKJUMP-BLOCK 26-2-1 END] ===
+-- === [RANKJUMP-BLOCK 26-2-2 START: Очистка экватора для R и алгебраический вычет] ===
+
+private theorem stripEq_compressedR_eq_lift (n : Nat) (hn : 4 ≤ n) (k : Fin n) :
+    stripEq n hn (compressedR (slTwistCochain (n + 1)) ⟨k.val, by omega⟩) =
+      matAdd (liftLower (compressedR (slTwistCochain n) k)) (liftUpper (compressedR (slTwistCochain n) k)) := by
+  funext i j; dsimp only [stripEq]
+  by_cases heq : isEqIdx n hn i || isEqIdx n hn j
+  · rw [ite_eq_left heq]
+    have hcases : i = eqLowIdx n (by omega) ∨ i = eqHighIdx n (by omega) ∨
+        j = eqLowIdx n (by omega) ∨ j = eqHighIdx n (by omega) := by
+      dsimp only [isEqIdx] at heq
+      rcases Bool.or_eq_true_iff.mp heq with hi | hj
+      · rcases of_decide_eq_true hi with h | h; exact Or.inl h; exact Or.inr (Or.inl h)
+      · rcases of_decide_eq_true hj with h | h; exact Or.inr (Or.inr (Or.inl h)); exact Or.inr (Or.inr (Or.inr h))
+    obtain ⟨hl, hu⟩ := lift_zero_on_eq n hn (compressedR (slTwistCochain n) k) hcases
+    dsimp only [matAdd]; rw [hl, hu]; rfl
+  · rw [ite_eq_right heq]; dsimp only [isEqIdx] at heq
+    have hni : decide (i = eqLowIdx n (by omega) ∨ i = eqHighIdx n (by omega)) = false := by
+      cases h : decide (i = eqLowIdx n (by omega) ∨ i = eqHighIdx n (by omega)) <;> simp_all
+    have hnj : decide (j = eqLowIdx n (by omega) ∨ j = eqHighIdx n (by omega)) = false := by
+      cases h : decide (j = eqLowIdx n (by omega) ∨ j = eqHighIdx n (by omega)) <;> simp_all
+    have hi2 := of_decide_eq_false hni; have hj2 := of_decide_eq_false hnj
+    exact compressedR_sl_split_off_eq n hn k i j
+      (fun h => hi2 (Or.inl (Fin.ext (by dsimp only [eqLowIdx]; exact h))))
+      (fun h => hi2 (Or.inr (Fin.ext (by dsimp only [eqHighIdx]; exact h))))
+      (fun h => hj2 (Or.inl (Fin.ext (by dsimp only [eqLowIdx]; exact h))))
+      (fun h => hj2 (Or.inr (Fin.ext (by dsimp only [eqHighIdx]; exact h))))
+
+private theorem eqLow_skew_reach_all_lower (n : Nat) (hn : 4 ≤ n)
+    (hlow : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v))
+    (u : WorkIdx n) :
+    DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (eqLowIdx n (by omega)) (embedLower u) := by
+  let ulow : WorkIdx n := ⟨2 ^ n - 3, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+  have hbr := build_eq_low_bridge_succ n hn hlow
+  by_cases hu : u = ulow
+  · dsimp only [DyadicSkewReach] at hbr ⊢
+    have hgoal : elemSkew (eqLowIdx n (by omega)) (embedLower u) =
+        elemSkew (eqLowIdx n (by omega)) (embedLower ulow) :=
+      congrArg (fun x => elemSkew (eqLowIdx n (by omega)) (embedLower x)) hu
+    rwa [hgoal]
+  · have hc := DyadicLieSpan.comm hbr (hlow ulow u)
+    have hne1 : eqLowIdx n (by omega) ≠ embedLower ulow := by
+      intro h; have := congrArg Fin.val h; have := sixteen_le_two_pow hn; dsimp only [eqLowIdx, embedLower, ulow] at *; omega
+    have hne2 : eqLowIdx n (by omega) ≠ embedLower u := by
+      intro h; have := congrArg Fin.val h; have := sixteen_le_two_pow hn
+      have hu_lt := u.isLt; dsimp only [eqLowIdx, embedLower, workDim] at *; omega
+    rwa [comm_elemSkew_chain (eqLowIdx n (by omega)) (embedLower ulow) (embedLower u)
+      hne1 hne2 (fun h => hu (embedLower_inj h).symm)] at hc
+
+-- === [RANKJUMP-BLOCK 26-2-2 END] ===
+
 
