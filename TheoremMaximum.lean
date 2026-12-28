@@ -319,8 +319,20 @@ theorem base4_skew_11_12 :
 
 -- === [THEOREM-MAXIMUM BLOCK 4B END] ===
 
-
 -- === [THEOREM-MAXIMUM BLOCK 5 START] ===
+
+theorem comm_elemSym_chain {m : Nat} (a b c : Fin m)
+    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
+    matComm (elemSym a b) (elemSym b c) = elemSkew a c := by
+  dsimp only [matComm, elemSym, elemSkew]
+  rw [matMul_add_left (elemE a b) (elemE b a), matMul_add_right (elemE a b),
+      matMul_add_right (elemE b a), matMul_add_left (elemE b c) (elemE c b),
+      matMul_add_right (elemE b c), matMul_add_right (elemE c b),
+      matMul_elemE_eq a b c, matMul_elemE_ne a b c b hbc,
+      matMul_elemE_ne b a b c hab, matMul_elemE_ne b a c b hac,
+      matMul_elemE_ne b c a b hac.symm, matMul_elemE_ne b c b a hbc.symm,
+      matMul_elemE_ne c b a b hab.symm, matMul_elemE_eq c b a]
+  funext i j; dsimp only [matAdd, matSub]; omega
 
 theorem base4_sym_12_13 :
     DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 12) (w4 13)) := by
@@ -355,9 +367,8 @@ theorem base4_sym_12_13 :
 theorem base4_skew_12_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 12) (w4 13) := by
   have h2_12 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 2) (w4 12)) := by
-    have hc := DyadicLieSpan.comm base4_sym_12_13 base4_skew_2_13
-    rw [elemSym_comm (w4 12) (w4 13),
-        comm_elemSym_elemSkew (w4 13) (w4 12) (w4 2) (by decide) (by decide) (by decide),
+    have hc := DyadicLieSpan.comm base4_sym_12_13 (skew_symm base4_skew_2_13)
+    rw [comm_elemSym_elemSkew (w4 12) (w4 13) (w4 2) (by decide) (by decide) (by decide),
         elemSym_comm] at hc; exact hc
   dsimp only [DyadicSkewReach]
   have hc := DyadicLieSpan.comm h2_12 base4_sym_12_13
@@ -421,5 +432,3 @@ theorem base4_skew_9_10 :
 -- === [THEOREM-MAXIMUM BLOCK 5 END] ===
 
 end CliffordOdd.TheoremMaximum
-
-
