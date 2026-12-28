@@ -4404,31 +4404,47 @@ private theorem reach4_to_root12_bridges :
   have h6_12 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 12) := dyadic_reach_symm h12_6
   have hS4_12 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 4) (w4 12)) := by
     have hc := DyadicLieSpan.comm hS4_5 h5_12
-    rw [comm_elemSym_elemSkew (w4 4) (w4 5) (w4 12) (by intro h; cases h) (by intro h; cases h) (by intro h; cases h)] at hc
-    exact hc
+    have hcomm : matComm (elemSym (w4 4) (w4 5)) (elemSkew (w4 5) (w4 12)) = elemSym (w4 4) (w4 12) :=
+      comm_elemSym_elemSkew (w4 4) (w4 5) (w4 12) (by intro h; cases h) (by intro h; cases h) (by intro h; cases h)
+    rwa [hcomm] at hc
   have hS5_12 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 5) (w4 12)) := by
     have hS5_4 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 5) (w4 4)) := by
-      rw [elemSym_symm]; exact hS4_5
+      have hsym : elemSym (w4 4) (w4 5) = elemSym (w4 5) (w4 4) := elemSym_symm (w4 4) (w4 5)
+      rwa [hsym] at hS4_5
     have hc := DyadicLieSpan.comm hS5_4 hS4_12
-    rw [comm_elemSym_elemSkew (w4 5) (w4 4) (w4 12) (by intro h; cases h) (by intro h; cases h) (by intro h; cases h)] at hc
-    exact hc
+    have hcomm : matComm (elemSym (w4 5) (w4 4)) (elemSym (w4 4) (w4 12)) = elemSkew (w4 5) (w4 12) :=
+      comm_elemSym_chain (w4 5) (w4 4) (w4 12) (by intro h; cases h) (by intro h; cases h) (by intro h; cases h)
+    have hS4_5_12 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 4) (w4 12)) := hS4_12
+    have hc2 := DyadicLieSpan.comm hS4_5_12 (dyadic_reach_symm h5_12)
+    have hcomm2 : matComm (elemSym (w4 4) (w4 12)) (elemSkew (w4 12) (w4 5)) = elemSym (w4 4) (w4 5) :=
+      comm_elemSym_elemSkew (w4 4) (w4 12) (w4 5) (by intro h; cases h) (by intro h; cases h) (by intro h; cases h)
+    have hc3 := DyadicLieSpan.comm hS5_4 h5_12
+    have hcomm3 : matComm (elemSym (w4 5) (w4 4)) (elemSkew (w4 4) (w4 12)) = elemSym (w4 5) (w4 12) :=
+      comm_elemSym_elemSkew (w4 5) (w4 4) (w4 12) (by intro h; cases h) (by intro h; cases h) (by intro h; cases h)
+    have h4_12 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 4) (w4 12) := by
+      dsimp only [DyadicSkewReach]; rwa [hcomm] at hc
+    have hc4 := DyadicLieSpan.comm hS5_4 h4_12
+    rwa [hcomm3] at hc4
   have hS13_12 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 13) (w4 12)) := by
     have hc := DyadicLieSpan.comm hS13_6 h6_12
-    rw [comm_elemSym_elemSkew (w4 13) (w4 6) (w4 12) (by intro h; cases h) (by intro h; cases h) (by intro h; cases h)] at hc
-    exact hc
+    have hcomm : matComm (elemSym (w4 13) (w4 6)) (elemSkew (w4 6) (w4 12)) = elemSym (w4 13) (w4 12) :=
+      comm_elemSym_elemSkew (w4 13) (w4 6) (w4 12) (by intro h; cases h) (by intro h; cases h) (by intro h; cases h)
+    rwa [hcomm] at hc
   have h13_12 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 13) (w4 12) := by
     have hS12_5 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 12) (w4 5)) := by
-      rw [elemSym_symm]; exact hS5_12
+      have hsym : elemSym (w4 5) (w4 12) = elemSym (w4 12) (w4 5) := elemSym_symm (w4 5) (w4 12)
+      rwa [hsym] at hS5_12
     have h13_5 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 13) (w4 5) := by
       dsimp only [DyadicSkewReach]
       have hc := DyadicLieSpan.comm hS13_12 hS12_5
-      rw [comm_elemSym_chain (w4 13) (w4 12) (w4 5) (by intro h; cases h) (by intro h; cases h) (by intro h; cases h)] at hc
-      exact hc
+      have hcomm : matComm (elemSym (w4 13) (w4 12)) (elemSym (w4 12) (w4 5)) = elemSkew (w4 13) (w4 5) :=
+        comm_elemSym_chain (w4 13) (w4 12) (w4 5) (by intro h; cases h) (by intro h; cases h) (by intro h; cases h)
+      rwa [hcomm] at hc
     exact dyadic_reach_trans hne h13_5 h5_12
   have h4_5 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 4) (w4 5) := by
     dsimp only [DyadicSkewReach]
     have hc := DyadicLieSpan.comm (DyadicLieSpan.of_gen (CompressedGen.left (⟨3, by decide⟩ : Fin 4))) hS5_12
-    have h_ij : ∀ (i j : Fin 14),
+    have h_ij : ∀ (i j : Fin (workDim 4)),
         matComm (compressedL (slTwistCochain 4) (⟨3, by decide⟩ : Fin 4)) (elemSym (w4 5) (w4 12)) i j =
         matAdd (elemSkew (w4 13) (w4 12)) (elemSkew (w4 4) (w4 5)) i j := by decide
     have hmat : matComm (compressedL (slTwistCochain 4) (⟨3, by decide⟩ : Fin 4)) (elemSym (w4 5) (w4 12)) =
