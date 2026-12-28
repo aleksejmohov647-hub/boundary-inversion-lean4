@@ -4388,30 +4388,57 @@ private theorem reach4_core_edges :
    dyadic_div_pow2_16 (core14_pureLieSpan_to_span4 c65536_skew_10_12),
    dyadic_div_pow2_24 (core14_pureLieSpan_to_span4 c16777216_sym_2_12)⟩
 
--- === [RANKJUMP-BLOCK 27-3E-1A-1 START: Симметрические мосты (5,12) и (13,12) на Fin (workDim 4)] ===
+-- === [RANKJUMP-BLOCK 27-3E-1A START: Конструктор w4 и склейка мостов {5, 6, 4, 13} к корню 12 на Fin (workDim 4)] ===
 
-private theorem reach4_sym_5_12_and_13_12 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (5 : Fin (workDim 4)) (12 : Fin (workDim 4)) ∧
-    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (6 : Fin (workDim 4)) (12 : Fin (workDim 4)) ∧
-    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (5 : Fin (workDim 4)) (12 : Fin (workDim 4))) ∧
-    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (13 : Fin (workDim 4)) (12 : Fin (workDim 4))) := by
+private def w4 (k : Nat) (hk : k < 14 := by decide) : Fin (workDim 4) := ⟨k, hk⟩
+
+private theorem reach4_to_root12_bridges :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 5) (w4 12) ∧
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 12) ∧
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 4) (w4 12) ∧
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 13) (w4 12) ∧
+    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 5) (w4 12)) := by
   obtain ⟨_, h5_12, h12_6, _, _, hS13_6, _, _, _, hS4_5, _, _, _, _⟩ := reach4_core_edges
-  have h6_12 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (6 : Fin (workDim 4)) (12 : Fin (workDim 4)) :=
-    dyadic_reach_symm h12_6
-  have hS5_4 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (5 : Fin (workDim 4)) (4 : Fin (workDim 4))) := by
-    rw [elemSym_symm]; exact hS4_5
-  have hS4_12 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (4 : Fin (workDim 4)) (12 : Fin (workDim 4))) := by
+  have hne : ∃ G : Mat (workDim 4), CompressedGen (slTwistCochain 4) G :=
+    compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4)
+  have h6_12 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 12) := dyadic_reach_symm h12_6
+  have hS4_12 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 4) (w4 12)) := by
     have hc := DyadicLieSpan.comm hS4_5 h5_12
-    rwa [comm_elemSym_elemSkew (4 : Fin (workDim 4)) (5 : Fin (workDim 4)) (12 : Fin (workDim 4))
-      (by decide) (by decide) (by decide)] at hc
-  have hS5_12 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (5 : Fin (workDim 4)) (12 : Fin (workDim 4))) := by
+    rw [comm_elemSym_elemSkew (w4 4) (w4 5) (w4 12) (by intro h; cases h) (by intro h; cases h) (by intro h; cases h)] at hc
+    exact hc
+  have hS5_12 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 5) (w4 12)) := by
+    have hS5_4 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 5) (w4 4)) := by
+      rw [elemSym_symm]; exact hS4_5
     have hc := DyadicLieSpan.comm hS5_4 hS4_12
-    rwa [comm_elemSym_elemSkew (5 : Fin (workDim 4)) (4 : Fin (workDim 4)) (12 : Fin (workDim 4))
-      (by decide) (by decide) (by decide)] at hc
-  have hS13_12 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (13 : Fin (workDim 4)) (12 : Fin (workDim 4))) := by
+    rw [comm_elemSym_elemSkew (w4 5) (w4 4) (w4 12) (by intro h; cases h) (by intro h; cases h) (by intro h; cases h)] at hc
+    exact hc
+  have hS13_12 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 13) (w4 12)) := by
     have hc := DyadicLieSpan.comm hS13_6 h6_12
-    rwa [comm_elemSym_elemSkew (13 : Fin (workDim 4)) (6 : Fin (workDim 4)) (12 : Fin (workDim 4))
-      (by decide) (by decide) (by decide)] at hc
-  exact ⟨h5_12, h6_12, hS5_12, hS13_12⟩
+    rw [comm_elemSym_elemSkew (w4 13) (w4 6) (w4 12) (by intro h; cases h) (by intro h; cases h) (by intro h; cases h)] at hc
+    exact hc
+  have h13_12 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 13) (w4 12) := by
+    have hS12_5 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 12) (w4 5)) := by
+      rw [elemSym_symm]; exact hS5_12
+    have h13_5 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 13) (w4 5) := by
+      dsimp only [DyadicSkewReach]
+      have hc := DyadicLieSpan.comm hS13_12 hS12_5
+      rw [comm_elemSym_chain (w4 13) (w4 12) (w4 5) (by intro h; cases h) (by intro h; cases h) (by intro h; cases h)] at hc
+      exact hc
+    exact dyadic_reach_trans hne h13_5 h5_12
+  have h4_5 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 4) (w4 5) := by
+    dsimp only [DyadicSkewReach]
+    have hc := DyadicLieSpan.comm (DyadicLieSpan.of_gen (CompressedGen.left (⟨3, by decide⟩ : Fin 4))) hS5_12
+    have h_ij : ∀ (i j : Fin 14),
+        matComm (compressedL (slTwistCochain 4) (⟨3, by decide⟩ : Fin 4)) (elemSym (w4 5) (w4 12)) i j =
+        matAdd (elemSkew (w4 13) (w4 12)) (elemSkew (w4 4) (w4 5)) i j := by decide
+    have hmat : matComm (compressedL (slTwistCochain 4) (⟨3, by decide⟩ : Fin 4)) (elemSym (w4 5) (w4 12)) =
+        matAdd (elemSkew (w4 13) (w4 12)) (elemSkew (w4 4) (w4 5)) := funext fun i => funext fun j => h_ij i j
+    rw [hmat] at hc
+    have hsub := DyadicLieSpan.add hc (DyadicLieSpan.smul (-1) h13_12)
+    have hclean : matAdd (matAdd (elemSkew (w4 13) (w4 12)) (elemSkew (w4 4) (w4 5)))
+        (matSmul (-1) (elemSkew (w4 13) (w4 12))) = elemSkew (w4 4) (w4 5) := by
+      funext i j; dsimp only [matAdd, matSmul]; omega
+    rwa [hclean] at hsub
+  exact ⟨h5_12, h6_12, dyadic_reach_trans hne h4_5 h5_12, h13_12, hS5_12⟩
 
--- === [RANKJUMP-BLOCK 27-3E-1A-1 END] ===
+-- === [RANKJUMP-BLOCK 27-3E-1A END] ===
