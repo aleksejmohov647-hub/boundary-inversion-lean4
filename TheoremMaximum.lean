@@ -389,21 +389,6 @@ theorem base4_skew_6_12 :
 -- Блок 5B: Замыкание компонент {5, 6, 11, 12} к центру 13 (база n = 4)
 -- === [THEOREM-MAXIMUM BLOCK 5B START] ===
 
-theorem w4_ne (u v : WorkIdx 4) (huv : u.val ≠ v.val) : u ≠ v := by
-  intro h; exact huv (congrArg Fin.val h)
-
-theorem base4_sym_4_13 :
-    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 4) (w4 13)) := by
-  have hc := DyadicLieSpan.comm (L4_sl_span 0) base4_skew_3_13
-  have h14 : ∀ (i j : Fin 14),
-      matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSkew ⟨3, by decide⟩ ⟨13, by decide⟩) i j =
-      elemSym ⟨4, by decide⟩ ⟨13, by decide⟩ i j := by decide
-  have hm : matComm (L4_sl 0) (elemSkew (w4 3) (w4 13)) = elemSym (w4 4) (w4 13) := by
-    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
-      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
-  rwa [hm] at hc
-
 theorem base4_skew_4_6 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 4) (w4 6) := by
   dsimp only [DyadicSkewReach]
