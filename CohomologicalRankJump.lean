@@ -4732,58 +4732,27 @@ private theorem reach4_skew_1_8 :
     funext i j; dsimp only [matSmul]; omega
   dsimp only [DyadicSkewReach]; rwa [hinv] at hneg
 
--- === [RANKJUMP-BLOCK 27-3E-1B-2 START: Полная связность Fin 14 и база индукции rank_jump_cascade_n4] ===
+-- === [RANKJUMP-BLOCK 27-3E-1B-2A START: Мостовое ребро 4 ~ 12 через L_0, S_{3,12} и 3 ~ 13] ===
 
-private theorem reach4_to_12 (u : WorkIdx 4) :
-    DyadicSkewReach (CompressedGen (slTwistCochain 4)) u (w4 12) := by
-  have hne := compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4)
-  obtain ⟨_, h5_12, h12_6, h1_7, _, _, h8_3, _, hS4_6, hS4_5, _, _, h10_12, _⟩ := reach4_core_edges
-  have h6_12 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 12) := dyadic_reach_symm h12_6
-  have h4_6 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 4) (w4 6) := by
-    have hS4_5' : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 4) (w4 5)) := hS4_5
-    have hS4_6' : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 4) (w4 6)) := hS4_6
-    have hc : DyadicLieSpan (CompressedGen (slTwistCochain 4))
-        (matComm (elemSym (w4 4) (w4 5)) (elemSym (w4 5) (w4 6))) := by
-      rw [elemSym_symm (w4 5) (w4 6)]
-      exact DyadicLieSpan.comm hS4_5' hS4_6'
-    rw [comm_elemSym_chain (w4 4) (w4 5) (w4 6)
-        (w4_ne (by decide : 4 ≠ 5)) (w4_ne (by decide : 4 ≠ 6)) (w4_ne (by decide : 5 ≠ 6))] at hc
-    exact hc
-  have h4_12 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 4) (w4 12) :=
-    dyadic_reach_trans hne h4_6 h6_12
-  have h13_12 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 13) (w4 12) :=
-    dyadic_reach_trans hne reach4_skew_13_4 h4_12
-  have h3_12 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 3) (w4 12) :=
-    dyadic_reach_trans hne reach4_skew_3_13 h13_12
-  have h1_12 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 1) (w4 12) :=
-    dyadic_reach_trans hne reach4_skew_1_13 h13_12
-  rcases u with ⟨k, hk⟩
-  have hk14 : k < 14 := hk
-  match k with
-  | 0 => exact reach4_skew_0_12
-  | 1 => exact h1_12
-  | 2 => exact dyadic_reach_trans hne reach4_skew_2_13 h13_12
-  | 3 => exact h3_12
-  | 4 => exact h4_12
-  | 5 => exact h5_12
-  | 6 => exact h6_12
-  | 7 => exact dyadic_reach_trans hne (dyadic_reach_symm h1_7) h1_12
-  | 8 => exact dyadic_reach_trans hne h8_3 h3_12
-  | 9 => exact dyadic_reach_trans hne reach4_skew_9_10 h10_12
-  | 10 => exact h10_12
-  | 11 => exact reach4_skew_11_12
-  | 12 => exact dyadic_reach_refl hne (w4 12)
-  | 13 => exact h13_12
-  | _ + 14 => omega
+private theorem reach4_skew_4_12 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 4) (w4 12) := by
+  obtain ⟨_, _, _, _, hS3_12, _, _, _, _, _, _, _, _, _⟩ := reach4_core_edges
+  have hS3_12' : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 3) (w4 12)) := hS3_12
+  have hc := DyadicLieSpan.comm
+    (DyadicLieSpan.of_gen (CompressedGen.left (⟨0, by decide⟩ : Fin 4))) hS3_12'
+  have h14 : ∀ (i j : Fin 14),
+      matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSym ⟨3, by decide⟩ ⟨12, by decide⟩) i j =
+      matSub (elemSkew ⟨4, by decide⟩ ⟨12, by decide⟩) (elemSkew ⟨3, by decide⟩ ⟨13, by decide⟩) i j := by decide
+  have heq : matComm (compressedL (slTwistCochain 4) (⟨0, by decide⟩ : Fin 4)) (elemSym (w4 3) (w4 12)) =
+      matSub (elemSkew (w4 4) (w4 12)) (elemSkew (w4 3) (w4 13)) := by
+    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, compressedL, coreL15, elemSym, elemSkew, matAdd, elemE,
+      basisCubeIdx, workToCubeIdx, slTwistCochain, w4] at hij ⊢; exact hij
+  rw [heq] at hc
+  have hsum := DyadicLieSpan.add hc reach4_skew_3_13
+  have hcancel : matAdd (matSub (elemSkew (w4 4) (w4 12)) (elemSkew (w4 3) (w4 13)))
+      (elemSkew (w4 3) (w4 13)) = elemSkew (w4 4) (w4 12) := by
+    funext i j; dsimp only [matAdd, matSub]; omega
+  dsimp only [DyadicSkewReach]; rwa [hcancel] at hsum
 
-private theorem reach4_all :
-    ∀ u v : WorkIdx 4, DyadicSkewReach (CompressedGen (slTwistCochain 4)) u v := by
-  have hne := compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4)
-  intro u v
-  exact dyadic_reach_trans hne (reach4_to_12 u) (dyadic_reach_symm (reach4_to_12 v))
-
-theorem rank_jump_cascade_n4 :
-    HasFullRankJumpCascade (CompressedGen (slTwistCochain 4)) :=
-  rank_jump_cascade_of_skew_reach 4 (by decide) reach4_all
-
--- === [RANKJUMP-BLOCK 27-3E-1B-2 END] ===
+-- === [RANKJUMP-BLOCK 27-3E-1B-2A END] ===
