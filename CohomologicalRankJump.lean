@@ -4389,46 +4389,48 @@ private theorem reach4_core_edges :
    dyadic_div_pow2_24 (core14_pureLieSpan_to_span4 c16777216_sym_2_12)⟩
 
 
--- === [RANKJUMP-BLOCK 27-3C-3 START: Пять замыкающих лемм масштабов 2^16 и 2^24 на Fin 14] ===
+-- === [RANKJUMP-BLOCK 27-3E-1 START: Склейка остовного дерева к корню 12 на Fin 14 (часть 1)] ===
 
-private theorem c65536_sym_4_5 :
-    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 65536 (cSym15 (4 : Fin 14) 5)) := by
-  have h56 : PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 256 (cSkew15 (5 : Fin 14) 6)) := by
-    have h1 : matSmul 16 (matSmul 16 (cSkew15 (5 : Fin 14) 6)) = matSmul 256 (cSkew15 (5 : Fin 14) 6) := by
-      funext i j; dsimp only [matSmul]; omega
-    rw [← h1]; exact PureLieSpan.smul 16 c16_skew_5_6
-  have heq : matSmul (-1) (matComm (matSmul 256 (cSym15 (4 : Fin 14) 6)) (matSmul 256 (cSkew15 (5 : Fin 14) 6))) =
-      matSmul 65536 (cSym15 (4 : Fin 14) 5) := by funext i j; revert i j; decide
-  rw [← heq]; exact PureLieSpan.smul (-1) (PureLieSpan.comm c256_sym_4_6 h56)
+private theorem elemSkew_of_two_sym_14 (a b c : Fin 14) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
+    (h1 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym a b))
+    (h2 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym b c)) :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) a c := by
+  have hc := DyadicLieSpan.comm h1 h2
+  have heq : matComm (elemSym a b) (elemSym b c) = elemSkew a c := by
+    funext i j; dsimp only [matComm, elemSym, elemSkew]
+    rw [matMul_add_left, matMul_add_right, matMul_add_right, matMul_add_left, matMul_add_right, matMul_add_right,
+        matMul_elemE_eq a b c, matMul_elemE_ne a b c b hbc, matMul_elemE_ne b a b c hab, matMul_elemE_ne b a c b hac,
+        matMul_elemE_ne b c a b hac.symm, matMul_elemE_ne b c b a hbc.symm, matMul_elemE_ne c b a b hab.symm, matMul_elemE_eq c b a]
+    dsimp only [matAdd, matSub]; omega
+  rwa [heq] at hc
 
-private theorem c65536_sym_8_12 :
-    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 65536 (cSym15 (8 : Fin 14) 12)) := by
-  have heq : matComm (matSmul 256 (cSkew15 (8 : Fin 14) 3)) (matSmul 256 (cSym15 (3 : Fin 14) 12)) =
-      matSmul 65536 (cSym15 (8 : Fin 14) 12) := by funext i j; revert i j; decide
-  rw [← heq]; exact PureLieSpan.comm c256_skew_8_3 c256_sym_3_12
+private theorem elemSym_transport_14 (a b c : Fin 14) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
+    (hsym : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym a b))
+    (hsk : DyadicSkewReach (CompressedGen (slTwistCochain 4)) b c) :
+    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym a c) := by
+  have hc := DyadicLieSpan.comm hsym hsk
+  rwa [comm_elemSym_elemSkew a b c hab hac hbc] at hc
 
-private theorem c65536_skew_10_12 :
-    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 65536 (cSkew15 (10 : Fin 14) 12)) := by
-  have heq : matComm (coreL15 14 (by decide) 1) (matSmul 65536 (cSym15 (8 : Fin 14) 12)) =
-      matSmul 65536 (cSkew15 (10 : Fin 14) 12) := by funext i j; revert i j; decide
-  rw [← heq]; exact PureLieSpan.comm (PureLieSpan.of_gen (CoreGen4_15.genL 1)) c65536_sym_8_12
+private theorem reach4_to_root12_part1 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (5 : Fin 14) 12 ∧
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (6 : Fin 14) 12 ∧
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (4 : Fin 14) 12 ∧
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (3 : Fin 14) 12 ∧
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (8 : Fin 14) 12 ∧
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (13 : Fin 14) 12 ∧
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (10 : Fin 14) 12 := by
+  obtain ⟨_, h5_12, h12_6, _, hS3_12, hS13_6, h8_3, _, hS4_6, hS4_5, _, _, h10_12, _⟩ := reach4_core_edges
+  have hne := compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4)
+  have h6_12 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) 6 12 := dyadic_reach_symm h12_6
+  have hS4_12 := elemSym_transport_14 4 5 12 (by decide) (by decide) (by decide) hS4_5 h5_12
+  have h4_6 := elemSkew_of_two_sym_14 4 12 6 (by decide) (by decide) (by decide) hS4_12
+    (by rw [elemSym_symm]; exact hS4_6)
+  have h4_12 := dyadic_reach_trans hne h4_6 h6_12
+  have h3_12 := elemSkew_of_two_sym_14 3 4 12 (by decide) (by decide) (by decide)
+    (elemSym_transport_14 3 12 4 (by decide) (by decide) (by decide) hS3_12 (dyadic_reach_symm h4_12)) hS4_12
+  have hS12_6 := elemSym_transport_14 12 4 6 (by decide) (by decide) (by decide) (by rw [elemSym_symm]; exact hS4_12) h4_6
+  have h13_6 := elemSkew_of_two_sym_14 13 12 6 (by decide) (by decide) (by decide)
+    (elemSym_transport_14 13 6 12 (by decide) (by decide) (by decide) hS13_6 h6_12) hS12_6
+  exact ⟨h5_12, h6_12, h4_12, h3_12, dyadic_reach_trans hne h8_3 h3_12, dyadic_reach_trans hne h13_6 h6_12, h10_12⟩
 
-private theorem c65536_sym_11_13 :
-    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 65536 (cSym15 (11 : Fin 14) 13)) := by
-  have h13_5 : PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul (-256) (cSkew15 (13 : Fin 14) 5)) := by
-    have heq1 : matComm (coreL15 14 (by decide) 0) (matSmul 256 (cSym15 (13 : Fin 14) 6)) =
-        matSmul (-256) (cSkew15 (13 : Fin 14) 5) := by funext i j; revert i j; decide
-    rw [← heq1]; exact PureLieSpan.comm (PureLieSpan.of_gen (CoreGen4_15.genL 0)) c256_sym_13_6
-  have heq2 : matSmul (-1) (matComm (coreL15 14 (by decide) 0)
-      (matComm (matSmul (-256) (cSkew15 (13 : Fin 14) 5)) (matSmul 256 (cSkew15 (5 : Fin 14) 12)))) =
-      matSmul 65536 (cSym15 (11 : Fin 14) 13) := by funext i j; revert i j; decide
-  rw [← heq2]; exact PureLieSpan.smul (-1) (PureLieSpan.comm (PureLieSpan.of_gen (CoreGen4_15.genL 0)) (PureLieSpan.comm h13_5 c256_skew_5_12))
-
-private theorem c16777216_skew_0_6 :
-    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 16777216 (cSkew15 (0 : Fin 14) 6)) := by
-  have heq : matComm (coreL15 14 (by decide) 3)
-      (matComm (matSmul 65536 (cSym15 (8 : Fin 14) 12)) (matSmul 256 (cSkew15 (12 : Fin 14) 6))) =
-      matSmul 16777216 (cSkew15 (0 : Fin 14) 6) := by funext i j; revert i j; decide
-  rw [← heq]; exact PureLieSpan.comm (PureLieSpan.of_gen (CoreGen4_15.genL 3)) (PureLieSpan.comm c65536_sym_8_12 c256_skew_12_6)
-
--- === [RANKJUMP-BLOCK 27-3C-3 END] ===
+-- === [RANKJUMP-BLOCK 27-3E-1 END] ===
