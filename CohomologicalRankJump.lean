@@ -4742,17 +4742,17 @@ private theorem reach4_skew_4_12 :
     (DyadicLieSpan.of_gen (CompressedGen.left (⟨0, by decide⟩ : Fin 4))) hS3_12'
   have h14 : ∀ (i j : Fin 14),
       matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSym ⟨3, by decide⟩ ⟨12, by decide⟩) i j =
-      matSub (elemSkew ⟨4, by decide⟩ ⟨12, by decide⟩) (elemSkew ⟨3, by decide⟩ ⟨13, by decide⟩) i j := by decide
+      matAdd (elemSkew ⟨4, by decide⟩ ⟨12, by decide⟩) (elemSkew ⟨3, by decide⟩ ⟨13, by decide⟩) i j := by decide
   have heq : matComm (compressedL (slTwistCochain 4) (⟨0, by decide⟩ : Fin 4)) (elemSym (w4 3) (w4 12)) =
-      matSub (elemSkew (w4 4) (w4 12)) (elemSkew (w4 3) (w4 13)) := by
+      matAdd (elemSkew (w4 4) (w4 12)) (elemSkew (w4 3) (w4 13)) := by
     funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
     dsimp only [matComm, matSub, matMul, compressedL, coreL15, elemSym, elemSkew, matAdd, elemE,
       basisCubeIdx, workToCubeIdx, slTwistCochain, w4] at hij ⊢; exact hij
   rw [heq] at hc
-  have hsum := DyadicLieSpan.add hc reach4_skew_3_13
-  have hcancel : matAdd (matSub (elemSkew (w4 4) (w4 12)) (elemSkew (w4 3) (w4 13)))
-      (elemSkew (w4 3) (w4 13)) = elemSkew (w4 4) (w4 12) := by
-    funext i j; dsimp only [matAdd, matSub]; omega
+  have hsum := DyadicLieSpan.add hc (DyadicLieSpan.smul (-1) reach4_skew_3_13)
+  have hcancel : matAdd (matAdd (elemSkew (w4 4) (w4 12)) (elemSkew (w4 3) (w4 13)))
+      (matSmul (-1) (elemSkew (w4 3) (w4 13))) = elemSkew (w4 4) (w4 12) := by
+    funext i j; dsimp only [matAdd, matSmul]; omega
   dsimp only [DyadicSkewReach]; rwa [hcancel] at hsum
 
 -- === [RANKJUMP-BLOCK 27-3E-1B-2A END] ===
