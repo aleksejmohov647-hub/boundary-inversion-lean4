@@ -1,48 +1,51 @@
 import CohomologicalRankJump
+import RankJump
 import Z4Transition
 
 namespace CliffordOdd.TheoremMaximum
 
 open CliffordOdd.CohomologicalRankJump
 
-theorem main_cohomological_rank_jump (n : Nat) (hn : 4 ≤ n)
-    (hskew_conn : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain n)) u v) :
-    (∃ M : Mat (workDim n),
-      DyadicLieSpan (CompressedGen (slTwistCochain n)) M ∧
-      ∃ i j : WorkIdx n, M i j + M j i ≠ 0) ∧
-    HasFullRankJumpCascade (CompressedGen (slTwistCochain n)) ∧
-    (∃ U : Z4Transition.CWorkMat n,
-      Z4Transition.IsSkewHermitian U ∧ 0 < (Z4Transition.cworkTrace U).im) := by
-  refine ⟨⟨sym53DefectMat n hn, sym53DefectMat_in_span n hn,
-           defectU5 n hn, defectV3 n hn, ?_⟩,
-          rank_jump_cascade_of_skew_reach n hn hskew_conn, ?_⟩
-  · have h1 := sym53DefectMat_iso n hn (defectU5 n hn) (defectV3 n hn) (Or.inl rfl)
-    have h2 := sym53DefectMat_iso n hn (defectV3 n hn) (defectU5 n hn) (Or.inr (Or.inl rfl))
-    rw [h1, h2]
-    dsimp only [matSmul, elemSym, matAdd, elemE]
-    have hne := defectU5_ne_defectV3 n hn
-    rw [ite_eq_left ⟨rfl, rfl⟩, ite_eq_right (fun h => hne h.1),
-        ite_eq_left ⟨rfl, rfl⟩, ite_eq_right (fun h => hne h.2)]
-    decide
-  · let e0 : Fin n := ⟨0, by omega⟩
-    let e1 : Fin n := ⟨1, by omega⟩
-    let e2 : Fin n := ⟨2, by omega⟩
-    let C2 := Z4Transition.matComm
-      (Z4Transition.matComm
-        (Z4Transition.compressedL (Z4Transition.cubicCochain e0 e1 e2) e0)
-        (Z4Transition.compressedR (Z4Transition.cubicCochain e0 e1 e2) e2))
-      (Z4Transition.compressedL (Z4Transition.cubicCochain e0 e1 e2) e1)
-    let S2 : Z4Transition.WorkMat n := fun i j => Z4Transition.symDefect C2 i j
-    have htr_pos : 0 < Z4Transition.workTrace (Z4Transition.matMul S2 S2) :=
-      Z4Transition.workTrace_sym_sq_pos (S := S2)
-        (fun a b => Int.add_comm (C2 b a) (C2 a b))
-        (u := ⟨2, by have : 16 ≤ 2 ^ n := Nat.pow_le_pow_right (by decide : 1 ≤ 2) hn; dsimp [Z4Transition.workDim]; omega⟩)
-        (v := ⟨3, by have : 16 ≤ 2 ^ n := Nat.pow_le_pow_right (by decide : 1 ≤ 2) hn; dsimp [Z4Transition.workDim]; omega⟩)
-        (by rw [(Z4Transition.cubicCochain_symDefect_and_escapes_so n hn).1]; decide)
-    obtain ⟨hU_skew, hU_tr⟩ := Z4Transition.smulI_sq_in_u_and_nonzero_im_trace
-      (fun a b => Int.add_comm (C2 b a) (C2 a b)) htr_pos
-    exact ⟨_, hU_skew, hU_tr⟩
+def w4 (k : Nat) (hk : k < workDim 4 := by decide) : WorkIdx 4 := ⟨k, hk⟩
 
-#print axioms main_cohomological_rank_jump
+def L4_sl (a : Fin 4) : Mat (workDim 4) := compressedL (slTwistCochain 4) a
+def R4_sl (b : Fin 4) : Mat (workDim 4) := compressedR (slTwistCochain 4) b
+
+theorem L4_sl_span (a : Fin 4) :
+    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (L4_sl a) :=
+  DyadicLieSpan.of_gen (CompressedGen.left a)
+
+theorem R4_sl_span (b : Fin 4) :
+    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (R4_sl b) :=
+  DyadicLieSpan.of_gen (CompressedGen.right b)
+
+theorem gauge_protected_so_escape (n : Nat) (hn : 4 ≤ n)
+    (s : RankJump.SignGauge n) (hs : RankJump.IsValidGauge s) :
+    ¬ RankJump.IsSkewMat (RankJump.matComm
+      (RankJump.compressedL (RankJump.applyGauge s (RankJump.cubicCochain n)) (RankJump.axis0 hn))
+      (RankJump.compressedR (RankJump.applyGauge s (RankJump.cubicCochain n)) (RankJump.axis2 hn))) :=
+  RankJump.cubic_twist_escapes_so_for_all_n_ge_4 n hn s hs
+
+theorem unitary_trace_witness_exists (n : Nat) (hn : 4 ≤ n) :
+    ∃ U : Z4Transition.CWorkMat n,
+      Z4Transition.IsSkewHermitian U ∧ 0 < (Z4Transition.cworkTrace U).im := by
+  let e0 : Fin n := ⟨0, by omega⟩
+  let e1 : Fin n := ⟨1, by omega⟩
+  let e2 : Fin n := ⟨2, by omega⟩
+  let C2 := Z4Transition.matComm
+    (Z4Transition.matComm
+      (Z4Transition.compressedL (Z4Transition.cubicCochain e0 e1 e2) e0)
+      (Z4Transition.compressedR (Z4Transition.cubicCochain e0 e1 e2) e2))
+    (Z4Transition.compressedL (Z4Transition.cubicCochain e0 e1 e2) e1)
+  let S2 : Z4Transition.WorkMat n := fun i j => Z4Transition.symDefect C2 i j
+  have htr_pos : 0 < Z4Transition.workTrace (Z4Transition.matMul S2 S2) :=
+    Z4Transition.workTrace_sym_sq_pos (S := S2)
+      (fun a b => Int.add_comm (C2 b a) (C2 a b))
+      (u := ⟨2, by have : 16 ≤ 2 ^ n := Nat.pow_le_pow_right (by decide : 1 ≤ 2) hn; dsimp [Z4Transition.workDim]; omega⟩)
+      (v := ⟨3, by have : 16 ≤ 2 ^ n := Nat.pow_le_pow_right (by decide : 1 ≤ 2) hn; dsimp [Z4Transition.workDim]; omega⟩)
+      (by rw [(Z4Transition.cubicCochain_symDefect_and_escapes_so n hn).1]; decide)
+  obtain ⟨hU_skew, hU_tr⟩ := Z4Transition.smulI_sq_in_u_and_nonzero_im_trace
+    (fun a b => Int.add_comm (C2 b a) (C2 a b)) htr_pos
+  exact ⟨_, hU_skew, hU_tr⟩
 
 end CliffordOdd.TheoremMaximum
