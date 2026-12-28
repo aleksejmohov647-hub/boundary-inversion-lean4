@@ -4403,16 +4403,17 @@ private theorem reach4_to_root12_part1 :
   obtain ⟨_, h5_12, h12_6, _, hS3_12, hS13_6, h8_3, _, hS4_6, hS4_5, hS0_3, h0_11, h10_12, hS2_12⟩ := reach4_core_edges
   have hne : ∃ G : Mat 14, CompressedGen (slTwistCochain 4) G := compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4)
   have h6_12 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (6 : Fin 14) (12 : Fin 14) := dyadic_reach_symm h12_6
-  have hS4_12 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (4 : Fin 14) (12 : Fin 14)) := by
-    have hc := DyadicLieSpan.comm hS4_5 h5_12
-    rwa [comm_elemSym_elemSkew (4 : Fin 14) (5 : Fin 14) (12 : Fin 14) (by decide) (by decide) (by decide)] at hc
+  have hS4_12 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (4 : Fin 14) (12 : Fin 14)) :=
+    (comm_elemSym_elemSkew (4 : Fin 14) (5 : Fin 14) (12 : Fin 14) (by decide) (by decide) (by decide)) ▸
+      DyadicLieSpan.comm hS4_5 h5_12
   have h4_6 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (4 : Fin 14) (6 : Fin 14) := by
     have hc := DyadicLieSpan.comm hS4_12 (by rw [elemSym_symm]; exact hS4_6)
     rwa [comm_elemSym_chain (4 : Fin 14) (12 : Fin 14) (6 : Fin 14) (by decide) (by decide) (by decide)] at hc
   have h4_12 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (4 : Fin 14) (12 : Fin 14) := dyadic_reach_trans hne h4_6 h6_12
   have h3_12 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (3 : Fin 14) (12 : Fin 14) := by
-    have hS3_4 := DyadicLieSpan.comm hS3_12 (dyadic_reach_symm h4_12)
-    rw [comm_elemSym_elemSkew (3 : Fin 14) (12 : Fin 14) (4 : Fin 14) (by decide) (by decide) (by decide)] at hS3_4
+    have hS3_4 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (3 : Fin 14) (4 : Fin 14)) :=
+      (comm_elemSym_elemSkew (3 : Fin 14) (12 : Fin 14) (4 : Fin 14) (by decide) (by decide) (by decide)) ▸
+        DyadicLieSpan.comm hS3_12 (dyadic_reach_symm h4_12)
     have hc := DyadicLieSpan.comm hS3_4 hS4_12
     rwa [comm_elemSym_chain (3 : Fin 14) (4 : Fin 14) (12 : Fin 14) (by decide) (by decide) (by decide)] at hc
   have h13_4 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (13 : Fin 14) (4 : Fin 14) := by
@@ -4422,8 +4423,9 @@ private theorem reach4_to_root12_part1 :
     have hc := DyadicLieSpan.comm hS0_3 hS3_12
     rwa [comm_elemSym_chain (0 : Fin 14) (3 : Fin 14) (12 : Fin 14) (by decide) (by decide) (by decide)] at hc
   have h2_0 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (2 : Fin 14) (0 : Fin 14) := by
-    have hS0_12 := DyadicLieSpan.comm hS0_3 h3_12
-    rw [comm_elemSym_elemSkew (0 : Fin 14) (3 : Fin 14) (12 : Fin 14) (by decide) (by decide) (by decide)] at hS0_12
+    have hS0_12 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (0 : Fin 14) (12 : Fin 14)) :=
+      (comm_elemSym_elemSkew (0 : Fin 14) (3 : Fin 14) (12 : Fin 14) (by decide) (by decide) (by decide)) ▸
+        DyadicLieSpan.comm hS0_3 h3_12
     have hc := DyadicLieSpan.comm hS2_12 (by rw [elemSym_symm]; exact hS0_12)
     rwa [comm_elemSym_chain (2 : Fin 14) (12 : Fin 14) (0 : Fin 14) (by decide) (by decide) (by decide)] at hc
   exact ⟨h5_12, h6_12, h4_12, h3_12, dyadic_reach_trans hne h8_3 h3_12,
