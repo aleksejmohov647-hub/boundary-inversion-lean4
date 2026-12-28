@@ -32,7 +32,7 @@ theorem unitary_trace_witness_exists (n : Nat) (hn : 4 ≤ n) :
   let e0 : Fin n := ⟨0, by omega⟩
   let e1 : Fin n := ⟨1, by omega⟩
   let e2 : Fin n := ⟨2, by omega⟩
-       let C2 := Z4Transition.matComm
+  let C2 := Z4Transition.matComm
     (Z4Transition.matComm
       (Z4Transition.compressedL (Z4Transition.cubicCochain e0 e1 e2) e0)
       (Z4Transition.compressedR (Z4Transition.cubicCochain e0 e1 e2) e2))
