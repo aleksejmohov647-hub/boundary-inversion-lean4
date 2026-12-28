@@ -406,8 +406,6 @@ theorem unconditional_base4_maximum_theorem :
     (∃ U : Z4Transition.CWorkMat 4,
       Z4Transition.IsSkewHermitian U ∧ 0 < (Z4Transition.cworkTrace U).im) :=
   main_cohomological_rank_jump 4 (by decide) sl_base4_skew_reach_all
-example : (1 : Nat) = 2 := rfl
-end CliffordOdd.TheoremMaximum
 
 #print axioms CliffordOdd.TheoremMaximum.main_cohomological_rank_jump
 #print axioms CliffordOdd.TheoremMaximum.unconditional_base4_maximum_theorem
