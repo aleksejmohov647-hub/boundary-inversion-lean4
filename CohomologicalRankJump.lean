@@ -4389,26 +4389,38 @@ private theorem reach4_core_edges :
    dyadic_div_pow2_24 (core14_pureLieSpan_to_span4 c16777216_sym_2_12)⟩
 
 
--- === [RANKJUMP-BLOCK 27-3D-1 START: Замыкание оставшихся вершин {11, 10, 2, 0} на Fin 14] ===
+-- === [RANKJUMP-BLOCK 27-3D-1 START: Замыкание оставшихся вершин {0, 10, 11, 2} на Fin 14] ===
 
-private theorem c256_skew_11_7 :
-    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 256 (cSkew15 (11 : Fin 14) 7)) :=
-  c256_stepL_to_skew 1 256 (Or.inl rfl) 9 7 11 c256_sym_9_7
-    (by intro i j; revert i j; decide)
+private theorem c65536_skew_0_13 :
+    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 65536 (cSkew15 (0 : Fin 14) 13)) := by
+  have heq : matComm (matComm (coreL15 14 (by decide) 2) (matSmul 256 (cSym15 (4 : Fin 14) 6)))
+                     (matSmul 256 (cSym15 (13 : Fin 14) 6)) =
+      matSmul 65536 (cSkew15 (0 : Fin 14) 13) := by funext i j; revert i j; decide
+  rw [← heq]
+  exact PureLieSpan.comm (PureLieSpan.comm (PureLieSpan.of_gen (CoreGen4_15.genL 2)) c256_sym_4_6) c256_sym_13_6
 
-private theorem c256_sym_10_6 :
-    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 256 (cSym15 (10 : Fin 14) 6)) :=
-  c256_stepL_to_sym 2 256 (Or.inl rfl) 12 6 10 c256_skew_12_6
-    (by intro i j; revert i j; decide)
+private theorem c65536_sym_10_12 :
+    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 65536 (cSym15 (10 : Fin 14) 12)) := by
+  have heq : matComm (matComm (coreL15 14 (by decide) 1) (matSmul 256 (cSkew15 (8 : Fin 14) 3)))
+                     (matSmul 256 (cSym15 (3 : Fin 14) 12)) =
+      matSmul 65536 (cSym15 (10 : Fin 14) 12) := by funext i j; revert i j; decide
+  rw [← heq]
+  exact PureLieSpan.comm (PureLieSpan.comm (PureLieSpan.of_gen (CoreGen4_15.genL 1)) c256_skew_8_3) c256_sym_3_12
 
-private theorem c256_skew_2_6 :
-    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 256 (cSkew15 (2 : Fin 14) 6)) :=
-  c256_stepL_to_skew 3 256 (Or.inl rfl) 10 6 2 c256_sym_10_6
-    (by intro i j; revert i j; decide)
+private theorem c65536_sym_11_13 :
+    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 65536 (cSym15 (11 : Fin 14) 13)) := by
+  have heq : matComm (matComm (coreL15 14 (by decide) 0) (matSmul 256 (cSkew15 (12 : Fin 14) 6)))
+                     (matSmul 256 (cSym15 (13 : Fin 14) 6)) =
+      matSmul 65536 (cSym15 (11 : Fin 14) 13) := by funext i j; revert i j; decide
+  rw [← heq]
+  exact PureLieSpan.comm (PureLieSpan.comm (PureLieSpan.of_gen (CoreGen4_15.genL 0)) c256_skew_12_6) c256_sym_13_6
 
-private theorem c256_sym_0_6 :
-    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 256 (cSym15 (0 : Fin 14) 6)) :=
-  c256_stepL_to_sym 1 256 (Or.inl rfl) 2 6 0 c256_skew_2_6
-    (by intro i j; revert i j; decide)
+private theorem c16777216_skew_2_3 :
+    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 16777216 (cSkew15 (2 : Fin 14) 3)) := by
+  have heq : matComm (matComm (coreL15 14 (by decide) 3) (matSmul 65536 (cSym15 (10 : Fin 14) 12)))
+                     (matSmul 256 (cSym15 (3 : Fin 14) 12)) =
+      matSmul 16777216 (cSkew15 (2 : Fin 14) 3) := by funext i j; revert i j; decide
+  rw [← heq]
+  exact PureLieSpan.comm (PureLieSpan.comm (PureLieSpan.of_gen (CoreGen4_15.genL 3)) c65536_sym_10_12) c256_sym_3_12
 
 -- === [RANKJUMP-BLOCK 27-3D-1 END] ===
