@@ -4402,7 +4402,7 @@ private theorem reach4_to_root12_part1a :
   have h6_12 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (6 : Fin 14) (12 : Fin 14) :=
     dyadic_reach_symm h12_6
   have hS5_4 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (5 : Fin 14) (4 : Fin 14)) := by
-    rw [elemSym_symm]; exact hS4_5
+    dsimp only [workDim]; rw [elemSym_symm (m := 14)]; exact hS4_5
   have hS4_12 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (4 : Fin 14) (12 : Fin 14)) := by
     have hc := DyadicLieSpan.comm hS4_5 h5_12
     rwa [comm_elemSym_elemSkew (4 : Fin 14) (5 : Fin 14) (12 : Fin 14) (by decide) (by decide) (by decide)] at hc
@@ -4413,9 +4413,9 @@ private theorem reach4_to_root12_part1a :
     have hc := DyadicLieSpan.comm hS13_6 h6_12
     rwa [comm_elemSym_elemSkew (13 : Fin 14) (6 : Fin 14) (12 : Fin 14) (by decide) (by decide) (by decide)] at hc
   have h13_5 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (13 : Fin 14) (5 : Fin 14) := by
-    dsimp only [DyadicSkewReach]
+    dsimp only [DyadicSkewReach, workDim]
     have hS12_5 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (12 : Fin 14) (5 : Fin 14)) := by
-      rw [elemSym_symm]; exact hS5_12
+      rw [elemSym_symm (m := 14)]; exact hS5_12
     have hc := DyadicLieSpan.comm hS13_12 hS12_5
     rwa [comm_elemSym_chain (13 : Fin 14) (12 : Fin 14) (5 : Fin 14) (by decide) (by decide) (by decide)] at hc
   have h13_12 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (13 : Fin 14) (12 : Fin 14) :=
@@ -4424,8 +4424,9 @@ private theorem reach4_to_root12_part1a :
       matAdd (elemSkew (13 : Fin 14) (12 : Fin 14)) (elemSkew (4 : Fin 14) (5 : Fin 14)) := by
     funext i j; dsimp only [workDim] at i j; revert i j; decide
   have h4_5 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (4 : Fin 14) (5 : Fin 14) := by
-    dsimp only [DyadicSkewReach] at h13_12 ⊢
+    dsimp only [DyadicSkewReach, workDim] at h13_12 ⊢
     have hL3 := DyadicLieSpan.comm (DyadicLieSpan.of_gen (CompressedGen.left (3 : Fin 4))) hS5_12
+    dsimp only [workDim] at hL3
     rw [hsum_eq] at hL3
     have hsub := DyadicLieSpan.add hL3 (DyadicLieSpan.smul (-1) h13_12)
     have h4_5_eq : matAdd (matAdd (elemSkew (13 : Fin 14) (12 : Fin 14)) (elemSkew (4 : Fin 14) (5 : Fin 14)))
