@@ -4514,7 +4514,8 @@ private theorem reach4_skew_1_13 :
     dsimp only [matComm, matSub, matMul, compressedL, coreL15, elemSym, elemSkew, matAdd, elemE,
       basisCubeIdx, workToCubeIdx, slTwistCochain, w4] at hij ⊢; exact hij
   rw [heq1] at hc1
-  have hc2 := DyadicLieSpan.comm hc1 hS13_6
+  have hS13_6' : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 13) (w4 6)) := hS13_6
+  have hc2 := DyadicLieSpan.comm hc1 hS13_6'
   have hdisj : matComm (elemSym (w4 2) (w4 5)) (elemSym (w4 13) (w4 6)) = fun _ _ => (0 : Int) := by
     dsimp only [matComm, elemSym]
     rw [matMul_add_left (elemE (w4 2) (w4 5)) (elemE (w4 5) (w4 2)),
