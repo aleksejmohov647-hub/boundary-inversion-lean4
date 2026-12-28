@@ -4732,4 +4732,50 @@ private theorem reach4_skew_1_8 :
     funext i j; dsimp only [matSmul]; omega
   dsimp only [DyadicSkewReach]; rwa [hinv] at hneg
 
--- === [RANKJUMP-BLOCK 27-3E-1B-1D-3 END] ===
+-- === [RANKJUMP-BLOCK 27-3E-1B-2 START: Полная связность Fin 14 и база индукции rank_jump_cascade_n4] ===
+
+private theorem reach4_to_12 (u : WorkIdx 4) :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) u (w4 12) := by
+  have hne := compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4)
+  obtain ⟨_, h5_12, h12_6, h1_7, _, _, h8_3, _, _, _, _, _, h10_12, _⟩ := reach4_core_edges
+  have h6_12 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 12) := dyadic_reach_symm h12_6
+  have h4_12 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 4) (w4 12) :=
+    dyadic_reach_trans hne reach4_skew_4_6 h6_12
+  have h13_12 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 13) (w4 12) :=
+    dyadic_reach_trans hne reach4_skew_13_4 h4_12
+  have h3_12 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 3) (w4 12) :=
+    dyadic_reach_trans hne reach4_skew_3_13 h13_12
+  have h1_12 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 1) (w4 12) :=
+    dyadic_reach_trans hne reach4_skew_1_13 h13_12
+  have hw : ∀ {m : Nat} (hm : m < 14), (⟨m, hm⟩ : WorkIdx 4) = w4 m := fun _ => rfl
+  rcases u with ⟨k, hk⟩
+  have hk14 : k < 14 := hk
+  match k, hk14 with
+  | 0, hm => rw [hw hm]; exact reach4_skew_0_12
+  | 1, hm => rw [hw hm]; exact h1_12
+  | 2, hm => rw [hw hm]; exact dyadic_reach_trans hne reach4_skew_2_13 h13_12
+  | 3, hm => rw [hw hm]; exact h3_12
+  | 4, hm => rw [hw hm]; exact h4_12
+  | 5, hm => rw [hw hm]; exact h5_12
+  | 6, hm => rw [hw hm]; exact h6_12
+  | 7, hm => rw [hw hm]; exact dyadic_reach_trans hne (dyadic_reach_symm h1_7) h1_12
+  | 8, hm => rw [hw hm]; exact dyadic_reach_trans hne h8_3 h3_12
+  | 9, hm => rw [hw hm]; exact dyadic_reach_trans hne reach4_skew_9_10 h10_12
+  | 10, hm => rw [hw hm]; exact h10_12
+  | 11, hm => rw [hw hm]; exact reach4_skew_11_12
+  | 12, hm => rw [hw hm]; exact dyadic_reach_refl hne (w4 12)
+  | 13, hm => rw [hw hm]; exact h13_12
+  | _ + 14, hm => omega
+
+private theorem reach4_all :
+    ∀ u v : WorkIdx 4, DyadicSkewReach (CompressedGen (slTwistCochain 4)) u v := by
+  have hne := compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4)
+  intro u v
+  exact dyadic_reach_trans hne (reach4_to_12 u) (dyadic_reach_symm (reach4_to_12 v))
+
+theorem rank_jump_cascade_n4 :
+    HasFullRankJumpCascade (CompressedGen (slTwistCochain 4)) :=
+  rank_jump_cascade_of_skew_reach 4 (by decide) reach4_all
+
+-- === [RANKJUMP-BLOCK 27-3E-1B-2 END] ===
+
