@@ -119,7 +119,9 @@ theorem projective_pg_subcube_invariant (n m : Nat) (hmn : m + 1 ≤ n)
     Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega)
   have hpow_n : 2 ^ (n - 1) + 2 ^ (n - 1) = 2 ^ n := by
     have h1 : n = (n - 1) + 1 := by omega
-    conv_rhs => rw [h1, Nat.pow_succ, Nat.mul_two]
+    have h2 : 2 ^ n = 2 ^ (n - 1) + 2 ^ (n - 1) := by
+      rw [h1, Nat.pow_succ, Nat.mul_two]
+    exact h2.symm
   have htwo : 2 ≤ 2 ^ (n - 1) :=
     Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega : 1 ≤ n - 1)
   have hdim : 2 ^ m - 1 < workDim n := by
@@ -143,7 +145,8 @@ theorem base4_sym_5_13 :
   have hm : matComm (L4_sl 0) (elemSym (w4 6) (w4 13)) = elemSym (w4 5) (w4 13) := by
     funext i j
     have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, elemSym, w4, L4_sl, coreL15, compressedL] at hij ⊢
+    dsimp only [matComm, matSub, matMul, elemSym, matAdd, elemE,
+      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢
     exact hij
   rwa [hm] at hc
 
