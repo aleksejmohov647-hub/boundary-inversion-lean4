@@ -206,8 +206,19 @@ theorem base4_skew_1_13 :
   rwa [hm] at hc
 theorem base4_skew_4_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 4) (w4 13) := by
+  have hb := DyadicLieSpan.comm (L4_sl_span 1) base4_skew_5_6
+  have h14b : ∀ (i j : Fin 14),
+      matComm (coreL15 14 (by decide) ⟨1, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩) i j =
+      matSub (elemSym ⟨3, by decide⟩ ⟨6, by decide⟩) (elemSym ⟨4, by decide⟩ ⟨5, by decide⟩) i j := by decide
+  have hmb : matComm (L4_sl 1) (elemSkew (w4 5) (w4 6)) =
+      matSub (elemSym (w4 3) (w4 6)) (elemSym (w4 4) (w4 5)) := by
+    funext i j; have hij := h14b ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
+      w4, L4_sl, coreL15, compressedL, bitXor] at hij ⊢
+    exact hij
+  rw [hmb] at hb
   dsimp only [DyadicSkewReach]
-  have hc := DyadicLieSpan.comm base4_sym_5_13 base4_bisym_shift1
+  have hc := DyadicLieSpan.comm base4_sym_5_13 hb
   have h14 : ∀ (i j : Fin 14),
       matComm (elemSym ⟨5, by decide⟩ ⟨13, by decide⟩)
         (matSub (elemSym ⟨3, by decide⟩ ⟨6, by decide⟩) (elemSym ⟨4, by decide⟩ ⟨5, by decide⟩)) i j =
@@ -218,3 +229,4 @@ theorem base4_skew_4_13 :
     dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE, w4] at hij ⊢
     exact hij
   rwa [hm] at hc
+
