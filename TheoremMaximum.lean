@@ -254,13 +254,15 @@ theorem base4_diag_5_13 :
       exact hij
     rwa [hms] at hc
   have hdiag := DyadicLieSpan.smul (-1) (DyadicLieSpan.comm base4_sym_5_13 hsk)
-  rw [comm_elemSym_elemSkew_diag (w4 5) (w4 13) (by decide)] at hdiag
-  have heq : matSmul (-1) (matSmul (-2) (elemDiag (w4 5) (w4 13))) =
+  have h14d : ∀ (i j : Fin 14),
+      matSmul (-1) (matComm (elemSym ⟨5, by decide⟩ ⟨13, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨13, by decide⟩)) i j =
+      matSmul 2 (matSub (elemE ⟨13, by decide⟩ ⟨13, by decide⟩) (elemE ⟨5, by decide⟩ ⟨5, by decide⟩)) i j := by decide
+  have heq : matSmul (-1) (matComm (elemSym (w4 5) (w4 13)) (elemSkew (w4 5) (w4 13))) =
       matSmul 2 (matSub (elemE (w4 13) (w4 13)) (elemE (w4 5) (w4 5))) := by
-    funext i j; dsimp only [matSmul, elemDiag, matSub]; omega
+    funext i j; have hij := h14d ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matSmul, matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE, w4] at hij ⊢
+    exact hij
   rw [heq] at hdiag
   exact DyadicLieSpan.div2 hdiag
 
 -- === [THEOREM-MAXIMUM BLOCK 4A-2 END] ===
-
-end CliffordOdd.TheoremMaximum
