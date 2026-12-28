@@ -4733,4 +4733,5 @@ private theorem reach4_skew_1_8 :
   dsimp only [DyadicSkewReach]; rwa [hinv] at hneg
 
 
-CohomologicalRankJump.lean
+end CliffordOdd.CohomologicalRankJump
+
