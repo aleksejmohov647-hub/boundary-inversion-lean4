@@ -90,9 +90,11 @@ theorem base4_sym_6_13 :
       matComm (coreL15 14 (by decide) ⟨3, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩) i j =
       elemSym ⟨6, by decide⟩ ⟨13, by decide⟩ i j := by decide
   have hm : matComm (L4_sl 3) (elemSkew (w4 5) (w4 6)) = elemSym (w4 6) (w4 13) := by
-    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matMul, elemSym, elemSkew, matAdd, elemE, w4] at hij ⊢
-    simp only [L4_sl_eq_core15]; exact hij
+    funext i j
+    have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
+      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢
+    exact hij
   rwa [hm] at hc
 
 theorem sym_of_sym_skew {n : Nat} {G : Mat (workDim n) → Prop} {u v w : WorkIdx n}
@@ -105,4 +107,3 @@ theorem sym_of_sym_skew {n : Nat} {G : Mat (workDim n) → Prop} {u v w : WorkId
 -- === [THEOREM-MAXIMUM BLOCK 2 END] ===
 
 end CliffordOdd.TheoremMaximum
-
