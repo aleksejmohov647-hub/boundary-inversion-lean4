@@ -4458,11 +4458,10 @@ private theorem comm_sub46_35_skew56_eq :
     funext i j; dsimp only [matComm, matSub]; omega
   rw [hsub]
   rw [comm_elemSym_elemSkew (w4 3) (w4 5) (w4 6)
-      (w4_ne (by decide : 3 ≠ 5)) (w4_ne (by decide : 5 ≠ 6)) (w4_ne (by decide : 3 ≠ 6))]
+      (w4_ne (by decide : 3 ≠ 5)) (w4_ne (by decide : 3 ≠ 6)) (w4_ne (by decide : 5 ≠ 6))]
   rw [hflip, matComm_smul_right_22,
       comm_elemSym_elemSkew (w4 4) (w4 6) (w4 5)
-      (w4_ne (by decide : 4 ≠ 6)) (w4_ne (by decide : 6 ≠ 5)) (w4_ne (by decide : 4 ≠ 5))]
+      (w4_ne (by decide : 4 ≠ 6)) (w4_ne (by decide : 4 ≠ 5)) (w4_ne (by decide : 6 ≠ 5))]
   funext i j; dsimp only [matSub, matSmul]; omega
 
 -- === [RANKJUMP-BLOCK 27-3E-1A-3 END] ===
-
