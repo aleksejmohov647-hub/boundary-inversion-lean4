@@ -106,4 +106,49 @@ theorem sym_of_sym_skew {n : Nat} {G : Mat (workDim n) → Prop} {u v w : WorkId
 
 -- === [THEOREM-MAXIMUM BLOCK 2 END] ===
 
+-- === [THEOREM-MAXIMUM BLOCK 3 START] ===
+
+theorem projective_pg_subcube_invariant (n m : Nat) (hmn : m + 1 ≤ n)
+    (a : Fin m) (i : WorkIdx n) (hi : i.val < 2 ^ m - 1) :
+    2 ^ m - 1 < workDim n ∧
+    ((1 <<< a.val) ^^^ (i.val + 1)) < 2 ^ m ∧
+    (((1 <<< a.val) ^^^ (i.val + 1)) = 0 ↔ i.val + 1 = 2 ^ a.val) ∧
+    (i.val + 1 ≠ 2 ^ a.val → ((1 <<< a.val) ^^^ (i.val + 1)) - 1 < 2 ^ m - 1) := by
+  have hm : 1 ≤ m := Nat.lt_of_le_of_lt (Nat.zero_le _) a.isLt
+  have hpow_m : 2 ^ m ≤ 2 ^ (n - 1) :=
+    Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega)
+  have hpow_n : 2 ^ (n - 1) + 2 ^ (n - 1) = 2 ^ n := by
+    have h1 : n = (n - 1) + 1 := by omega
+    conv_rhs => rw [h1, Nat.pow_succ]; omega
+  have htwo : 2 ≤ 2 ^ (n - 1) :=
+    Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega)
+  have hdim : 2 ^ m - 1 < workDim n := by
+    dsimp only [workDim]; omega
+  have hxor_lt : ((1 <<< a.val) ^^^ (i.val + 1)) < 2 ^ m := by
+    rw [Nat.shiftLeft_eq, Nat.one_mul]
+    exact Nat.xor_lt_two_pow (Nat.pow_lt_pow_right (by decide : 1 < 2) a.isLt) (by omega)
+  have hzero_iff : ((1 <<< a.val) ^^^ (i.val + 1)) = 0 ↔ i.val + 1 = 2 ^ a.val := by
+    rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.xor_eq_zero]
+    exact ⟨Eq.symm, Eq.symm⟩
+  refine ⟨hdim, hxor_lt, hzero_iff, fun hne => ?_⟩
+  have hnz : ((1 <<< a.val) ^^^ (i.val + 1)) ≠ 0 := fun hz => hne (hzero_iff.mp hz)
+  omega
+
+theorem base4_sym_5_13 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 5) (w4 13)) := by
+  have hc := DyadicLieSpan.comm (L4_sl_span 0) base4_sym_6_13
+  have h14 : ∀ (i j : Fin 14),
+      matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSym ⟨6, by decide⟩ ⟨13, by decide⟩) i j =
+      elemSym ⟨5, by decide⟩ ⟨13, by decide⟩ i j := by decide
+  have hm : matComm (L4_sl 0) (elemSym (w4 6) (w4 13)) = elemSym (w4 5) (w4 13) := by
+    funext i j
+    have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, elemSym, matAdd, elemE,
+      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢
+    exact hij
+  rwa [hm] at hc
+
+-- === [THEOREM-MAXIMUM BLOCK 3 END] ===
+
 end CliffordOdd.TheoremMaximum
+
