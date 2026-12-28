@@ -204,7 +204,7 @@ theorem base4_skew_1_13 :
     funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
     dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE, w4] at hij ⊢; exact hij
   rwa [hm] at hc
--- === [THEOREM-MAXIMUM BLOCK 7B-3 START: Ребро 4~13 (17 строк)] ===
+-- === [THEOREM-MAXIMUM BLOCK 7B-3 START: Ребро 4~13 (исправлен порядок simp/dsimp)] ===
 theorem base4_skew_4_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 4) (w4 13) := by
   have hb := DyadicLieSpan.comm (L4_sl_span 1) base4_skew_5_6
@@ -223,8 +223,9 @@ theorem base4_skew_4_13 :
       elemSym ⟨5, by decide⟩ ⟨13, by decide⟩ i j := by decide
   have hms : matComm (L4_sl 0) (elemSym (w4 6) (w4 13)) = elemSym (w4 5) (w4 13) := by
     funext i j; have hij := h14s ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matMul, elemSym, matAdd, elemE, w4] at hij ⊢
-    simp only [L4_sl_eq_core15]; exact hij
+    dsimp only [matComm, matMul, elemSym, matAdd, elemE] at hij ⊢
+    simp only [L4_sl_eq_core15]
+    dsimp only [w4] at hij ⊢; exact hij
   rw [hms] at hs
   dsimp only [DyadicSkewReach]
   have hc := DyadicLieSpan.comm hs hb
