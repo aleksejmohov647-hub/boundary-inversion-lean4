@@ -4732,3 +4732,33 @@ private theorem reach4_skew_1_8 :
     funext i j; dsimp only [matSmul]; omega
   dsimp only [DyadicSkewReach]; rwa [hinv] at hneg
 
+-- === [RANKJUMP-BLOCK 27-3E-1B-1E START: Полюсные мосты {1, 9} и {1, 13} -> {1, 12} на Fin 14] ===
+
+private theorem reach4_skew_1_9 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 1) (w4 9) := by
+  obtain ⟨_, _, _, _, _, _, _, hS9_7, _, _, _, _, _, _⟩ := reach4_core_edges
+  have hS9_7' : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 9) (w4 7)) := hS9_7
+  have hc := DyadicLieSpan.comm
+    (DyadicLieSpan.of_gen (CompressedGen.left (⟨1, by decide⟩ : Fin 4))) hS9_7'
+  have h14 : ∀ (i j : Fin 14),
+      matComm (coreL15 14 (by decide) ⟨1, by decide⟩) (elemSym ⟨9, by decide⟩ ⟨7, by decide⟩) i j =
+      matSmul (-1) (elemSkew ⟨1, by decide⟩ ⟨9, by decide⟩) i j := by decide
+  have heq : matComm (compressedL (slTwistCochain 4) (⟨1, by decide⟩ : Fin 4)) (elemSym (w4 9) (w4 7)) =
+      matSmul (-1) (elemSkew (w4 1) (w4 9)) := by
+    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, matSmul, compressedL, coreL15, elemSym, elemSkew, matAdd, elemE,
+      basisCubeIdx, workToCubeIdx, slTwistCochain, w4] at hij ⊢; exact hij
+  rw [heq] at hc
+  have hneg := DyadicLieSpan.smul (-1) hc
+  have hinv : matSmul (-1) (matSmul (-1) (elemSkew (w4 1) (w4 9))) = elemSkew (w4 1) (w4 9) := by
+    funext i j; dsimp only [matSmul]; omega
+  dsimp only [DyadicSkewReach]; rwa [hinv] at hneg
+
+private theorem reach4_skew_1_12 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 1) (w4 12) := by
+  have h1_10 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 1) (w4 10) :=
+    dyadic_reach_trans (compressedGen_nonempty (by decide) (slTwistCochain 4)) reach4_skew_1_9 reach4_skew_9_10
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, h10_12, _⟩ := reach4_core_edges
+  exact dyadic_reach_trans (compressedGen_nonempty (by decide) (slTwistCochain 4)) h1_10 h10_12
+
+-- === [RANKJUMP-BLOCK 27-3E-1B-1E END] ===
