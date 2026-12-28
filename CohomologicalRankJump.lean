@@ -4388,4 +4388,27 @@ private theorem reach4_core_edges :
    dyadic_div_pow2_16 (core14_pureLieSpan_to_span4 c65536_skew_10_12),
    dyadic_div_pow2_24 (core14_pureLieSpan_to_span4 c16777216_sym_2_12)⟩
 
--- === [RANKJUMP-BLOCK 27-3D-2 END] ===
+
+-- === [RANKJUMP-BLOCK 27-3D-1 START: Замыкание оставшихся вершин {11, 10, 2, 0} на Fin 14] ===
+
+private theorem c256_skew_11_7 :
+    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 256 (cSkew15 (11 : Fin 14) 7)) :=
+  c256_stepL_to_skew 1 256 (Or.inl rfl) 9 7 11 c256_sym_9_7
+    (by intro i j; revert i j; decide)
+
+private theorem c256_sym_10_6 :
+    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 256 (cSym15 (10 : Fin 14) 6)) :=
+  c256_stepL_to_sym 2 256 (Or.inl rfl) 12 6 10 c256_skew_12_6
+    (by intro i j; revert i j; decide)
+
+private theorem c256_skew_2_6 :
+    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 256 (cSkew15 (2 : Fin 14) 6)) :=
+  c256_stepL_to_skew 3 256 (Or.inl rfl) 10 6 2 c256_sym_10_6
+    (by intro i j; revert i j; decide)
+
+private theorem c256_sym_0_6 :
+    PureLieSpan (CoreGen4_15 14 (by decide)) (matSmul 256 (cSym15 (0 : Fin 14) 6)) :=
+  c256_stepL_to_sym 1 256 (Or.inl rfl) 2 6 0 c256_skew_2_6
+    (by intro i j; revert i j; decide)
+
+-- === [RANKJUMP-BLOCK 27-3D-1 END] ===
