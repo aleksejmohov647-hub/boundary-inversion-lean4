@@ -4740,10 +4740,12 @@ private theorem reach4_to_12 (u : WorkIdx 4) :
   obtain ⟨_, h5_12, h12_6, h1_7, _, _, h8_3, _, hS4_6, hS4_5, _, _, h10_12, _⟩ := reach4_core_edges
   have h6_12 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 12) := dyadic_reach_symm h12_6
   have h4_6 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 4) (w4 6) := by
+    have hS4_5' : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 4) (w4 5)) := hS4_5
+    have hS4_6' : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 4) (w4 6)) := hS4_6
     have hc : DyadicLieSpan (CompressedGen (slTwistCochain 4))
         (matComm (elemSym (w4 4) (w4 5)) (elemSym (w4 5) (w4 6))) := by
       rw [elemSym_symm (w4 5) (w4 6)]
-      exact DyadicLieSpan.comm hS4_5 hS4_6
+      exact DyadicLieSpan.comm hS4_5' hS4_6'
     rw [comm_elemSym_chain (w4 4) (w4 5) (w4 6)
         (w4_ne (by decide : 4 ≠ 5)) (w4_ne (by decide : 4 ≠ 6)) (w4_ne (by decide : 5 ≠ 6))] at hc
     exact hc
