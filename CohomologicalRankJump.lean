@@ -4502,8 +4502,9 @@ private theorem reach4_skew_3_13 :
 private theorem reach4_skew_1_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 1) (w4 13) := by
   obtain ⟨h5_6, _, _, _, _, hS13_6, _, _, _, _, _, _, _, _⟩ := reach4_core_edges
-  have hc1 := DyadicLieSpan.comm
-    (DyadicLieSpan.of_gen (CompressedGen.left (⟨2, by decide⟩ : Fin 4))) h5_6
+  have hc1 : DyadicLieSpan (CompressedGen (slTwistCochain 4))
+      (matComm (compressedL (slTwistCochain 4) (⟨2, by decide⟩ : Fin 4)) (elemSkew (w4 5) (w4 6))) :=
+    DyadicLieSpan.comm (DyadicLieSpan.of_gen (CompressedGen.left (⟨2, by decide⟩ : Fin 4))) h5_6
   have h14_1 : ∀ (i j : Fin 14),
       matComm (coreL15 14 (by decide) ⟨2, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩) i j =
       matSub (elemSym ⟨1, by decide⟩ ⟨6, by decide⟩) (elemSym ⟨2, by decide⟩ ⟨5, by decide⟩) i j := by decide
@@ -4542,8 +4543,9 @@ private theorem reach4_skew_1_13 :
 
 private theorem reach4_skew_4_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 4) (w4 13) := by
-  have hc := DyadicLieSpan.comm
-    (DyadicLieSpan.of_gen (CompressedGen.left (⟨0, by decide⟩ : Fin 4))) reach4_skew_3_13
+  have hc : DyadicLieSpan (CompressedGen (slTwistCochain 4))
+      (matComm (compressedL (slTwistCochain 4) (⟨0, by decide⟩ : Fin 4)) (elemSkew (w4 3) (w4 13))) :=
+    DyadicLieSpan.comm (DyadicLieSpan.of_gen (CompressedGen.left (⟨0, by decide⟩ : Fin 4))) reach4_skew_3_13
   have h14 : ∀ (i j : Fin 14),
       matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSkew ⟨3, by decide⟩ ⟨13, by decide⟩) i j =
       elemSkew ⟨4, by decide⟩ ⟨13, by decide⟩ i j := by decide
@@ -4556,8 +4558,9 @@ private theorem reach4_skew_4_13 :
 
 private theorem reach4_skew_2_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 2) (w4 13) := by
-  have hc := DyadicLieSpan.comm
-    (DyadicLieSpan.of_gen (CompressedGen.left (⟨0, by decide⟩ : Fin 4))) reach4_skew_1_13
+  have hc : DyadicLieSpan (CompressedGen (slTwistCochain 4))
+      (matComm (compressedL (slTwistCochain 4) (⟨0, by decide⟩ : Fin 4)) (elemSkew (w4 1) (w4 13))) :=
+    DyadicLieSpan.comm (DyadicLieSpan.of_gen (CompressedGen.left (⟨0, by decide⟩ : Fin 4))) reach4_skew_1_13
   have h14 : ∀ (i j : Fin 14),
       matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSkew ⟨1, by decide⟩ ⟨13, by decide⟩) i j =
       elemSkew ⟨2, by decide⟩ ⟨13, by decide⟩ i j := by decide
