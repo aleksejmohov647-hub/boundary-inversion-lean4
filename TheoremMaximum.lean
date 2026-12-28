@@ -319,7 +319,7 @@ theorem base4_skew_11_12 :
 
 -- === [THEOREM-MAXIMUM BLOCK 4B END] ===
 
--- Блок 5A: Симметрический элемент (12, 13) и кососимметрическое ребро 12~13 (база n = 4)
+-- Блок 5A: Симметрический элемент (12, 13) и кососимметрические рёбра 5~12, 6~12 (база n = 4)
 -- === [THEOREM-MAXIMUM BLOCK 5A START] ===
 
 theorem base4_sym_12_13 :
@@ -352,30 +352,39 @@ theorem base4_sym_12_13 :
       w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
   rwa [hm2] at h2
 
-theorem base4_skew_12_13 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 12) (w4 13) := by
-  have h11_12 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 11) (w4 12)) := by
-    have hc := DyadicLieSpan.comm (L4_sl_span 1) base4_sym_12_13
-    have h14 : ∀ (i j : Fin 14),
-        matComm (coreL15 14 (by decide) ⟨1, by decide⟩) (elemSym ⟨12, by decide⟩ ⟨13, by decide⟩) i j =
-        elemSym ⟨11, by decide⟩ ⟨12, by decide⟩ i j := by decide
-    have hm : matComm (L4_sl 1) (elemSym (w4 12) (w4 13)) = elemSym (w4 11) (w4 12) := by
-      funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-      dsimp only [matComm, matSub, matMul, elemSym, matAdd, elemE,
-        w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
-    rwa [hm] at hc
+theorem base4_skew_5_12 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 5) (w4 12) := by
+  have hp := DyadicLieSpan.comm
+    (DyadicLieSpan.comm (L4_sl_span 1) (L4_sl_span 2))
+    (DyadicLieSpan.comm (L4_sl_span 2) (L4_sl_span 3))
+  have h14_p : ∀ (i j : Fin 14),
+      matComm (matComm (coreL15 14 (by decide) ⟨1, by decide⟩) (coreL15 14 (by decide) ⟨2, by decide⟩))
+              (matComm (coreL15 14 (by decide) ⟨2, by decide⟩) (coreL15 14 (by decide) ⟨3, by decide⟩)) i j =
+      matAdd (elemSkew ⟨1, by decide⟩ ⟨7, by decide⟩) (elemSkew ⟨12, by decide⟩ ⟨6, by decide⟩) i j := by decide
+  have hmp : matComm (matComm (L4_sl 1) (L4_sl 2)) (matComm (L4_sl 2) (L4_sl 3)) =
+      matAdd (elemSkew (w4 1) (w4 7)) (elemSkew (w4 12) (w4 6)) := by
+    funext i j; have hij := h14_p ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, elemSkew, matAdd, elemE,
+      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
+  rw [hmp] at hp
   dsimp only [DyadicSkewReach]
-  have hc := DyadicLieSpan.comm (DyadicLieSpan.comm h11_12 base4_skew_11_12) base4_sym_12_13
-  have h14_2 : ∀ (i j : Fin 14),
-      matComm (matComm (elemSym ⟨11, by decide⟩ ⟨12, by decide⟩) (elemSkew ⟨11, by decide⟩ ⟨12, by decide⟩))
-        (elemSym ⟨12, by decide⟩ ⟨13, by decide⟩) i j =
-      matSmul 2 (elemSkew ⟨12, by decide⟩ ⟨13, by decide⟩) i j := by decide
-  have hm2 : matComm (matComm (elemSym (w4 11) (w4 12)) (elemSkew (w4 11) (w4 12)))
-      (elemSym (w4 12) (w4 13)) = matSmul 2 (elemSkew (w4 12) (w4 13)) := by
-    funext i j; have hij := h14_2 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, matSmul, elemSym, elemSkew, matAdd, elemE, w4] at hij ⊢; exact hij
-  rw [hm2] at hc; exact DyadicLieSpan.div2 hc
+  have hc := DyadicLieSpan.smul (-1) (DyadicLieSpan.comm base4_skew_5_6 hp)
+  have h14 : ∀ (i j : Fin 14),
+      matSmul (-1) (matComm (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩)
+        (matAdd (elemSkew ⟨1, by decide⟩ ⟨7, by decide⟩) (elemSkew ⟨12, by decide⟩ ⟨6, by decide⟩))) i j =
+      elemSkew ⟨5, by decide⟩ ⟨12, by decide⟩ i j := by decide
+  have hm : matSmul (-1) (matComm (elemSkew (w4 5) (w4 6))
+      (matAdd (elemSkew (w4 1) (w4 7)) (elemSkew (w4 12) (w4 6)))) = elemSkew (w4 5) (w4 12) := by
+    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, matSmul, elemSkew, matAdd, elemE, w4] at hij ⊢; exact hij
+  rwa [hm] at hc
+
+theorem base4_skew_6_12 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 12) :=
+  dyadic_reach_trans (compressedGen_nonempty (by decide) (slTwistCochain 4))
+    (skew_symm base4_skew_5_6) base4_skew_5_12
 
 -- === [THEOREM-MAXIMUM BLOCK 5A END] ===
 
 end CliffordOdd.TheoremMaximum
+
