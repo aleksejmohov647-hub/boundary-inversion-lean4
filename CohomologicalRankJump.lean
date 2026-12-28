@@ -4712,8 +4712,7 @@ private theorem reach4_skew_1_8 :
     exact hc
   have hS1_10 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 1) (w4 10)) := by
     have hc := DyadicLieSpan.comm hS10_13 (dyadic_reach_symm reach4_skew_1_13)
-    rw [elemSym_symm (w4 10) (w4 13),
-        comm_elemSym_elemSkew (w4 10) (w4 13) (w4 1)
+    rw [comm_elemSym_elemSkew (w4 10) (w4 13) (w4 1)
           (w4_ne (by decide : 10 ≠ 13)) (w4_ne (by decide : 10 ≠ 1)) (w4_ne (by decide : 13 ≠ 1)),
         elemSym_symm] at hc
     exact hc
@@ -4734,6 +4733,3 @@ private theorem reach4_skew_1_8 :
   dsimp only [DyadicSkewReach]; rwa [hinv] at hneg
 
 -- === [RANKJUMP-BLOCK 27-3E-1B-1D-3 END] ===
-
-
-
