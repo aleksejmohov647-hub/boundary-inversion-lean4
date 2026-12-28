@@ -120,7 +120,8 @@ theorem projective_pg_subcube_invariant (n m : Nat) (hmn : m + 1 ≤ n)
   have hpow_n : 2 ^ (n - 1) + 2 ^ (n - 1) = 2 ^ n := by
     have h1 : n = (n - 1) + 1 := by omega
     have h2 : 2 ^ n = 2 ^ (n - 1) + 2 ^ (n - 1) := by
-      rw [h1, Nat.pow_succ, Nat.mul_two]
+      calc 2 ^ n = 2 ^ ((n - 1) + 1) := congrArg (2 ^ ·) h1
+        _ = 2 ^ (n - 1) + 2 ^ (n - 1) := by rw [Nat.pow_succ, Nat.mul_two]
     exact h2.symm
   have htwo : 2 ≤ 2 ^ (n - 1) :=
     Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega : 1 ≤ n - 1)
@@ -130,8 +131,12 @@ theorem projective_pg_subcube_invariant (n m : Nat) (hmn : m + 1 ≤ n)
     rw [Nat.shiftLeft_eq, Nat.one_mul]
     exact Nat.xor_lt_two_pow (Nat.pow_lt_pow_right (by decide : 1 < 2) hlt_m) (by omega)
   have hzero_iff : ((1 <<< a.val) ^^^ (i.val + 1)) = 0 ↔ i.val + 1 = 2 ^ a.val := by
-    rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.xor_eq_zero]
-    exact ⟨Eq.symm, Eq.symm⟩
+    rw [Nat.shiftLeft_eq, Nat.one_mul]
+    refine ⟨fun hz => ?_, fun heq => ?_⟩
+    · have h1 := congrArg (2 ^ a.val ^^^ ·) hz
+      rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor, Nat.xor_zero] at h1
+      exact h1
+    · rw [heq, Nat.xor_self]
   refine ⟨hdim, hxor_lt, hzero_iff, fun hne => ?_⟩
   have hnz : ((1 <<< a.val) ^^^ (i.val + 1)) ≠ 0 := fun hz => hne (hzero_iff.mp hz)
   omega
@@ -146,10 +151,8 @@ theorem base4_sym_5_13 :
     funext i j
     have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
     dsimp only [matComm, matSub, matMul, elemSym, matAdd, elemE,
-      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢
+      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢
     exact hij
   rwa [hm] at hc
 
 -- === [THEOREM-MAXIMUM BLOCK 3 END] ===
-
-end CliffordOdd.TheoremMaximum
