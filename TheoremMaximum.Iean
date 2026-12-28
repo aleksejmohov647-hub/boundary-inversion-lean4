@@ -148,4 +148,55 @@ theorem base4_bisym_shift2 :
     simp only [L4_sl_eq_core15]; exact hij
   rwa [hm] at hc
 
+theorem comm_elemSym_shared {n : Nat} (u v w : WorkIdx n)
+    (huv : u ≠ v) (huw : u ≠ w) (hvw : v ≠ w) :
+    matComm (elemSym u v) (elemSym v w) = elemSkew u w := by
+  dsimp only [matComm, elemSym, elemSkew]
+  rw [matMul_add_left, matMul_add_right, matMul_add_right,
+      matMul_add_left (elemE v w), matMul_add_right (elemE v w), matMul_add_right (elemE v w),
+      matMul_elemE_eq u v w,
+      matMul_elemE_ne u v w v hvw.symm,
+      matMul_elemE_ne v u v w huv,
+      matMul_elemE_ne v u w v huw,
+      matMul_elemE_ne v w u v huv.symm,
+      matMul_elemE_ne v w v u hvw.symm,
+      matMul_elemE_ne w v u v huw.symm,
+      matMul_elemE_eq w v u]
+  funext i j; dsimp only [matAdd, matSub]; omega
+
+theorem comm_elemSym_disjoint {n : Nat} (p q v w : WorkIdx n)
+    (hpv : p ≠ v) (hpw : p ≠ w) (hqv : q ≠ v) (hqw : q ≠ w) :
+    matComm (elemSym p q) (elemSym v w) = fun _ _ => (0 : Int) := by
+  dsimp only [matComm, elemSym]
+  rw [matMul_add_left, matMul_add_right, matMul_add_right,
+      matMul_add_left (elemE v w), matMul_add_right (elemE v w), matMul_add_right (elemE v w),
+      matMul_elemE_ne p q v w hqv,
+      matMul_elemE_ne p q w v hqw,
+      matMul_elemE_ne q p v w hpv,
+      matMul_elemE_ne q p w v hpw,
+      matMul_elemE_ne v w p q hpw.symm,
+      matMul_elemE_ne v w q p hqw.symm,
+      matMul_elemE_ne w v p q hpv.symm,
+      matMul_elemE_ne w v q p hqv.symm]
+  funext i j; dsimp only [matAdd, matSub]; omega
+
+theorem skew_of_bisym_comm {n : Nat} {G : Mat (workDim n) → Prop} {u v p q w : WorkIdx n}
+    (huv : u ≠ v) (huw : u ≠ w) (hvw : v ≠ w)
+    (hpv : p ≠ v) (hpw : p ≠ w) (hqv : q ≠ v) (hqw : q ≠ w)
+    (hB : DyadicLieSpan G (matSub (elemSym u v) (elemSym p q)))
+    (hS : DyadicLieSpan G (elemSym v w)) :
+    DyadicSkewReach G u w := by
+  dsimp only [DyadicSkewReach]
+  have hc := DyadicLieSpan.comm hB hS
+  have hsub : matComm (matSub (elemSym u v) (elemSym p q)) (elemSym v w) =
+      matSub (matComm (elemSym u v) (elemSym v w)) (matComm (elemSym p q) (elemSym v w)) := by
+    dsimp only [matComm]
+    rw [matMul_sub_left, matMul_sub_right]
+    funext i j; dsimp only [matSub]; omega
+  rw [hsub, comm_elemSym_shared u v w huv huw hvw,
+      comm_elemSym_disjoint p q v w hpv hpw hqv hqw] at hc
+  have hz : matSub (elemSkew u w) (fun _ _ => (0 : Int)) = elemSkew u w := by
+    funext i j; dsimp only [matSub]; omega
+  rwa [hz] at hc
+
 end CliffordOdd.TheoremMaximum
