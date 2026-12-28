@@ -276,12 +276,6 @@ theorem base4_skew_2_13 :
 
 -- === [THEOREM-MAXIMUM BLOCK 4B START] ===
 
-theorem elemSym_comm {n : Nat} (u v : WorkIdx n) :
-    elemSym u v = elemSym v u := by
-  funext i j
-  dsimp only [elemSym, matAdd]
-  exact Int.add_comm _ _
-
 theorem base4_skew_11_12 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 11) (w4 12) := by
   have h1 := DyadicLieSpan.comm (L4_sl_span 1) base4_skew_1_13
