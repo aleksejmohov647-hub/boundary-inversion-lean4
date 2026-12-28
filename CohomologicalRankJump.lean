@@ -4441,4 +4441,28 @@ private theorem reach4_skew_13_4 :
     rw [← heq]; exact hsum
   exact hres
 
--- === [RANKJUMP-BLOCK 27-3E-1A-2 END] ===
+-- === [RANKJUMP-BLOCK 27-3E-1A-3 START: Коммутатор [S_{4,6} - S_{3,5}, A_{5,6}]] ===
+
+private theorem comm_sub46_35_skew56_eq :
+    matComm (matSub (elemSym (w4 4) (w4 6)) (elemSym (w4 3) (w4 5))) (elemSkew (w4 5) (w4 6)) =
+      matSub (matSmul (-1) (elemSym (w4 4) (w4 5))) (elemSym (w4 3) (w4 6)) := by
+  have hflip : elemSkew (w4 5) (w4 6) = matSmul (-1) (elemSkew (w4 6) (w4 5)) := by
+    funext i j; dsimp only [elemSkew, matSub, matSmul]; omega
+  dsimp only [matComm]; rw [matMul_sub_left, matMul_sub_right]
+  have hsub : matSub (matSub (matMul (elemSym (w4 4) (w4 6)) (elemSkew (w4 5) (w4 6)))
+      (matMul (elemSym (w4 3) (w4 5)) (elemSkew (w4 5) (w4 6))))
+      (matSub (matMul (elemSkew (w4 5) (w4 6)) (elemSym (w4 4) (w4 6)))
+      (matMul (elemSkew (w4 5) (w4 6)) (elemSym (w4 3) (w4 5)))) =
+      matSub (matComm (elemSym (w4 4) (w4 6)) (elemSkew (w4 5) (w4 6)))
+             (matComm (elemSym (w4 3) (w4 5)) (elemSkew (w4 5) (w4 6))) := by
+    funext i j; dsimp only [matComm, matSub]; omega
+  rw [hsub]
+  rw [comm_elemSym_elemSkew (w4 3) (w4 5) (w4 6)
+      (w4_ne (by decide : 3 ≠ 5)) (w4_ne (by decide : 5 ≠ 6)) (w4_ne (by decide : 3 ≠ 6))]
+  rw [hflip, matComm_smul_right_22,
+      comm_elemSym_elemSkew (w4 4) (w4 6) (w4 5)
+      (w4_ne (by decide : 4 ≠ 6)) (w4_ne (by decide : 6 ≠ 5)) (w4_ne (by decide : 4 ≠ 5))]
+  funext i j; dsimp only [matSub, matSmul]; omega
+
+-- === [RANKJUMP-BLOCK 27-3E-1A-3 END] ===
+
