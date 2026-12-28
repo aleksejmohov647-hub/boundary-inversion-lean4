@@ -335,7 +335,7 @@ theorem sl_base4_skew_reach_all (u v : WorkIdx 4) :
   have h10_13 := dyadic_reach_trans hne (dyadic_reach_symm base4_skew_9_10) h9_13
   have h11_13 := dyadic_reach_trans hne base4_skew_11_12 base4_skew_12_13
   have h0_13 := dyadic_reach_trans hne base4_skew_0_12 base4_skew_12_13
-   have to13 : ∀ w : WorkIdx 4, DyadicSkewReach (CompressedGen (slTwistCochain 4)) w (w4 13) := fun
+  have to13 : ∀ w : WorkIdx 4, DyadicSkewReach (CompressedGen (slTwistCochain 4)) w (w4 13) := fun
 
     | ⟨0, _⟩ => h0_13 | ⟨1, _⟩ => base4_skew_1_13 | ⟨2, _⟩ => base4_skew_2_13
     | ⟨3, _⟩ => base4_skew_3_13 | ⟨4, _⟩ => base4_skew_4_13 | ⟨5, _⟩ => base4_skew_5_13
@@ -406,7 +406,7 @@ theorem unconditional_base4_maximum_theorem :
     (∃ U : Z4Transition.CWorkMat 4,
       Z4Transition.IsSkewHermitian U ∧ 0 < (Z4Transition.cworkTrace U).im) :=
   main_cohomological_rank_jump 4 (by decide) sl_base4_skew_reach_all
-
+example : (1 : Nat) = 2 := rfl
 end CliffordOdd.TheoremMaximum
 
 #print axioms CliffordOdd.TheoremMaximum.main_cohomological_rank_jump
