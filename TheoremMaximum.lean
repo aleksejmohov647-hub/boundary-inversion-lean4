@@ -273,7 +273,14 @@ theorem base4_skew_2_13 :
 -- === [THEOREM-MAXIMUM BLOCK 4A END] ===
 
 -- Блок 4B: Полюсные цепочки для рёбер 11~12 и 9~10 (по верифицированной схеме 27-3E-1B-1D)
+
 -- === [THEOREM-MAXIMUM BLOCK 4B START] ===
+
+theorem elemSym_comm {n : Nat} (u v : WorkIdx n) :
+    elemSym u v = elemSym v u := by
+  funext i j
+  dsimp only [elemSym, matAdd]
+  exact Int.add_comm _ _
 
 theorem base4_skew_11_12 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 11) (w4 12) := by
@@ -291,8 +298,11 @@ theorem base4_skew_11_12 :
     have hinv : matSmul (-1) (matSmul (-1) (elemSym (w4 1) (w4 11))) = elemSym (w4 1) (w4 11) := by
       funext i j; dsimp only [matSmul]; omega
     rwa [hinv] at hneg
-  have h11_13 := sym_of_sym_skew (by decide) (by decide) (by decide)
-    (by rw [elemSym_comm]; exact h1_11) base4_skew_1_13
+  have h11_13 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 11) (w4 13)) := by
+    have hc := DyadicLieSpan.comm h1_11 base4_skew_1_13
+    rw [elemSym_comm (w4 1) (w4 11),
+        comm_elemSym_elemSkew (w4 11) (w4 1) (w4 13) (by decide) (by decide) (by decide)] at hc
+    exact hc
   have h2 := DyadicLieSpan.comm (L4_sl_span 0) h11_13
   have h14_2 : ∀ (i j : Fin 14),
       matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSym ⟨11, by decide⟩ ⟨13, by decide⟩) i j =
@@ -316,4 +326,3 @@ theorem base4_skew_11_12 :
 -- === [THEOREM-MAXIMUM BLOCK 4B END] ===
 
 end CliffordOdd.TheoremMaximum
-
