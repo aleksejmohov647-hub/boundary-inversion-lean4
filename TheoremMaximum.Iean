@@ -199,4 +199,73 @@ theorem skew_of_bisym_comm {n : Nat} {G : Mat (workDim n) → Prop} {u v p q w :
     funext i j; dsimp only [matSub]; omega
   rwa [hz] at hc
 
+private theorem sym4_of_L_sym (a : Fin 4) {u v p q : WorkIdx 4}
+    (hS : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym u v))
+    (h14 : ∀ i j : Fin 14, matComm (coreL15 14 (by decide) a)
+      (elemSym ⟨u.val, u.isLt⟩ ⟨v.val, v.isLt⟩) i j =
+      elemSym ⟨p.val, p.isLt⟩ ⟨q.val, q.isLt⟩ i j) :
+    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym p q) := by
+  have hc := DyadicLieSpan.comm (L4_sl_span a) hS
+  have hm : matComm (L4_sl a) (elemSym u v) = elemSym p q := by
+    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matMul, elemSym, matAdd, elemE] at hij ⊢
+    simp only [L4_sl_eq_core15]; exact hij
+  rwa [hm] at hc
+
+private theorem reach4_of_L_sym (a : Fin 4) {u v p q : WorkIdx 4}
+    (hS : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym u v))
+    (h14 : ∀ i j : Fin 14, matComm (coreL15 14 (by decide) a)
+      (elemSym ⟨u.val, u.isLt⟩ ⟨v.val, v.isLt⟩) i j =
+      elemSkew ⟨p.val, p.isLt⟩ ⟨q.val, q.isLt⟩ i j) :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) p q := by
+  dsimp only [DyadicSkewReach]
+  have hc := DyadicLieSpan.comm (L4_sl_span a) hS
+  have hm : matComm (L4_sl a) (elemSym u v) = elemSkew p q := by
+    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matMul, elemSym, elemSkew, matAdd, elemE] at hij ⊢
+    simp only [L4_sl_eq_core15]; exact hij
+  rwa [hm] at hc
+
+theorem sym_of_sym_skew_right {n : Nat} {G : Mat (workDim n) → Prop} {u v w : WorkIdx n}
+    (huv : u ≠ v) (huw : u ≠ w) (hvw : v ≠ w)
+    (hS : DyadicLieSpan G (elemSym u w)) (hA : DyadicLieSpan G (elemSkew v w)) :
+    DyadicLieSpan G (elemSym v u) := by
+  have hc := DyadicLieSpan.comm hS hA
+  have heq : matComm (elemSym u w) (elemSkew v w) = matSmul (-1) (elemSym v u) := by
+    dsimp only [matComm, elemSym, elemSkew]
+    rw [matMul_add_left, matMul_sub_right, matMul_sub_right,
+        matMul_sub_left (elemE v w) (elemE w v), matMul_add_right, matMul_add_right,
+        matMul_elemE_ne u w v w hvw.symm, matMul_elemE_eq u w v,
+        matMul_elemE_ne w u v w huv, matMul_elemE_ne w u w v huw,
+        matMul_elemE_ne v w u w huw.symm, matMul_elemE_eq v w u,
+        matMul_elemE_ne w v u w huv.symm, matMul_elemE_ne w v w u hvw]
+    funext i j; dsimp only [matAdd, matSub, matSmul]; omega
+  rw [heq] at hc
+  have hneg := DyadicLieSpan.smul (-1) hc
+  have hinv : matSmul (-1) (matSmul (-1) (elemSym v u)) = elemSym v u := by
+    funext i j; dsimp only [matSmul]; omega
+  rwa [hinv] at hneg
+
+theorem base4_sym_11_13 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 11) (w4 13)) := by
+  have h11_1 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 11) (w4 1)) := by
+    rw [elemSym_symm]; exact base4_sym_1_11
+  exact sym_of_sym_skew (by decide) (by decide) (by decide) h11_1 base4_skew_1_13
+
+theorem base4_sym_9_13 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 9) (w4 13)) := by
+  have h9_3 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 9) (w4 3)) := by
+    rw [elemSym_symm]; exact base4_sym_3_9
+  exact sym_of_sym_skew (by decide) (by decide) (by decide) h9_3 base4_skew_3_13
+
+theorem base4_sym_12_13 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 12) (w4 13)) :=
+  sym4_of_L_sym ⟨0, by decide⟩ base4_sym_11_13 (by decide)
+
+theorem base4_sym_10_13 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 10) (w4 13)) :=
+  sym4_of_L_sym ⟨0, by decide⟩ base4_sym_9_13 (by decide)
+
+theorem base4_skew_11_12 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 11) (w4 12) :=
+  reach4_of_L_sym ⟨1, by decide⟩ base4_sym_12_13 (by decide)
+
+theorem base4_skew_9_10 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 9) (w4 10) :=
+  reach4_of_L_sym ⟨2, by decide⟩ base4_sym_10_13 (by decide)
+
 end CliffordOdd.TheoremMaximum
