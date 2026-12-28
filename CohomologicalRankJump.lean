@@ -4452,4 +4452,17 @@ private theorem comm_sym46_skew56_eq :
   funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
   dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, matSmul, elemE, w4] at hij ⊢; exact hij
 
--- === [RANKJUMP-BLOCK 27-3E-1A-3A END] ===
+-- === [RANKJUMP-BLOCK 27-3E-1A-3B START: Прямой вывод S_{3,6} за 5 строк без обходов] ===
+
+private theorem reach4_sym_3_6 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 3) (w4 6)) := by
+  obtain ⟨_, _, h12_6, _, hS3_12, _, _, _, _, _, _, _, _, _⟩ := reach4_core_edges
+  have hc : DyadicLieSpan (CompressedGen (slTwistCochain 4))
+      (matComm (elemSym (w4 3) (w4 12)) (elemSkew (w4 12) (w4 6))) :=
+    DyadicLieSpan.comm hS3_12 h12_6
+  rw [comm_elemSym_elemSkew (w4 3) (w4 12) (w4 6)
+      (w4_ne (by decide : 3 ≠ 12)) (w4_ne (by decide : 3 ≠ 6)) (w4_ne (by decide : 12 ≠ 6))] at hc
+  exact hc
+
+-- === [RANKJUMP-BLOCK 27-3E-1A-3B END] ===
+
