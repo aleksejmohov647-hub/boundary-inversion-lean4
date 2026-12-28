@@ -55,5 +55,3 @@ theorem L4_sl_eq_core15 (a : Fin 4) (i j : WorkIdx 4) :
   exact h14 a ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
 
 end CliffordOdd.TheoremMaximum
-
-end CliffordOdd.TheoremMaximum
