@@ -34,19 +34,41 @@ jobs:
           $HOME/.elan/bin/elan toolchain install "$TOOLCHAIN"
           $HOME/.elan/bin/elan default "$TOOLCHAIN"
 
-      - name: Verify standalone Lean 4 files (Zero-Sorry)
+      - name: Verify Lean 4 modules and build .olean (Zero-Sorry)
+        env:
+          LEAN_PATH: .build
         run: |
+          mkdir -p .build
           shopt -s globstar nullglob
           files=(**/*.lean)
           if [ ${#files[@]} -eq 0 ]; then
             echo "ERROR: No .lean files found in repository."
             exit 1
           fi
+
+          # 1. Глобальная проверка на отсутствие sorry / admit / axiom во всех .lean файлах
           for f in "${files[@]}"; do
-            echo "=== Verifying $f ==="
             if grep -En '\b(sorry|admit|axiom)\b' "$f"; then
               echo "ERROR: Forbidden keyword (sorry/admit/axiom) found in $f"
               exit 1
             fi
-            lean -DwarningAsError=true "$f"
+          done
+
+          # 2. Сборка базовых модулей с генерацией .olean
+          for f in "${files[@]}"; do
+            base=$(basename "$f" .lean)
+            if [[ "$base" == TheoremMaximum* || "$base" == Main* ]]; then
+              continue
+            fi
+            echo "=== Compiling base module: $f ==="
+            lean -DwarningAsError=true -o ".build/${base}.olean" "$f"
+          done
+
+          # 3. Сборка верхнеуровневых файлов (импортирующих базовые .olean из .build)
+          for f in "${files[@]}"; do
+            base=$(basename "$f" .lean)
+            if [[ "$base" == TheoremMaximum* || "$base" == Main* ]]; then
+              echo "=== Verifying top-level theorem: $f ==="
+              lean -DwarningAsError=true -o ".build/${base}.olean" "$f"
+            fi
           done
