@@ -4408,4 +4408,32 @@ private theorem comm_R0_sym4_5_eq :
     basisCubeIdx, workToCubeIdx, slTwistCochain, w4] at hij ⊢
   exact hij
 
--- === [RANKJUMP-BLOCK 27-3E-1A-1 END] ===
+-- === [RANKJUMP-BLOCK 27-3E-1A-2 START: Микро-леммы коммутатора L_3 с S_{4,5} и моста {13, 4}] ===
+
+private theorem comm_L3_sym4_5_eq :
+    matComm (compressedL (slTwistCochain 4) (⟨3, by decide⟩ : Fin 4)) (elemSym (w4 4) (w4 5)) =
+      matAdd (matSmul (-1) (elemSkew (w4 5) (w4 12))) (elemSkew (w4 13) (w4 4)) := by
+  have h14 : ∀ (i j : Fin 14),
+      matComm (coreL15 14 (by decide) ⟨3, by decide⟩) (elemSym ⟨4, by decide⟩ ⟨5, by decide⟩) i j =
+      matAdd (matSmul (-1) (elemSkew ⟨5, by decide⟩ ⟨12, by decide⟩)) (elemSkew ⟨13, by decide⟩ ⟨4, by decide⟩) i j := by decide
+  funext i j
+  have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+  dsimp only [matComm, matSub, matMul, compressedL, coreL15, elemSym, elemSkew, matAdd, matSmul, elemE,
+    basisCubeIdx, workToCubeIdx, slTwistCochain, w4] at hij ⊢
+  exact hij
+
+private theorem reach4_skew_13_4 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 13) (w4 4) := by
+  obtain ⟨_, h5_12, _, _, _, _, _, _, _, hS4_5, _, _, _, _⟩ := reach4_core_edges
+  dsimp only [DyadicSkewReach]
+  have hc := DyadicLieSpan.comm (DyadicLieSpan.of_gen (CompressedGen.left (⟨3, by decide⟩ : Fin 4))) hS4_5
+  rw [comm_L3_sym4_5_eq] at hc
+  have hsum := DyadicLieSpan.add h5_12 hc
+  have heq : matAdd (elemSkew (w4 5) (w4 12))
+      (matAdd (matSmul (-1) (elemSkew (w4 5) (w4 12))) (elemSkew (w4 13) (w4 4))) =
+      elemSkew (w4 13) (w4 4) := by
+    funext i j; dsimp only [matAdd, matSmul]; omega
+  rwa [heq] at hsum
+
+-- === [RANKJUMP-BLOCK 27-3E-1A-2 END] ===
+
