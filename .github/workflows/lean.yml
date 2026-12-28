@@ -38,6 +38,7 @@ jobs:
         env:
           LEAN_PATH: .build
         run: |
+          set -euo pipefail
           mkdir -p .build
           shopt -s globstar nullglob
           files=(**/*.lean)
@@ -46,10 +47,12 @@ jobs:
             exit 1
           fi
 
-          # 1. Глобальная проверка на отсутствие sorry / admit / axiom во всех .lean файлах
+          echo "Found ${#files[@]} Lean files: ${files[*]}"
+
+          # 1. Глобальная проверка на отсутствие sorry / admit / axiom / native_decide
           for f in "${files[@]}"; do
-            if grep -En '\b(sorry|admit|axiom)\b' "$f"; then
-              echo "ERROR: Forbidden keyword (sorry/admit/axiom) found in $f"
+            if grep -En '\b(sorry|admit|axiom|native_decide)\b' "$f"; then
+              echo "ERROR: Forbidden keyword (sorry/admit/axiom/native_decide) found in $f"
               exit 1
             fi
           done
@@ -72,3 +75,14 @@ jobs:
               lean -DwarningAsError=true -o ".build/${base}.olean" "$f"
             fi
           done
+
+          # 4. Жёсткая гарантия: ни один .lean файл не остался без скомпилированного .olean
+          for f in "${files[@]}"; do
+            base=$(basename "$f" .lean)
+            if [ ! -f ".build/${base}.olean" ]; then
+              echo "ERROR: File $f was NOT compiled into .build/${base}.olean!"
+              exit 1
+            fi
+          done
+
+          echo "SUCCESS: All ${#files[@]} Lean 4 modules verified with zero warnings and zero sorry."
