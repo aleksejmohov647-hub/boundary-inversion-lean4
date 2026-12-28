@@ -232,14 +232,15 @@ theorem skew_symm {n : Nat} {G : Mat (workDim n) → Prop} {u v : WorkIdx n}
 
 theorem base4_skew_5_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 5) (w4 13) := by
-  have hc1 := DyadicLieSpan.comm base4_skew_3_13 base4_sym_5_13
+  have hc1 := DyadicLieSpan.smul (-1) (DyadicLieSpan.comm base4_skew_3_13 base4_sym_5_13)
   have h14_1 : ∀ (i j : Fin 14),
-      matComm (elemSkew ⟨3, by decide⟩ ⟨13, by decide⟩) (elemSym ⟨5, by decide⟩ ⟨13, by decide⟩) i j =
+      matSmul (-1) (matComm (elemSkew ⟨3, by decide⟩ ⟨13, by decide⟩)
+        (elemSym ⟨5, by decide⟩ ⟨13, by decide⟩)) i j =
       elemSkew ⟨3, by decide⟩ ⟨5, by decide⟩ i j := by decide
-  have hm1 : matComm (elemSkew (w4 3) (w4 13)) (elemSym (w4 5) (w4 13)) =
-      elemSkew (w4 3) (w4 5) := by
+  have hm1 : matSmul (-1) (matComm (elemSkew (w4 3) (w4 13))
+      (elemSym (w4 5) (w4 13))) = elemSkew (w4 3) (w4 5) := by
     funext i j; have hij := h14_1 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE, w4] at hij ⊢
+    dsimp only [matComm, matSub, matMul, matSmul, elemSym, elemSkew, matAdd, elemE, w4] at hij ⊢
     exact hij
   rw [hm1] at hc1
   dsimp only [DyadicSkewReach]
