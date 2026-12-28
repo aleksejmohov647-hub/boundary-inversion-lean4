@@ -4426,8 +4426,12 @@ private theorem reach4_skew_13_4 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 13) (w4 4) := by
   obtain ⟨_, h5_12, _, _, _, _, _, _, _, hS4_5, _, _, _, _⟩ := reach4_core_edges
   dsimp only [DyadicSkewReach]
-  have hc := DyadicLieSpan.comm (DyadicLieSpan.of_gen (CompressedGen.left (⟨3, by decide⟩ : Fin 4))) hS4_5
-  rw [comm_L3_sym4_5_eq] at hc
+  have hc0 : DyadicLieSpan (CompressedGen (slTwistCochain 4))
+      (matComm (compressedL (slTwistCochain 4) (⟨3, by decide⟩ : Fin 4)) (elemSym (w4 4) (w4 5))) :=
+    DyadicLieSpan.comm (DyadicLieSpan.of_gen (CompressedGen.left (⟨3, by decide⟩ : Fin 4))) hS4_5
+  have hc : DyadicLieSpan (CompressedGen (slTwistCochain 4))
+      (matAdd (matSmul (-1) (elemSkew (w4 5) (w4 12))) (elemSkew (w4 13) (w4 4))) := by
+    rw [← comm_L3_sym4_5_eq]; exact hc0
   have hsum := DyadicLieSpan.add h5_12 hc
   have heq : matAdd (elemSkew (w4 5) (w4 12))
       (matAdd (matSmul (-1) (elemSkew (w4 5) (w4 12))) (elemSkew (w4 13) (w4 4))) =
@@ -4436,4 +4440,3 @@ private theorem reach4_skew_13_4 :
   rwa [heq] at hsum
 
 -- === [RANKJUMP-BLOCK 27-3E-1A-2 END] ===
-
