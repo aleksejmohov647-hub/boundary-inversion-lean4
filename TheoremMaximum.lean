@@ -119,7 +119,8 @@ theorem projective_pg_subcube_invariant (n m : Nat) (hmn : m + 1 ≤ n)
     Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega)
   have hpow_n : 2 ^ (n - 1) + 2 ^ (n - 1) = 2 ^ n := by
     have h1 : n = (n - 1) + 1 := by omega
-    conv_rhs => rw [h1, Nat.pow_succ]; omega
+    rw [h1, Nat.pow_succ]
+    omega
   have htwo : 2 ≤ 2 ^ (n - 1) :=
     Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega)
   have hdim : 2 ^ m - 1 < workDim n := by
@@ -151,4 +152,3 @@ theorem base4_sym_5_13 :
 -- === [THEOREM-MAXIMUM BLOCK 3 END] ===
 
 end CliffordOdd.TheoremMaximum
-
