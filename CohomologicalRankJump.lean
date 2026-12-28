@@ -4464,5 +4464,27 @@ private theorem reach4_sym_3_6 :
       (w4_ne (by decide : 3 ≠ 12)) (w4_ne (by decide : 3 ≠ 6)) (w4_ne (by decide : 12 ≠ 6))] at hc
   exact hc
 
--- === [RANKJUMP-BLOCK 27-3E-1A-3B END] ===
+-- === [RANKJUMP-BLOCK 27-3E-1B-1A START: Микро-леммы коммутаторов для выделения H_{4,6} и A_{4,6}] ===
+
+private theorem comm_L1_sym4_6_eq :
+    matComm (compressedL (slTwistCochain 4) (⟨1, by decide⟩ : Fin 4)) (elemSym (w4 4) (w4 6)) =
+      matSmul 2 (elemDiag (w4 4) (w4 6)) := by
+  have h14 : ∀ (i j : Fin 14),
+      matComm (coreL15 14 (by decide) ⟨1, by decide⟩) (elemSym ⟨4, by decide⟩ ⟨6, by decide⟩) i j =
+      matSmul 2 (elemDiag ⟨4, by decide⟩ ⟨6, by decide⟩) i j := by decide
+  funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+  dsimp only [matComm, matSub, matMul, compressedL, coreL15, elemSym, elemDiag, matAdd, matSmul, elemE,
+    basisCubeIdx, workToCubeIdx, slTwistCochain, w4] at hij ⊢; exact hij
+
+private theorem comm_diag4_6_sym4_6_eq :
+    matComm (elemDiag (w4 4) (w4 6)) (elemSym (w4 4) (w4 6)) =
+      matSmul 2 (elemSkew (w4 4) (w4 6)) := by
+  have h14 : ∀ (i j : Fin 14),
+      matComm (elemDiag ⟨4, by decide⟩ ⟨6, by decide⟩) (elemSym ⟨4, by decide⟩ ⟨6, by decide⟩) i j =
+      matSmul 2 (elemSkew ⟨4, by decide⟩ ⟨6, by decide⟩) i j := by decide
+  funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+  dsimp only [matComm, matSub, matMul, elemDiag, elemSym, elemSkew, matAdd, matSmul, elemE, w4] at hij ⊢; exact hij
+
+-- === [RANKJUMP-BLOCK 27-3E-1B-1A END] ===
+
 
