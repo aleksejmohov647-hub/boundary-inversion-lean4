@@ -4464,27 +4464,37 @@ private theorem reach4_sym_3_6 :
       (w4_ne (by decide : 3 ≠ 12)) (w4_ne (by decide : 3 ≠ 6)) (w4_ne (by decide : 12 ≠ 6))] at hc
   exact hc
 
--- === [RANKJUMP-BLOCK 27-3E-1B-1A START: Микро-леммы коммутаторов для выделения H_{4,6} и A_{4,6}] ===
+-- === [RANKJUMP-BLOCK 27-3E-1B-1A START: Прямой вывод ребра 3 ~ 13 по графу 7.10C-2a] ===
 
-private theorem comm_L1_sym4_6_eq :
-    matComm (compressedL (slTwistCochain 4) (⟨1, by decide⟩ : Fin 4)) (elemSym (w4 4) (w4 6)) =
-      matSmul 2 (elemDiag (w4 4) (w4 6)) := by
-  have h14 : ∀ (i j : Fin 14),
-      matComm (coreL15 14 (by decide) ⟨1, by decide⟩) (elemSym ⟨4, by decide⟩ ⟨6, by decide⟩) i j =
-      matSmul 2 (elemDiag ⟨4, by decide⟩ ⟨6, by decide⟩) i j := by decide
-  funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-  dsimp only [matComm, matSub, matMul, compressedL, coreL15, elemSym, elemDiag, matAdd, matSmul, elemE,
-    basisCubeIdx, workToCubeIdx, slTwistCochain, w4] at hij ⊢; exact hij
-
-private theorem comm_diag4_6_sym4_6_eq :
-    matComm (elemDiag (w4 4) (w4 6)) (elemSym (w4 4) (w4 6)) =
-      matSmul 2 (elemSkew (w4 4) (w4 6)) := by
-  have h14 : ∀ (i j : Fin 14),
-      matComm (elemDiag ⟨4, by decide⟩ ⟨6, by decide⟩) (elemSym ⟨4, by decide⟩ ⟨6, by decide⟩) i j =
-      matSmul 2 (elemSkew ⟨4, by decide⟩ ⟨6, by decide⟩) i j := by decide
-  funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-  dsimp only [matComm, matSub, matMul, elemDiag, elemSym, elemSkew, matAdd, matSmul, elemE, w4] at hij ⊢; exact hij
+private theorem reach4_skew_3_13 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 3) (w4 13) := by
+  obtain ⟨h5_6, _, _, _, _, hS13_6, _, _, _, _, _, _, _, _⟩ := reach4_core_edges
+  have hc1 : DyadicLieSpan (CompressedGen (slTwistCochain 4))
+      (matComm (compressedL (slTwistCochain 4) (⟨1, by decide⟩ : Fin 4)) (elemSkew (w4 5) (w4 6))) :=
+    DyadicLieSpan.comm (DyadicLieSpan.of_gen (CompressedGen.left (⟨1, by decide⟩ : Fin 4))) h5_6
+  have h14_1 : ∀ (i j : Fin 14),
+      matComm (coreL15 14 (by decide) ⟨1, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩) i j =
+      matSub (elemSym ⟨3, by decide⟩ ⟨6, by decide⟩) (elemSym ⟨4, by decide⟩ ⟨5, by decide⟩) i j := by decide
+  have heq1 : matComm (compressedL (slTwistCochain 4) (⟨1, by decide⟩ : Fin 4)) (elemSkew (w4 5) (w4 6)) =
+      matSub (elemSym (w4 3) (w4 6)) (elemSym (w4 4) (w4 5)) := by
+    funext i j; have hij := h14_1 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, compressedL, coreL15, elemSym, elemSkew, matAdd, elemE,
+      basisCubeIdx, workToCubeIdx, slTwistCochain, w4] at hij ⊢; exact hij
+  have hc1' : DyadicLieSpan (CompressedGen (slTwistCochain 4))
+      (matSub (elemSym (w4 3) (w4 6)) (elemSym (w4 4) (w4 5))) := by
+    rw [← heq1]; exact hc1
+  have hc2 : DyadicLieSpan (CompressedGen (slTwistCochain 4))
+      (matComm (matSub (elemSym (w4 3) (w4 6)) (elemSym (w4 4) (w4 5))) (elemSym (w4 13) (w4 6))) :=
+    DyadicLieSpan.comm hc1' hS13_6
+  have h14_2 : ∀ (i j : Fin 14),
+      matComm (matSub (elemSym ⟨3, by decide⟩ ⟨6, by decide⟩) (elemSym ⟨4, by decide⟩ ⟨5, by decide⟩))
+        (elemSym ⟨13, by decide⟩ ⟨6, by decide⟩) i j =
+      elemSkew ⟨3, by decide⟩ ⟨13, by decide⟩ i j := by decide
+  have heq2 : matComm (matSub (elemSym (w4 3) (w4 6)) (elemSym (w4 4) (w4 5))) (elemSym (w4 13) (w4 6)) =
+      elemSkew (w4 3) (w4 13) := by
+    funext i j; have hij := h14_2 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE, w4] at hij ⊢; exact hij
+  dsimp only [DyadicSkewReach]
+  rw [← heq2]; exact hc2
 
 -- === [RANKJUMP-BLOCK 27-3E-1B-1A END] ===
-
-
