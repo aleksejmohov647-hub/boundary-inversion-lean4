@@ -4437,6 +4437,8 @@ private theorem reach4_skew_13_4 :
       (matAdd (matSmul (-1) (elemSkew (w4 5) (w4 12))) (elemSkew (w4 13) (w4 4))) =
       elemSkew (w4 13) (w4 4) := by
     funext i j; dsimp only [matAdd, matSmul]; omega
-  rwa [heq] at hsum
+  have hres : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSkew (w4 13) (w4 4)) := by
+    rw [← heq]; exact hsum
+  exact hres
 
 -- === [RANKJUMP-BLOCK 27-3E-1A-2 END] ===
