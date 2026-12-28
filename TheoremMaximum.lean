@@ -204,7 +204,7 @@ theorem base4_skew_1_13 :
     funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
     dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE, w4] at hij ⊢; exact hij
   rwa [hm] at hc
--- === [THEOREM-MAXIMUM BLOCK 7B-3 PART 1 START: Строки 207-222 (сигнатура + hmb)] ===
+-- === [THEOREM-MAXIMUM BLOCK 7B-3 PART 1 START: Строки 207-223 (сигнатура + hmb)] ===
 theorem base4_skew_4_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 4) (w4 13) := by
   have hb := DyadicLieSpan.comm (L4_sl_span 1) base4_skew_5_6
@@ -213,12 +213,13 @@ theorem base4_skew_4_13 :
       matSub (elemSym ⟨3, by decide⟩ ⟨6, by decide⟩) (elemSym ⟨4, by decide⟩ ⟨5, by decide⟩) i j := by decide
   have hmb : matComm (L4_sl 1) (elemSkew (w4 5) (w4 6)) =
       matSub (elemSym (w4 3) (w4 6)) (elemSym (w4 4) (w4 5)) := by
-    funext i j
-    have hL : ∀ (a b : WorkIdx 4), L4_sl 1 a b =
+    have hL : L4_sl 1 = fun (a b : WorkIdx 4) =>
         coreL15 14 (by decide) ⟨1, by decide⟩ ⟨a.val, a.isLt⟩ ⟨b.val, b.isLt⟩ := by
-      intro a b; simp only [L4_sl_eq_core15]; rfl
-    dsimp only [matComm, matMul]
+      funext a b; simp only [L4_sl_eq_core15]; rfl
     rw [hL]
+    funext i j
+    change matComm (coreL15 14 (by decide) ⟨1, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩) ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩ =
+      matSub (elemSym ⟨3, by decide⟩ ⟨6, by decide⟩) (elemSym ⟨4, by decide⟩ ⟨5, by decide⟩) ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
     exact h14b ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
   rw [hmb] at hb
 -- === [THEOREM-MAXIMUM BLOCK 7B-3 PART 1 END] ===
