@@ -4746,16 +4746,14 @@ private theorem reach4_skew_1_9 :
   have h1_3 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 1) (w4 3) :=
     dyadic_reach_trans (compressedGen_nonempty (by decide) (slTwistCochain 4))
       reach4_skew_1_13 (dyadic_reach_symm reach4_skew_3_13)
-  have hS1_3 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 1) (w4 3)) := by
-    have hc := DyadicLieSpan.comm hS9_1 h1_3
-    rw [comm_elemSym_elemSkew (w4 9) (w4 1) (w4 3)
-          (w4_ne (by decide : 9 ≠ 1)) (w4_ne (by decide : 9 ≠ 3)) (w4_ne (by decide : 1 ≠ 3)),
-        elemSym_symm] at hc
-    exact hc
   have hS9_3 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 9) (w4 3)) := by
     have hc := DyadicLieSpan.comm hS9_1 h1_3
     rwa [comm_elemSym_elemSkew (w4 9) (w4 1) (w4 3)
       (w4_ne (by decide : 9 ≠ 1)) (w4_ne (by decide : 9 ≠ 3)) (w4_ne (by decide : 1 ≠ 3))] at hc
+  have hS1_3 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 1) (w4 3)) := by
+    have hc := DyadicLieSpan.comm hS9_3 (dyadic_reach_symm h1_3)
+    rwa [comm_elemSym_elemSkew (w4 9) (w4 3) (w4 1)
+      (w4_ne (by decide : 9 ≠ 3)) (w4_ne (by decide : 9 ≠ 1)) (w4_ne (by decide : 3 ≠ 1))] at hc
   have hc := DyadicLieSpan.comm hS1_3 hS9_3
   rw [elemSym_symm (w4 9) (w4 3),
       comm_elemSym_chain (w4 1) (w4 3) (w4 9)
@@ -4770,3 +4768,4 @@ private theorem reach4_skew_1_12 :
   exact dyadic_reach_trans (compressedGen_nonempty (by decide) (slTwistCochain 4)) h1_10 h10_12
 
 -- === [RANKJUMP-BLOCK 27-3E-1B-1E END] ===
+
