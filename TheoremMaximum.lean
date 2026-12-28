@@ -155,26 +155,10 @@ theorem base4_sym_5_13 :
     exact hij
   rwa [hm] at hc
 
--- === [THEOREM-MAXIMUM BLOCK 7B-1 START: Ребро 3~13] ===
-
+-- === [THEOREM-MAXIMUM BLOCK 7B-1 START: Ребро 3~13 (18 строк)] ===
 theorem base4_skew_3_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 3) (w4 13) := by
-  obtain ⟨k, hk⟩ := base4_skew_5_6
-  have h56 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSkew (w4 5) (w4 6)) := by
-    induction k with
-    | zero =>
-      have h0 : matSmul (Int.ofNat (2 ^ 0)) (elemSkew (w4 5) (w4 6)) = elemSkew (w4 5) (w4 6) := by
-        funext i j; dsimp only [matSmul]; change (1 : Int) * _ = _; omega
-      rwa [h0] at hk
-    | succ d ih =>
-      apply ih; apply DyadicLieSpan.div2
-      have h2 : matSmul 2 (matSmul (Int.ofNat (2 ^ d)) (elemSkew (w4 5) (w4 6))) =
-          matSmul (Int.ofNat (2 ^ (d + 1))) (elemSkew (w4 5) (w4 6)) := by
-        funext i j; dsimp only [matSmul]; rw [Nat.pow_succ]
-        change (2 : Int) * (Int.ofNat (2 ^ d) * _) = (Int.ofNat (2 ^ d) * (2 : Int)) * _
-        rw [Int.mul_comm (Int.ofNat (2 ^ d)) 2, Int.mul_assoc]
-      rwa [h2]
-  have hb := DyadicLieSpan.comm (L4_sl_span 1) h56
+  have hb := DyadicLieSpan.comm (L4_sl_span 1) base4_skew_5_6
   have h14b : ∀ (i j : Fin 14),
       matComm (coreL15 14 (by decide) ⟨1, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩) i j =
       matSub (elemSym ⟨3, by decide⟩ ⟨6, by decide⟩) (elemSym ⟨4, by decide⟩ ⟨5, by decide⟩) i j := by decide
@@ -195,5 +179,4 @@ theorem base4_skew_3_13 :
     funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
     dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE, w4] at hij ⊢; exact hij
   rwa [hm] at hc
-
 -- === [THEOREM-MAXIMUM BLOCK 7B-1 END] ===
