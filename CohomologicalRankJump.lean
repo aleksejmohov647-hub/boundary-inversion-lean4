@@ -4388,7 +4388,7 @@ private theorem reach4_core_edges :
    dyadic_div_pow2_16 (core14_pureLieSpan_to_span4 c65536_skew_10_12),
    dyadic_div_pow2_24 (core14_pureLieSpan_to_span4 c16777216_sym_2_12)⟩
 
--- === [RANKJUMP-BLOCK 27-3E-1A-1 START: Конструктор w4 и лемма коммутатора R_0 с S_{4,5}] ===
+-- === [RANKJUMP-BLOCK 27-3E-1A-1 START: Микро-леммы w4, w4_ne и точный коммутатор R_0 с S_{4,5}] ===
 
 private def w4 (k : Nat) (hk : k < 14 := by decide) : Fin (workDim 4) := ⟨k, hk⟩
 
@@ -4398,15 +4398,13 @@ private theorem w4_ne {a b : Nat} {ha : a < 14} {hb : b < 14} (hab : a ≠ b) :
 
 private theorem comm_R0_sym4_5_eq :
     matComm (compressedR (slTwistCochain 4) (⟨0, by decide⟩ : Fin 4)) (elemSym (w4 4) (w4 5)) =
-      matSub (elemSym (w4 3) (w4 5)) (elemSkew (w4 4) (w4 6)) := by
+      matSub (elemSym (w4 4) (w4 6)) (elemSym (w4 3) (w4 5)) := by
   have h14 : ∀ (i j : Fin 14),
       matComm (coreR15 14 (by decide) ⟨0, by decide⟩) (elemSym ⟨4, by decide⟩ ⟨5, by decide⟩) i j =
-      matSub (elemSym ⟨3, by decide⟩ ⟨5, by decide⟩) (elemSkew ⟨4, by decide⟩ ⟨6, by decide⟩) i j := by decide
+      matSub (elemSym ⟨4, by decide⟩ ⟨6, by decide⟩) (elemSym ⟨3, by decide⟩ ⟨5, by decide⟩) i j := by decide
   funext i j
-  have hi : i.val < 14 := i.isLt
-  have hj : j.val < 14 := j.isLt
-  have hij := h14 ⟨i.val, hi⟩ ⟨j.val, hj⟩
-  dsimp only [matComm, matSub, matMul, compressedR, coreR15, elemSym, elemSkew, matAdd, elemE,
+  have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+  dsimp only [matComm, matSub, matMul, compressedR, coreR15, elemSym, matAdd, elemE,
     basisCubeIdx, workToCubeIdx, slTwistCochain, w4] at hij ⊢
   exact hij
 
