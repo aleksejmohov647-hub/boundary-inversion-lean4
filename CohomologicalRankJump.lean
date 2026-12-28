@@ -4497,4 +4497,64 @@ private theorem reach4_skew_3_13 :
   dsimp only [DyadicSkewReach]
   rw [← heq2]; exact hc2
 
--- === [RANKJUMP-BLOCK 27-3E-1B-1A END] ===
+-- === [RANKJUMP-BLOCK 27-3E-1B-1C START: Звезда вершины 13 (рёбра 1 ~ 13, 4 ~ 13, 2 ~ 13) по схеме 7.10C-2a] ===
+
+private theorem reach4_skew_1_13 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 1) (w4 13) := by
+  obtain ⟨h5_6, _, _, _, _, hS13_6, _, _, _, _, _, _, _, _⟩ := reach4_core_edges
+  have hc1 : DyadicLieSpan (CompressedGen (slTwistCochain 4))
+      (matComm (compressedL (slTwistCochain 4) (⟨2, by decide⟩ : Fin 4)) (elemSkew (w4 5) (w4 6))) :=
+    DyadicLieSpan.comm (DyadicLieSpan.of_gen (CompressedGen.left (⟨2, by decide⟩ : Fin 4))) h5_6
+  have h14_1 : ∀ (i j : Fin 14),
+      matComm (coreL15 14 (by decide) ⟨2, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩) i j =
+      matSub (elemSym ⟨1, by decide⟩ ⟨6, by decide⟩) (elemSym ⟨2, by decide⟩ ⟨5, by decide⟩) i j := by decide
+  have heq1 : matComm (compressedL (slTwistCochain 4) (⟨2, by decide⟩ : Fin 4)) (elemSkew (w4 5) (w4 6)) =
+      matSub (elemSym (w4 1) (w4 6)) (elemSym (w4 2) (w4 5)) := by
+    funext i j; have hij := h14_1 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, compressedL, coreL15, elemSym, elemSkew, matAdd, elemE,
+      basisCubeIdx, workToCubeIdx, slTwistCochain, w4] at hij ⊢; exact hij
+  have hc1' : DyadicLieSpan (CompressedGen (slTwistCochain 4))
+      (matSub (elemSym (w4 1) (w4 6)) (elemSym (w4 2) (w4 5))) := by rwa [← heq1] at hc1
+  have hc2 : DyadicLieSpan (CompressedGen (slTwistCochain 4))
+      (matComm (matSub (elemSym (w4 1) (w4 6)) (elemSym (w4 2) (w4 5))) (elemSym (w4 13) (w4 6))) :=
+    DyadicLieSpan.comm hc1' hS13_6
+  have h14_2 : ∀ (i j : Fin 14),
+      matComm (matSub (elemSym ⟨1, by decide⟩ ⟨6, by decide⟩) (elemSym ⟨2, by decide⟩ ⟨5, by decide⟩))
+        (elemSym ⟨13, by decide⟩ ⟨6, by decide⟩) i j =
+      elemSkew ⟨1, by decide⟩ ⟨13, by decide⟩ i j := by decide
+  have heq2 : matComm (matSub (elemSym (w4 1) (w4 6)) (elemSym (w4 2) (w4 5))) (elemSym (w4 13) (w4 6)) =
+      elemSkew (w4 1) (w4 13) := by
+    funext i j; have hij := h14_2 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE, w4] at hij ⊢; exact hij
+  dsimp only [DyadicSkewReach]; rwa [← heq2] at hc2
+
+private theorem reach4_skew_4_13 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 4) (w4 13) := by
+  have hc := DyadicLieSpan.comm
+    (DyadicLieSpan.of_gen (CompressedGen.left (⟨0, by decide⟩ : Fin 4))) reach4_skew_3_13
+  have h14 : ∀ (i j : Fin 14),
+      matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSkew ⟨3, by decide⟩ ⟨13, by decide⟩) i j =
+      elemSkew ⟨4, by decide⟩ ⟨13, by decide⟩ i j := by decide
+  have heq : matComm (compressedL (slTwistCochain 4) (⟨0, by decide⟩ : Fin 4)) (elemSkew (w4 3) (w4 13)) =
+      elemSkew (w4 4) (w4 13) := by
+    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, compressedL, coreL15, elemSkew, elemE,
+      basisCubeIdx, workToCubeIdx, slTwistCochain, w4] at hij ⊢; exact hij
+  dsimp only [DyadicSkewReach]; rwa [← heq] at hc
+
+private theorem reach4_skew_2_13 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 2) (w4 13) := by
+  have hc := DyadicLieSpan.comm
+    (DyadicLieSpan.of_gen (CompressedGen.left (⟨0, by decide⟩ : Fin 4))) reach4_skew_1_13
+  have h14 : ∀ (i j : Fin 14),
+      matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSkew ⟨1, by decide⟩ ⟨13, by decide⟩) i j =
+      elemSkew ⟨2, by decide⟩ ⟨13, by decide⟩ i j := by decide
+  have heq : matComm (compressedL (slTwistCochain 4) (⟨0, by decide⟩ : Fin 4)) (elemSkew (w4 1) (w4 13)) =
+      elemSkew (w4 2) (w4 13) := by
+    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, compressedL, coreL15, elemSkew, elemE,
+      basisCubeIdx, workToCubeIdx, slTwistCochain, w4] at hij ⊢; exact hij
+  dsimp only [DyadicSkewReach]; rwa [← heq] at hc
+
+-- === [RANKJUMP-BLOCK 27-3E-1B-1C END] ===
+
