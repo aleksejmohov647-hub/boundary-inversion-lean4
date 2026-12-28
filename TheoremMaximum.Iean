@@ -345,4 +345,71 @@ theorem sl_base4_skew_reach_all (u v : WorkIdx 4) :
     | ⟨_ + 14, hk⟩ => by dsimp only [workDim] at hk; omega
   exact dyadic_reach_trans hne (to13 u) (dyadic_reach_symm (to13 v))
 
+theorem projective_pg32_saturation_for_n_ge_5 (n : Nat) (hn : 5 ≤ n)
+    (a : Fin 4) (i : WorkIdx n) (hi : i.val < 15) :
+    15 < workDim n ∧
+    ((1 <<< a.val) ^^^ (i.val + 1)) < 16 ∧
+    (((1 <<< a.val) ^^^ (i.val + 1)) = 0 ↔ i.val + 1 = 2 ^ a.val) ∧
+    (i.val + 1 ≠ 2 ^ a.val → ((1 <<< a.val) ^^^ (i.val + 1)) - 1 < 15) :=
+  projective_pg_subcube_invariant n 4 hn a i hi
+
+theorem succ_step_rank_jump_cascade (n : Nat) (hn : 4 ≤ n)
+    (hlow : ∀ u v : WorkIdx n,
+      DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v))
+    (hup : ∀ u v : WorkIdx n,
+      DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedUpper u) (embedUpper v)) :
+    HasFullRankJumpCascade (CompressedGen (slTwistCochain (n + 1))) := by
+  have hne := compressedGen_nonempty (by omega : 1 ≤ n + 1) (slTwistCochain (n + 1))
+  let z0 : WorkIdx n := ⟨0, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+  let ulow : WorkIdx n := ⟨2 ^ n - 3, by have := sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+  have heq_low := dyadic_reach_trans hne (build_eq_low_bridge_succ n hn hlow) (hlow ulow z0)
+  have heq_high : DyadicSkewReach (CompressedGen (slTwistCochain (n + 1)))
+      (eqHighIdx n (by omega)) (embedUpper z0) :=
+    build_eq_high_bridge_succ n hn hlow hup
+  have hbridge := build_interlayer_bridge_succ n hn hlow hup
+  have hn1 : 4 ≤ n + 1 := by omega
+  exact cohomological_rank_jump_succ_cascade n hn hlow hup heq_low heq_high hbridge
+    (sym53DefectMat (n + 1) hn1) (sym53DefectMat_in_span (n + 1) hn1)
+    (defectU5 (n + 1) hn1) (defectV3 (n + 1) hn1) (defectU5_ne_defectV3 (n + 1) hn1)
+    (sym53DefectMat_iso (n + 1) hn1)
+
+theorem main_cohomological_rank_jump (n : Nat) (hn : 4 ≤ n)
+    (hskew_conn : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (slTwistCochain n)) u v) :
+    (∀ (s : RankJump.SignGauge n), RankJump.IsValidGauge s →
+      ¬ RankJump.IsSkewMat (RankJump.matComm
+        (RankJump.compressedL (RankJump.applyGauge s (RankJump.cubicCochain n)) (RankJump.axis0 hn))
+        (RankJump.compressedR (RankJump.applyGauge s (RankJump.cubicCochain n)) (RankJump.axis2 hn)))) ∧
+    (∀ (m : Nat) (hmn : m + 1 ≤ n) (a : Fin m) (i : WorkIdx n), i.val < 2 ^ m - 1 →
+      2 ^ m - 1 < workDim n ∧
+      ((1 <<< a.val) ^^^ (i.val + 1)) < 2 ^ m ∧
+      (((1 <<< a.val) ^^^ (i.val + 1)) = 0 ↔ i.val + 1 = 2 ^ a.val) ∧
+      (i.val + 1 ≠ 2 ^ a.val → ((1 <<< a.val) ^^^ (i.val + 1)) - 1 < 2 ^ m - 1)) ∧
+    HasFullRankJumpCascade (CompressedGen (slTwistCochain n)) ∧
+    (∃ U : Z4Transition.CWorkMat n,
+      Z4Transition.IsSkewHermitian U ∧ 0 < (Z4Transition.cworkTrace U).im) :=
+  ⟨fun s hs => gauge_protected_so_escape n hn s hs,
+   fun m hmn a i hi => projective_pg_subcube_invariant n m hmn a i hi,
+   rank_jump_cascade_of_skew_reach n hn hskew_conn,
+   unitary_trace_witness_exists n hn⟩
+
+theorem unconditional_base4_maximum_theorem :
+    (∀ (s : RankJump.SignGauge 4), RankJump.IsValidGauge s →
+      ¬ RankJump.IsSkewMat (RankJump.matComm
+        (RankJump.compressedL (RankJump.applyGauge s (RankJump.cubicCochain 4)) (RankJump.axis0 (by decide)))
+        (RankJump.compressedR (RankJump.applyGauge s (RankJump.cubicCochain 4)) (RankJump.axis2 (by decide))))) ∧
+    (∀ (m : Nat) (hmn : m + 1 ≤ 4) (a : Fin m) (i : WorkIdx 4), i.val < 2 ^ m - 1 →
+      2 ^ m - 1 < workDim 4 ∧
+      ((1 <<< a.val) ^^^ (i.val + 1)) < 2 ^ m ∧
+      (((1 <<< a.val) ^^^ (i.val + 1)) = 0 ↔ i.val + 1 = 2 ^ a.val) ∧
+      (i.val + 1 ≠ 2 ^ a.val → ((1 <<< a.val) ^^^ (i.val + 1)) - 1 < 2 ^ m - 1)) ∧
+    HasFullRankJumpCascade (CompressedGen (slTwistCochain 4)) ∧
+    (∃ U : Z4Transition.CWorkMat 4,
+      Z4Transition.IsSkewHermitian U ∧ 0 < (Z4Transition.cworkTrace U).im) :=
+  main_cohomological_rank_jump 4 (by decide) sl_base4_skew_reach_all
+
+end CliffordOdd.TheoremMaximum
+
+#print axioms CliffordOdd.TheoremMaximum.main_cohomological_rank_jump
+#print axioms CliffordOdd.TheoremMaximum.unconditional_base4_maximum_theorem
+
 end CliffordOdd.TheoremMaximum
