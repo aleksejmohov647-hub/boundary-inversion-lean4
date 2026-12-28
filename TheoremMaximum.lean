@@ -72,4 +72,37 @@ theorem unitary_trace_witness_exists (n : Nat) (hn : 4 ≤ n) :
 theorem L4_sl_eq_core15 (a : Fin 4) (i j : WorkIdx 4) :
     L4_sl a i j = coreL15 14 (by decide) a ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩ := rfl
 
+-- === [THEOREM-MAXIMUM BLOCK 2 START] ===
+
+theorem base4_skew_5_6 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 5) (w4 6) := by
+  dsimp only [DyadicSkewReach]
+  have hsub := DyadicLieSpan.add (L4_sl_span 0) (DyadicLieSpan.smul (-1) (R4_sl_span 0))
+  have hm : matAdd (L4_sl 0) (matSmul (-1) (R4_sl 0)) = matSmul 2 (elemSkew (w4 5) (w4 6)) := by
+    funext i j; revert i j; decide
+  rw [hm] at hsub
+  exact DyadicLieSpan.div2 hsub
+
+theorem base4_sym_6_13 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 6) (w4 13)) := by
+  have hc := DyadicLieSpan.comm (L4_sl_span 3) base4_skew_5_6
+  have h14 : ∀ (i j : Fin 14),
+      matComm (coreL15 14 (by decide) ⟨3, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩) i j =
+      elemSym ⟨6, by decide⟩ ⟨13, by decide⟩ i j := by decide
+  have hm : matComm (L4_sl 3) (elemSkew (w4 5) (w4 6)) = elemSym (w4 6) (w4 13) := by
+    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matMul, elemSym, elemSkew, matAdd, elemE, w4] at hij ⊢
+    simp only [L4_sl_eq_core15]; exact hij
+  rwa [hm] at hc
+
+theorem sym_of_sym_skew {n : Nat} {G : Mat (workDim n) → Prop} {u v w : WorkIdx n}
+    (huv : u ≠ v) (huw : u ≠ w) (hvw : v ≠ w)
+    (hS : DyadicLieSpan G (elemSym u v)) (hA : DyadicLieSpan G (elemSkew v w)) :
+    DyadicLieSpan G (elemSym u w) := by
+  have hc := DyadicLieSpan.comm hS hA
+  rwa [comm_elemSym_elemSkew u v w huv huw hvw] at hc
+
+-- === [THEOREM-MAXIMUM BLOCK 2 END] ===
+
 end CliffordOdd.TheoremMaximum
+
