@@ -155,12 +155,40 @@ theorem base4_sym_5_13 :
     exact hij
   rwa [hm] at hc
 
--- === [THEOREM-MAXIMUM BLOCK 7B START: Рёбра 3~13, 1~13, 4~13, 2~13 без внешних лемм] ===
+-- === [THEOREM-MAXIMUM BLOCK 7B START: Автономные рёбра 3~13, 1~13, 4~13, 2~13] ===
+
+private theorem base4_bisym1 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 4))
+      (matSub (elemSym (w4 3) (w4 6)) (elemSym (w4 4) (w4 5))) := by
+  have hc := DyadicLieSpan.comm (L4_sl_span 1) (dyadic_reach_implies_unit base4_skew_5_6)
+  have h14 : ∀ (i j : Fin 14),
+      matComm (coreL15 14 (by decide) ⟨1, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩) i j =
+      matSub (elemSym ⟨3, by decide⟩ ⟨6, by decide⟩) (elemSym ⟨4, by decide⟩ ⟨5, by decide⟩) i j := by decide
+  have hm : matComm (L4_sl 1) (elemSkew (w4 5) (w4 6)) =
+      matSub (elemSym (w4 3) (w4 6)) (elemSym (w4 4) (w4 5)) := by
+    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
+      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
+  rwa [hm] at hc
+
+private theorem base4_bisym2 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 4))
+      (matSub (elemSym (w4 1) (w4 6)) (elemSym (w4 2) (w4 5))) := by
+  have hc := DyadicLieSpan.comm (L4_sl_span 2) (dyadic_reach_implies_unit base4_skew_5_6)
+  have h14 : ∀ (i j : Fin 14),
+      matComm (coreL15 14 (by decide) ⟨2, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩) i j =
+      matSub (elemSym ⟨1, by decide⟩ ⟨6, by decide⟩) (elemSym ⟨2, by decide⟩ ⟨5, by decide⟩) i j := by decide
+  have hm : matComm (L4_sl 2) (elemSkew (w4 5) (w4 6)) =
+      matSub (elemSym (w4 1) (w4 6)) (elemSym (w4 2) (w4 5)) := by
+    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
+      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
+  rwa [hm] at hc
 
 theorem base4_skew_3_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 3) (w4 13) := by
   dsimp only [DyadicSkewReach]
-  have hc := DyadicLieSpan.comm base4_bisym_shift1 base4_sym_6_13
+  have hc := DyadicLieSpan.comm base4_bisym1 base4_sym_6_13
   have h14 : ∀ (i j : Fin 14),
       matComm (matSub (elemSym ⟨3, by decide⟩ ⟨6, by decide⟩) (elemSym ⟨4, by decide⟩ ⟨5, by decide⟩))
         (elemSym ⟨6, by decide⟩ ⟨13, by decide⟩) i j =
@@ -174,7 +202,7 @@ theorem base4_skew_3_13 :
 theorem base4_skew_1_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 1) (w4 13) := by
   dsimp only [DyadicSkewReach]
-  have hc := DyadicLieSpan.comm base4_bisym_shift2 base4_sym_6_13
+  have hc := DyadicLieSpan.comm base4_bisym2 base4_sym_6_13
   have h14 : ∀ (i j : Fin 14),
       matComm (matSub (elemSym ⟨1, by decide⟩ ⟨6, by decide⟩) (elemSym ⟨2, by decide⟩ ⟨5, by decide⟩))
         (elemSym ⟨6, by decide⟩ ⟨13, by decide⟩) i j =
@@ -183,32 +211,6 @@ theorem base4_skew_1_13 :
       (elemSym (w4 6) (w4 13)) = elemSkew (w4 1) (w4 13) := by
     funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
     dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE, w4] at hij ⊢; exact hij
-  rwa [hm] at hc
-
-theorem base4_skew_4_13 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 4) (w4 13) := by
-  dsimp only [DyadicSkewReach]
-  have hc := DyadicLieSpan.comm (L4_sl_span 0) base4_sym_5_13
-  have h14 : ∀ (i j : Fin 14),
-      matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSym ⟨5, by decide⟩ ⟨13, by decide⟩) i j =
-      elemSkew ⟨4, by decide⟩ ⟨13, by decide⟩ i j := by decide
-  have hm : matComm (L4_sl 0) (elemSym (w4 5) (w4 13)) = elemSkew (w4 4) (w4 13) := by
-    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
-      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
-  rwa [hm] at hc
-
-theorem base4_skew_2_13 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 2) (w4 13) := by
-  dsimp only [DyadicSkewReach]
-  have hc := DyadicLieSpan.comm (L4_sl_span 0) base4_skew_1_13
-  have h14 : ∀ (i j : Fin 14),
-      matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSkew ⟨1, by decide⟩ ⟨13, by decide⟩) i j =
-      elemSkew ⟨2, by decide⟩ ⟨13, by decide⟩ i j := by decide
-  have hm : matComm (L4_sl 0) (elemSkew (w4 1) (w4 13)) = elemSkew (w4 2) (w4 13) := by
-    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, elemSkew, matAdd, elemE,
-      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
   rwa [hm] at hc
 
 -- === [THEOREM-MAXIMUM BLOCK 7B END] ===
