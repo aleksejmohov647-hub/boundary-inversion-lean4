@@ -272,4 +272,48 @@ theorem base4_skew_2_13 :
 
 -- === [THEOREM-MAXIMUM BLOCK 4A END] ===
 
+-- Блок 4B: Полюсные цепочки для рёбер 11~12 и 9~10 (по верифицированной схеме 27-3E-1B-1D)
+-- === [THEOREM-MAXIMUM BLOCK 4B START] ===
+
+theorem base4_skew_11_12 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 11) (w4 12) := by
+  have h1 := DyadicLieSpan.comm (L4_sl_span 1) base4_skew_1_13
+  have h14_1 : ∀ (i j : Fin 14),
+      matComm (coreL15 14 (by decide) ⟨1, by decide⟩) (elemSkew ⟨1, by decide⟩ ⟨13, by decide⟩) i j =
+      matSmul (-1) (elemSym ⟨1, by decide⟩ ⟨11, by decide⟩) i j := by decide
+  have hm1 : matComm (L4_sl 1) (elemSkew (w4 1) (w4 13)) = matSmul (-1) (elemSym (w4 1) (w4 11)) := by
+    funext i j; have hij := h14_1 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, matSmul, elemSym, elemSkew, matAdd, elemE,
+      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
+  rw [hm1] at h1
+  have h1_11 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 1) (w4 11)) := by
+    have hneg := DyadicLieSpan.smul (-1) h1
+    have hinv : matSmul (-1) (matSmul (-1) (elemSym (w4 1) (w4 11))) = elemSym (w4 1) (w4 11) := by
+      funext i j; dsimp only [matSmul]; omega
+    rwa [hinv] at hneg
+  have h11_13 := sym_of_sym_skew (by decide) (by decide) (by decide)
+    (by rw [elemSym_comm]; exact h1_11) base4_skew_1_13
+  have h2 := DyadicLieSpan.comm (L4_sl_span 0) h11_13
+  have h14_2 : ∀ (i j : Fin 14),
+      matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSym ⟨11, by decide⟩ ⟨13, by decide⟩) i j =
+      elemSym ⟨12, by decide⟩ ⟨13, by decide⟩ i j := by decide
+  have hm2 : matComm (L4_sl 0) (elemSym (w4 11) (w4 13)) = elemSym (w4 12) (w4 13) := by
+    funext i j; have hij := h14_2 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, elemSym, matAdd, elemE,
+      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
+  rw [hm2] at h2
+  dsimp only [DyadicSkewReach]
+  have hc := DyadicLieSpan.comm (L4_sl_span 1) h2
+  have h14_3 : ∀ (i j : Fin 14),
+      matComm (coreL15 14 (by decide) ⟨1, by decide⟩) (elemSym ⟨12, by decide⟩ ⟨13, by decide⟩) i j =
+      elemSkew ⟨11, by decide⟩ ⟨12, by decide⟩ i j := by decide
+  have hm3 : matComm (L4_sl 1) (elemSym (w4 12) (w4 13)) = elemSkew (w4 11) (w4 12) := by
+    funext i j; have hij := h14_3 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
+      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
+  rwa [hm3] at hc
+
+-- === [THEOREM-MAXIMUM BLOCK 4B END] ===
+
 end CliffordOdd.TheoremMaximum
+
