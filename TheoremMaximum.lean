@@ -114,20 +114,19 @@ theorem projective_pg_subcube_invariant (n m : Nat) (hmn : m + 1 ≤ n)
     ((1 <<< a.val) ^^^ (i.val + 1)) < 2 ^ m ∧
     (((1 <<< a.val) ^^^ (i.val + 1)) = 0 ↔ i.val + 1 = 2 ^ a.val) ∧
     (i.val + 1 ≠ 2 ^ a.val → ((1 <<< a.val) ^^^ (i.val + 1)) - 1 < 2 ^ m - 1) := by
-  have hm : 1 ≤ m := Nat.lt_of_le_of_lt (Nat.zero_le _) a.isLt
+  have hlt_m : a.val < m := a.isLt
   have hpow_m : 2 ^ m ≤ 2 ^ (n - 1) :=
     Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega)
   have hpow_n : 2 ^ (n - 1) + 2 ^ (n - 1) = 2 ^ n := by
     have h1 : n = (n - 1) + 1 := by omega
-    rw [h1, Nat.pow_succ]
-    omega
+    conv_rhs => rw [h1, Nat.pow_succ, Nat.mul_two]
   have htwo : 2 ≤ 2 ^ (n - 1) :=
-    Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega)
+    Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega : 1 ≤ n - 1)
   have hdim : 2 ^ m - 1 < workDim n := by
     dsimp only [workDim]; omega
   have hxor_lt : ((1 <<< a.val) ^^^ (i.val + 1)) < 2 ^ m := by
     rw [Nat.shiftLeft_eq, Nat.one_mul]
-    exact Nat.xor_lt_two_pow (Nat.pow_lt_pow_right (by decide : 1 < 2) a.isLt) (by omega)
+    exact Nat.xor_lt_two_pow (Nat.pow_lt_pow_right (by decide : 1 < 2) hlt_m) (by omega)
   have hzero_iff : ((1 <<< a.val) ^^^ (i.val + 1)) = 0 ↔ i.val + 1 = 2 ^ a.val := by
     rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.xor_eq_zero]
     exact ⟨Eq.symm, Eq.symm⟩
@@ -144,8 +143,7 @@ theorem base4_sym_5_13 :
   have hm : matComm (L4_sl 0) (elemSym (w4 6) (w4 13)) = elemSym (w4 5) (w4 13) := by
     funext i j
     have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, elemSym, matAdd, elemE,
-      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢
+    dsimp only [matComm, matSub, matMul, elemSym, w4, L4_sl, coreL15, compressedL] at hij ⊢
     exact hij
   rwa [hm] at hc
 
