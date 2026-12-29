@@ -621,26 +621,28 @@ theorem base5_skew_13_14 :
   rwa [comm_elemSym_chain_work (w5 13) (w5 29) (w5 14) (by decide) (by decide) (by decide)] at h3
 -- === [THEOREM-MAXIMUM BLOCK 9B END] ===
 -- ---------------------------------------------------------------------------
+-- === [THEOREM-MAXIMUM BLOCK 9B END] ===
 -- ---------------------------------------------------------------------------
--- === [THEOREM-MAXIMUM BLOCK 9C-1 START: Разведка и вывод моста к A_{5,6} (n = 5)] ===
+-- === [PROBE-HOLE START: орбиты дырявой A_{13,14} vs ординарной A_{5,6}] ===
 def eval30 (M : Mat 30) (i j : Nat) : Int :=
   if h : i < 30 ∧ j < 30 then M ⟨i, h.1⟩ ⟨j, h.2⟩ else 0
-
 def nz30 (M : Mat 30) : List String :=
   (List.range 30).flatMap fun i =>
     (List.range 30).filterMap fun j =>
       let v := eval30 M i j
       if v == 0 then none else some s!"({i},{j}) = {v}"
 
--- 1. Коммутаторы от уже доказанных base5_skew_13_14 (A_{13,14}) и base5_sym_13_29 (S_{13,29})
-#eval nz30 (matComm (coreL30 ⟨3, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩))
-#eval nz30 (matComm (coreL30 ⟨2, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩))
-#eval nz30 (matComm (coreL30 ⟨1, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩))
-#eval nz30 (matComm (coreL30 ⟨4, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩))
+-- Дырявая пара: орбита A_{13,14} под всеми L5_sl k
+#eval ("D0 [L0,A13_14] = " ++ toString (nz30 (matComm (coreL30 ⟨0, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩))))
+#eval ("D1 [L1,A13_14] = " ++ toString (nz30 (matComm (coreL30 ⟨1, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩))))
+#eval ("D2 [L2,A13_14] = " ++ toString (nz30 (matComm (coreL30 ⟨2, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩))))
+#eval ("D3 [L3,A13_14] = " ++ toString (nz30 (matComm (coreL30 ⟨3, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩))))
+#eval ("D4 [L4,A13_14] = " ++ toString (nz30 (matComm (coreL30 ⟨4, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩))))
 
--- 2. Выход на (5, 6) через L5_sl 3 и S_{13,29}
-#eval nz30 (matComm (coreL30 ⟨3, by decide⟩) (elemSym ⟨13, by decide⟩ ⟨29, by decide⟩))
-#eval nz30 (matComm (coreL30 ⟨4, by decide⟩)
-  (matComm (coreL30 ⟨3, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩)))
--- === [THEOREM-MAXIMUM BLOCK 9C-1 END] ===
--- ---------------------------------------------------------------------------
+-- Контроль: ординарная пара A_{5,6}, та же процедура
+#eval ("O0 [L0,A5_6] = " ++ toString (nz30 (matComm (coreL30 ⟨0, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩))))
+#eval ("O1 [L1,A5_6] = " ++ toString (nz30 (matComm (coreL30 ⟨1, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩))))
+#eval ("O2 [L2,A5_6] = " ++ toString (nz30 (matComm (coreL30 ⟨2, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩))))
+#eval ("O3 [L3,A5_6] = " ++ toString (nz30 (matComm (coreL30 ⟨3, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩))))
+#eval ("O4 [L4,A5_6] = " ++ toString (nz30 (matComm (coreL30 ⟨4, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩))))
+-- === [PROBE-HOLE END] ===
