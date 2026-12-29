@@ -432,20 +432,37 @@ theorem base4_sym_4_6 :
     funext i j; dsimp only [matSmul]; omega
   rwa [hinv] at hneg
 
-theorem base4_skew_2_13 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 2) (w4 13) := by
-  dsimp only [DyadicSkewReach]
-  -- Явно указываем индексы для применения skew_symm к base4_skew_1_13
-  have h13_1 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 13) (w4 1) :=
-    @skew_symm _ _ _ _ _ _ _ (w4 1) (w4 13) base4_skew_1_13
+-- === [THEOREM-MAXIMUM BLOCK 5B-1B START: Алгебраические мосты 0~12, 5~13, 6~13 (база n = 4)] ===
 
-  -- Теперь применяем коммутатор с генератором L4_sl 0
-  have hc := DyadicLieSpan.comm (L4_sl_span 0) h13_1
+theorem base4_skew_0_12 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 0) (w4 12) := by
+  -- Шаг 1: A_{13,2} = -A_{2,13} в оболочке (как в доказательстве skew_symm)
+  have hA13_2 : DyadicLieSpan (CompressedGen (slTwistCochain 4))
+      (elemSkew (w4 13) (w4 2)) := by
+    have hs := DyadicLieSpan.smul (-1) base4_skew_2_13
+    have hm : matSmul (-1) (elemSkew (w4 2) (w4 13)) = elemSkew (w4 13) (w4 2) := by
+      funext i j
+      dsimp only [matSmul, elemSkew, matSub, elemE]
+      split <;> split <;> omega
+    rwa [hm] at hs
+  -- Шаг 2: [S_{12,13}, A_{13,2}] = S_{12,2} — чтение comm_elemSym_elemSkew справа налево
+  have hc := DyadicLieSpan.comm base4_sym_12_13 hA13_2
+  rw [comm_elemSym_elemSkew (w4 12) (w4 13) (w4 2) (by decide) (by decide) (by decide)] at hc
+  -- hc : DyadicLieSpan G (elemSym 12 2)
+  -- Шаг 3: симметрия elemSym
+  rw [elemSym_comm (w4 12) (w4 2)] at hc
+  -- hc : DyadicLieSpan G (elemSym 2 12)
+  -- Шаг 4: мост [L4_sl 1, S_{2,12}] = A_{0,12}
+  dsimp only [DyadicSkewReach]
+  have hcomm := DyadicLieSpan.comm (L4_sl_span 1) hc
   have h14 : ∀ (i j : Fin 14),
-      matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSkew ⟨1, by decide⟩ ⟨13, by decide⟩) i j =
-      elemSkew ⟨2, by decide⟩ ⟨13, by decide⟩ i j := by decide
-  have hm : matComm (L4_sl 0) (elemSkew (w4 1) (w4 13)) = elemSkew (w4 2) (w4 13) := by
+      matComm (coreL15 14 (by decide) ⟨1, by decide⟩) (elemSym ⟨2, by decide⟩ ⟨12, by decide⟩) i j =
+      elemSkew ⟨0, by decide⟩ ⟨12, by decide⟩ i j := by decide
+  have hm : matComm (L4_sl 1) (elemSym (w4 2) (w4 12)) = elemSkew (w4 0) (w4 12) := by
     funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, elemSkew, elemE,
-      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
-  rwa [hm] at hc
+    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
+      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢
+    exact hij
+  rwa [hm] at hcomm
+
+-- === [THEOREM-MAXIMUM BLOCK 5B-1B END] ===
