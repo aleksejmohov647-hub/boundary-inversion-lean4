@@ -465,26 +465,25 @@ theorem base4_skew_0_12 :
     exact hij
   rwa [hm] at hcomm
 
--- === [THEOREM-MAXIMUM BLOCK 5B-1B END] ===
 -- ---------------------------------------------------------------------------
 -- === [THEOREM-MAXIMUM BLOCK 8 START: Звезда базы n = 4 — ход к вершине 5] ===
 
--- 8-1. Ребро 6~13 через [L4_sl 3, S_{6,13}] = A_{6,13} и транзитивность 5 ~ 6 ~ 13
+-- 8-1. Ребро 5~13 через диагональ Картана H_{13,5} = [L4_sl 3, S_{5,13}] и [H_{13,5}, S_{5,13}] = -2 A_{5,13}
 theorem base4_skew_5_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 5) (w4 13) := by
-  have h6_13 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 13) := by
-    dsimp only [DyadicSkewReach]
-    have hc := DyadicLieSpan.comm (L4_sl_span 3) base4_sym_6_13
-    have h14 : ∀ (i j : Fin 14),
-        matComm (coreL15 14 (by decide) ⟨3, by decide⟩) (elemSym ⟨6, by decide⟩ ⟨13, by decide⟩) i j =
-        elemSkew ⟨6, by decide⟩ ⟨13, by decide⟩ i j := by decide
-    have hm : matComm (L4_sl 3) (elemSym (w4 6) (w4 13)) = elemSkew (w4 6) (w4 13) := by
-      funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-      dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
-        w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
-    rwa [hm] at hc
-  exact dyadic_reach_trans (compressedGen_nonempty (by decide) (slTwistCochain 4))
-    base4_skew_5_6 h6_13
+  have hH := DyadicLieSpan.comm (L4_sl_span 3) base4_sym_5_13
+  have hc := DyadicLieSpan.smul (-1) (DyadicLieSpan.comm hH base4_sym_5_13)
+  have h14 : ∀ (i j : Fin 14),
+      matSmul (-1) (matComm (matComm (coreL15 14 (by decide) ⟨3, by decide⟩)
+        (elemSym ⟨5, by decide⟩ ⟨13, by decide⟩)) (elemSym ⟨5, by decide⟩ ⟨13, by decide⟩)) i j =
+      matSmul 2 (elemSkew ⟨5, by decide⟩ ⟨13, by decide⟩) i j := by decide
+  have hm : matSmul (-1) (matComm (matComm (L4_sl 3) (elemSym (w4 5) (w4 13)))
+      (elemSym (w4 5) (w4 13))) = matSmul 2 (elemSkew (w4 5) (w4 13)) := by
+    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, matSmul, elemSym, elemSkew, matAdd, elemE,
+      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
+  rw [hm] at hc
+  exact DyadicLieSpan.div2 hc
 
 -- 8-2. Ходы k ~ 5 для каждого k, кроме 7, 8, 9, 10 (Блок 9)
 private theorem reach5_0 :
