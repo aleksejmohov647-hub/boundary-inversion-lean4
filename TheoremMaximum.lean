@@ -404,4 +404,18 @@ theorem comm_elemSym_chain_work {n : Nat} (u v w : WorkIdx n)
 
 -- === [THEOREM-MAXIMUM BLOCK 5A-0A END] ===
 
+-- Блок 5A-0B: Вывод кососимметрического ребра [S_{u,v}, S_{v,w}] = A_{u,w} в оболочке Ли
+-- === [THEOREM-MAXIMUM BLOCK 5A-0B START] ===
+
+theorem skew_of_sym_sym {n : Nat} {G : Mat (workDim n) → Prop} {u v w : WorkIdx n}
+    (huv : u ≠ v) (huw : u ≠ w) (hvw : v ≠ w)
+    (h1 : DyadicLieSpan G (elemSym u v)) (h2 : DyadicLieSpan G (elemSym v w)) :
+    DyadicSkewReach G u w := by
+  dsimp only [DyadicSkewReach]
+  have hc := DyadicLieSpan.comm h1 h2
+  rwa [comm_elemSym_chain_work u v w huv huw hvw] at hc
+
+-- === [THEOREM-MAXIMUM BLOCK 5A-0B END] ===
+
 end CliffordOdd.TheoremMaximum
+
