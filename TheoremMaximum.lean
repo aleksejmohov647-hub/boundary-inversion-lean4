@@ -455,12 +455,16 @@ theorem base4_sym_4_5 :
     funext i j; dsimp only [matSmul, matAdd, matSub]; omega
   rwa [heq] at hsub
 
--- Блок 5B-1A.3: Мосты 5~13 и 6~13 (требует сверки знаков из SlGeneration.lean)
+-- Блок 5B-1A.3: Мосты 5~13 и 6~13 (алгебраический вывод из [S_{4,5}, A_{4,13}] = A_{5,13})
 -- === [THEOREM-MAXIMUM BLOCK 5B-1A.3 START] ===
 
 theorem base4_skew_5_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 5) (w4 13) := by
-  sorry
+  dsimp only [DyadicSkewReach]
+  have hc := DyadicLieSpan.comm base4_sym_4_5 base4_skew_4_13
+  rw [elemSym_comm (w4 4) (w4 5),
+      comm_elemSym_elemSkew (w4 5) (w4 4) (w4 13) (by decide) (by decide) (by decide)] at hc
+  exact hc
 
 theorem base4_skew_6_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 13) :=
