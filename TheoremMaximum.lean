@@ -591,4 +591,42 @@ theorem base5_skew_triple_sum :
 -- === [THEOREM-MAXIMUM BLOCK 9A END] ===
 -- ---------------------------------------------------------------------------
 
-end CliffordOdd.TheoremMaximum
+-- ---------------------------------------------------------------------------
+-- === [THEOREM-MAXIMUM BLOCK 9B START: Изоляция одиночного ребра A_{13,14} и пары A_{5,6} + A_{21,22} (n = 5)] ===
+theorem base5_skew_13_14 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 13) (w5 14) := by
+  have hS14_29 : DyadicLieSpan (CompressedGen (slTwistCochain 5))
+      (elemSym (w5 14) (w5 29)) := by
+    have hc := DyadicLieSpan.comm (L5_sl_span 4) base5_skew_triple_sum
+    have h30 : ∀ (i j : Fin 30),
+        matComm (coreL30 ⟨4, by decide⟩)
+          (matAdd (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩)
+            (matAdd (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩)
+              (elemSkew ⟨21, by decide⟩ ⟨22, by decide⟩))) i j =
+        elemSym ⟨14, by decide⟩ ⟨29, by decide⟩ i j := by decide
+    have hm : matComm (L5_sl 4) (matAdd (elemSkew (w5 5) (w5 6))
+          (matAdd (elemSkew (w5 13) (w5 14)) (elemSkew (w5 21) (w5 22)))) =
+        elemSym (w5 14) (w5 29) := by
+      funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+      dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE, w5,
+        L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢
+      exact hij
+    rwa [hm] at hc
+  dsimp only [DyadicSkewReach]
+  have hc := DyadicLieSpan.comm (DyadicLieSpan.comm base5_skew_triple_sum hS14_29) hS14_29
+  have h30 : ∀ (i j : Fin 30),
+      matComm (matComm (matAdd (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩)
+          (matAdd (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩)
+            (elemSkew ⟨21, by decide⟩ ⟨22, by decide⟩)))
+        (elemSym ⟨14, by decide⟩ ⟨29, by decide⟩)) (elemSym ⟨14, by decide⟩ ⟨29, by decide⟩) i j =
+      elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩ i j := by decide
+  have hm : matComm (matComm (matAdd (elemSkew (w5 5) (w5 6))
+        (matAdd (elemSkew (w5 13) (w5 14)) (elemSkew (w5 21) (w5 22))))
+      (elemSym (w5 14) (w5 29))) (elemSym (w5 14) (w5 29)) =
+      elemSkew (w5 13) (w5 14) := by
+    funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE, w5] at hij ⊢
+    exact hij
+  rwa [hm] at hc
+-- === [THEOREM-MAXIMUM BLOCK 9B END] ===
+-- ---------------------------------------------------------------------------
