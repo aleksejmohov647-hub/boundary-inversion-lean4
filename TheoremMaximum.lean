@@ -640,3 +640,13 @@ theorem base5_three_sym_14_29 :
   rwa [hfin] at hsum
 -- === [THEOREM-MAXIMUM BLOCK 9B END] ===
 -- ---------------------------------------------------------------------------
+def eval30 (M : Mat 30) (i j : Nat) : ℚ :=
+  if h : i < 30 ∧ j < 30 then M ⟨i, h.1⟩ ⟨j, h.2⟩ else 0
+
+#eval ((List.range 30).flatMap fun i =>
+  (List.range 30).filterMap fun j =>
+    let v := eval30 (matComm (coreL30 ⟨4, by decide⟩)
+      (matAdd (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩)
+        (matAdd (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩)
+          (elemSkew ⟨21, by decide⟩ ⟨22, by decide⟩)))) i j
+    if v == 0 then none else some s!"({i},{j}) = {v}")
