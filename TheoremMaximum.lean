@@ -453,31 +453,42 @@ theorem base4_sym_4_6 :
     funext i j; dsimp only [matSmul]; omega
   rwa [hinv] at hneg
 
--- Блок 5B-1A.3-2: Кососимметрические рёбра 6~11, 6~13 и 5~13 (база n = 4)
+-- Блок 5B-1A.3-2: Симметрическая пара (4, 13) и кососимметрический мост 6~13 (база n = 4)
 -- === [THEOREM-MAXIMUM BLOCK 5B-1A.3-2 START] ===
 
-theorem base4_skew_6_11 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 11) :=
-  dyadic_reach_trans (compressedGen_nonempty (by decide) (slTwistCochain 4))
+@[reducible] def coreR15 (d : Nat) (_hd : d ≤ 15) (b : Fin 4) : Mat d :=
+  fun i j =>
+    if ((j.val + 1) ^^^ (1 <<< b.val)) = i.val + 1 then
+      slTwistCochain 4 ⟨j.val + 1, by have := j.isLt; omega⟩
+        ⟨1 <<< b.val, by rw [Nat.shiftLeft_eq, Nat.one_mul]; exact Nat.pow_lt_pow_right (by decide : 1 < 2) b.isLt⟩
+    else 0
+
+theorem base4_sym_4_13 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 4) (w4 13)) := by
+  have hc := DyadicLieSpan.comm (R4_sl_span 1) base4_sym_6_13
+  have h14 : ∀ (i j : Fin 14),
+      matComm (coreR15 14 (by decide) ⟨1, by decide⟩) (elemSym ⟨6, by decide⟩ ⟨13, by decide⟩) i j =
+      matAdd (matSmul (-1) (elemSym ⟨4, by decide⟩ ⟨13, by decide⟩))
+             (matSmul (-1) (elemSkew ⟨6, by decide⟩ ⟨11, by decide⟩)) i j := by decide
+  have hm : matComm (R4_sl 1) (elemSym (w4 6) (w4 13)) =
+      matAdd (matSmul (-1) (elemSym (w4 4) (w4 13))) (matSmul (-1) (elemSkew (w4 6) (w4 11))) := by
+    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, matSmul, elemSym, elemSkew, matAdd, elemE,
+      w4, R4_sl, coreR15, compressedR, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
+  rw [hm] at hc
+  have h6_11 := dyadic_reach_trans (compressedGen_nonempty (by decide) (slTwistCochain 4))
     base4_skew_6_12 (skew_symm base4_skew_11_12)
+  have hsub := DyadicLieSpan.smul (-1) (DyadicLieSpan.add hc h6_11)
+  have heq : matSmul (-1) (matAdd (matAdd (matSmul (-1) (elemSym (w4 4) (w4 13)))
+      (matSmul (-1) (elemSkew (w4 6) (w4 11)))) (elemSkew (w4 6) (w4 11))) =
+      elemSym (w4 4) (w4 13) := by
+    funext i j; dsimp only [matSmul, matAdd]; omega
+  rwa [heq] at hsub
 
 theorem base4_skew_6_13 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 13) := by
-  have hc := DyadicLieSpan.comm (L4_sl_span 0) base4_sym_5_13
-  have h14 : ∀ (i j : Fin 14),
-      matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSym ⟨5, by decide⟩ ⟨13, by decide⟩) i j =
-      elemSkew ⟨13, by decide⟩ ⟨6, by decide⟩ i j := by decide
-  have hm : matComm (L4_sl 0) (elemSym (w4 5) (w4 13)) = elemSkew (w4 13) (w4 6) := by
-    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
-      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
-  rw [hm] at hc
-  exact skew_symm hc
-
-theorem base4_skew_5_13 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 5) (w4 13) :=
-  dyadic_reach_trans (compressedGen_nonempty (by decide) (slTwistCochain 4))
-    base4_skew_5_6 base4_skew_6_13
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 13) :=
+  skew_of_sym_sym (by decide) (by decide) (by decide)
+    (by rw [elemSym_comm]; exact base4_sym_4_6) base4_sym_4_13
 
 -- === [THEOREM-MAXIMUM BLOCK 5B-1A.3-2 END] ===
 end CliffordOdd.TheoremMaximum
