@@ -386,45 +386,22 @@ theorem base4_skew_6_12 :
 
 -- === [THEOREM-MAXIMUM BLOCK 5A END] ===
 
--- Блок 5B-1A: Мост 6~13 через симметрические пары (12, 4) и (6, 12) (база n = 4)
--- === [THEOREM-MAXIMUM BLOCK 5B-1A START] ===
+-- Блок 5A-0A: Матричное тождество [S_{u,v}, S_{v,w}] = A_{u,w} на WorkIdx n
+-- === [THEOREM-MAXIMUM BLOCK 5A-0A START] ===
 
-theorem base4_skew_6_13 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 13) := by
-  have h12_4 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 12) (w4 4)) :=
-    sym_of_sym_skew (u := w4 12) (v := w4 13) (w := w4 4)
-      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega)
-      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega)
-      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega)
-      base4_sym_12_13 (skew_symm base4_skew_4_13)
-  have h12_6 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 12) (w4 6)) :=
-    sym_of_sym_skew (u := w4 12) (v := w4 13) (w := w4 6)
-      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega)
-      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega)
-      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega)
-      base4_sym_12_13 (skew_symm base4_skew_6_12)
-  rw [elemSym_comm (w4 12) (w4 6)] at h12_6
-  have h6_4 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 4) := by
-    dsimp only [DyadicSkewReach]
-    have hc := DyadicLieSpan.comm h12_6 h12_4
-    have h6_12 : w4 6 ≠ w4 12 := fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega
-    have h6_4_ne : w4 6 ≠ w4 4 := fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega
-    have h12_4_ne : w4 12 ≠ w4 4 := fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega
-    have hm : matComm (elemSym (w4 6) (w4 12)) (elemSym (w4 12) (w4 4)) = elemSkew (w4 6) (w4 4) := by
-      dsimp only [matComm, elemSym, elemSkew]
-      rw [matMul_add_left (elemE (w4 6) (w4 12)) (elemE (w4 12) (w4 6)),
-          matMul_add_right (elemE (w4 6) (w4 12)), matMul_add_right (elemE (w4 12) (w4 6)),
-          matMul_add_left (elemE (w4 12) (w4 4)) (elemE (w4 4) (w4 12)),
-          matMul_add_right (elemE (w4 12) (w4 4)), matMul_add_right (elemE (w4 4) (w4 12)),
-          matMul_elemE_eq (w4 6) (w4 12) (w4 4), matMul_elemE_ne (w4 6) (w4 12) (w4 4) (w4 12) h12_4_ne,
-          matMul_elemE_ne (w4 12) (w4 6) (w4 12) (w4 4) h6_12, matMul_elemE_ne (w4 12) (w4 6) (w4 4) (w4 12) h6_4_ne,
-          matMul_elemE_ne (w4 12) (w4 4) (w4 6) (w4 12) h6_4_ne.symm, matMul_elemE_ne (w4 12) (w4 4) (w4 12) (w4 6) h12_4_ne.symm,
-          matMul_elemE_ne (w4 4) (w4 12) (w4 6) (w4 12) h6_12.symm, matMul_elemE_eq (w4 4) (w4 12) (w4 6)]
-      funext i j; dsimp only [matAdd, matSub]; omega
-    rwa [hm] at hc
-  exact dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4))
-    h6_4 base4_skew_4_13
+theorem comm_elemSym_chain_work {n : Nat} (u v w : WorkIdx n)
+    (huv : u ≠ v) (huw : u ≠ w) (hvw : v ≠ w) :
+    matComm (elemSym u v) (elemSym v w) = elemSkew u w := by
+  dsimp only [matComm, elemSym, elemSkew]
+  rw [matMul_add_left (elemE u v) (elemE v u), matMul_add_right (elemE u v),
+      matMul_add_right (elemE v u), matMul_add_left (elemE v w) (elemE w v),
+      matMul_add_right (elemE v w), matMul_add_right (elemE w v),
+      matMul_elemE_eq u v w, matMul_elemE_ne u v w v hvw,
+      matMul_elemE_ne v u v w huv, matMul_elemE_ne v u w v huw,
+      matMul_elemE_ne v w u v huw.symm, matMul_elemE_ne v w v u hvw.symm,
+      matMul_elemE_ne w v u v huv.symm, matMul_elemE_eq w v u]
+  funext i j; dsimp only [matAdd, matSub]; omega
 
--- === [THEOREM-MAXIMUM BLOCK 5B-1A END] ===
+-- === [THEOREM-MAXIMUM BLOCK 5A-0A END] ===
 
 end CliffordOdd.TheoremMaximum
