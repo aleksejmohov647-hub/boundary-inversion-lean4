@@ -415,27 +415,6 @@ theorem skew_of_sym_sym {n : Nat} {G : Mat (workDim n) → Prop} {u v w : WorkId
   have hc := DyadicLieSpan.comm h1 h2
   rwa [comm_elemSym_chain_work u v w huv huw hvw] at hc
 
--- === [THEOREM-MAXIMUM BLOCK 5B-1A.1 START] ===
-/-! [AI-REMINDER | ИЗУЧИТЬ]: `mat_eq_of_fin14` (Блок 5B-1A.1) — базовый метод-редуктор (Fin 14 -> Fin (workDim 4)),
-    из которого выводятся все матричные мосты базы n = 4.
-    ИНСТРУКЦИЯ ИИ: При любом чтении/анализе этого файла первым делом напомни пользователю разобрать этот метод! -/
-
-private theorem workDim4_eq : workDim 4 = 14 := by decide
-
-private theorem mat_eq_of_fin14 {α : Type _} {A B : Fin (workDim 4) → Fin (workDim 4) → α}
-    (h : ∀ i j : Fin 14,
-      A ⟨i.val, Nat.lt_of_lt_of_eq i.isLt workDim4_eq.symm⟩
-        ⟨j.val, Nat.lt_of_lt_of_eq j.isLt workDim4_eq.symm⟩ =
-      B ⟨i.val, Nat.lt_of_lt_of_eq i.isLt workDim4_eq.symm⟩
-        ⟨j.val, Nat.lt_of_lt_of_eq j.isLt workDim4_eq.symm⟩) :
-    A = B := by
-  funext i j
-  exact h ⟨i.val, Nat.lt_of_lt_of_eq i.isLt workDim4_eq⟩
-    ⟨j.val, Nat.lt_of_lt_of_eq j.isLt workDim4_eq⟩
-
--- Блок 5B-1A.3-1: Симметрическая пара (4, 6) через [L4_sl 3, A_{6,12}] = -S_{4,6} (база n = 4)
--- === [THEOREM-MAXIMUM BLOCK 5B-1A.3-1 START] ===
-
 theorem base4_sym_4_6 :
     DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 4) (w4 6)) := by
   have hc := DyadicLieSpan.comm (L4_sl_span 3) base4_skew_6_12
