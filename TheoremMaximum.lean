@@ -465,6 +465,8 @@ theorem base4_skew_5_13 :
   have hS13_6 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 13) (w4 6)) :=
     sym_of_sym_skew (u := w4 13) (v := w4 5) (w := w4 6) (by decide) (by decide) (by decide)
       hS13_5 base4_skew_5_6
+  have hS6_13 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 6) (w4 13)) := by
+    rw [elemSym_comm]; exact hS13_6
   have h12_6 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 12) (w4 6) :=
     skew_of_sym_sym (u := w4 12) (v := w4 13) (w := w4 6) (by decide) (by decide) (by decide)
       base4_sym_12_13 hS13_6
