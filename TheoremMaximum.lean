@@ -386,21 +386,36 @@ theorem base4_skew_6_12 :
 
 -- === [THEOREM-MAXIMUM BLOCK 5A END] ===
 
--- Блок 5B: Замыкание компонент {0, 5, 6, 11, 12} к центру 13 (база n = 4)
--- === [THEOREM-MAXIMUM BLOCK 5B START] ===
+-- Блок 5B-1: Мост 6~13 и замыкание кластера {5, 6, 11, 12} к центру 13 (база n = 4)
+-- === [THEOREM-MAXIMUM BLOCK 5B-1 START] ===
 
 theorem base4_skew_6_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 13) := by
-  dsimp only [DyadicSkewReach]
-  have hc := DyadicLieSpan.comm (L4_sl_span 0) base4_sym_5_13
-  have h14 : ∀ (i j : Fin 14),
-      matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSym ⟨5, by decide⟩ ⟨13, by decide⟩) i j =
-      elemSkew ⟨6, by decide⟩ ⟨13, by decide⟩ i j := by decide
-  have hm : matComm (L4_sl 0) (elemSym (w4 5) (w4 13)) = elemSkew (w4 6) (w4 13) := by
-    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
-      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
-  rwa [hm] at hc
+  have h12_4 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 12) (w4 4)) :=
+    sym_of_sym_skew
+      (fun h => nomatch congrArg Fin.val h)
+      (fun h => nomatch congrArg Fin.val h)
+      (fun h => nomatch congrArg Fin.val h)
+      base4_sym_12_13 (skew_symm base4_skew_4_13)
+  have h12_6 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 12) (w4 6)) :=
+    sym_of_sym_skew
+      (fun h => nomatch congrArg Fin.val h)
+      (fun h => nomatch congrArg Fin.val h)
+      (fun h => nomatch congrArg Fin.val h)
+      base4_sym_12_13 (skew_symm base4_skew_6_12)
+  rw [elemSym_comm (w4 12) (w4 6)] at h12_6
+  have h6_4 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 4) := by
+    dsimp only [DyadicSkewReach]
+    have hc := DyadicLieSpan.comm h12_6 h12_4
+    have h14 : ∀ (i j : Fin 14),
+        matComm (elemSym ⟨6, by decide⟩ ⟨12, by decide⟩) (elemSym ⟨12, by decide⟩ ⟨4, by decide⟩) i j =
+        elemSkew ⟨6, by decide⟩ ⟨4, by decide⟩ i j := by decide
+    have hm : matComm (elemSym (w4 6) (w4 12)) (elemSym (w4 12) (w4 4)) = elemSkew (w4 6) (w4 4) := by
+      funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+      dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE, w4] at hij ⊢; exact hij
+    rwa [hm] at hc
+  exact dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4))
+    h6_4 base4_skew_4_13
 
 theorem base4_skew_5_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 5) (w4 13) :=
@@ -417,31 +432,6 @@ theorem base4_skew_11_13 :
   dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4))
     base4_skew_11_12 base4_skew_12_13
 
-theorem base4_skew_0_12 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 0) (w4 12) := by
-  have h12_2 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 12) (w4 2)) :=
-    sym_of_sym_skew
-      (fun h => Nat.noConfusion (congrArg Fin.val h))
-      (fun h => Nat.noConfusion (congrArg Fin.val h))
-      (fun h => Nat.noConfusion (congrArg Fin.val h))
-      base4_sym_12_13 (skew_symm base4_skew_2_13)
-  rw [elemSym_comm (w4 12) (w4 2)] at h12_2
-  dsimp only [DyadicSkewReach]
-  have hc := DyadicLieSpan.comm (L4_sl_span 1) h12_2
-  have h14 : ∀ (i j : Fin 14),
-      matComm (coreL15 14 (by decide) ⟨1, by decide⟩) (elemSym ⟨2, by decide⟩ ⟨12, by decide⟩) i j =
-      elemSkew ⟨0, by decide⟩ ⟨12, by decide⟩ i j := by decide
-  have hm : matComm (L4_sl 1) (elemSym (w4 2) (w4 12)) = elemSkew (w4 0) (w4 12) := by
-    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
-      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
-  rwa [hm] at hc
-
-theorem base4_skew_0_13 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 0) (w4 13) :=
-  dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4))
-    base4_skew_0_12 base4_skew_12_13
-
--- === [THEOREM-MAXIMUM BLOCK 5B END] ===
+-- === [THEOREM-MAXIMUM BLOCK 5B-1 END] ===
 
 end CliffordOdd.TheoremMaximum
