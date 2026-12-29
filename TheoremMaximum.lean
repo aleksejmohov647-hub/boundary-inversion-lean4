@@ -622,29 +622,25 @@ theorem base5_skew_13_14 :
 -- === [THEOREM-MAXIMUM BLOCK 9B END] ===
 -- ---------------------------------------------------------------------------
 -- ---------------------------------------------------------------------------
--- === [THEOREM-MAXIMUM BLOCK 9B START: Коррелят S_{13,29} и изоляция A_{13,14} (n = 5)] ===
-set_option maxHeartbeats 1200000 in
-theorem base5_sym_13_29 :
-    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 13) (w5 29)) := by
-  let T := matAdd (elemSkew (w5 5) (w5 6))
-    (matAdd (elemSkew (w5 13) (w5 14)) (elemSkew (w5 21) (w5 22)))
-  let T30 : Mat 30 := matAdd (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩)
-    (matAdd (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩) (elemSkew ⟨21, by decide⟩ ⟨22, by decide⟩))
-  have h1 := DyadicLieSpan.comm (L5_sl_span 4) base5_skew_triple_sum
-  have hm1 : matComm (L5_sl 4) T = elemSym (w5 14) (w5 29) := by
-    have h30 : ∀ (i j : Fin 30),
-        matComm (coreL30 ⟨4, by decide⟩) T30 i j = elemSym ⟨14, by decide⟩ ⟨29, by decide⟩ i j := by decide
-    funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [T, T30, matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
-      w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
-  rw [hm1] at h1
-  have h2 := DyadicLieSpan.comm base5_skew_triple_sum h1
-  have hm2 : matComm T (elemSym (w5 14) (w5 29)) = elemSym (w5 13) (w5 29) := by
-    have h30 : ∀ (i j : Fin 30),
-        matComm T30 (elemSym ⟨14, by decide⟩ ⟨29, by decide⟩) i j =
-        elemSym ⟨13, by decide⟩ ⟨29, by decide⟩ i j := by decide
-    funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [T, T30, matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE, w5] at hij ⊢; exact hij
-  rwa [hm2] at h2
+-- === [THEOREM-MAXIMUM BLOCK 9C-1 START: Разведка и вывод моста к A_{5,6} (n = 5)] ===
+def eval30 (M : Mat 30) (i j : Nat) : Int :=
+  if h : i < 30 ∧ j < 30 then M ⟨i, h.1⟩ ⟨j, h.2⟩ else 0
 
-    
+def nz30 (M : Mat 30) : List String :=
+  (List.range 30).flatMap fun i =>
+    (List.range 30).filterMap fun j =>
+      let v := eval30 M i j
+      if v == 0 then none else some s!"({i},{j}) = {v}"
+
+-- 1. Коммутаторы от уже доказанных base5_skew_13_14 (A_{13,14}) и base5_sym_13_29 (S_{13,29})
+#eval nz30 (matComm (coreL30 ⟨3, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩))
+#eval nz30 (matComm (coreL30 ⟨2, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩))
+#eval nz30 (matComm (coreL30 ⟨1, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩))
+#eval nz30 (matComm (coreL30 ⟨4, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩))
+
+-- 2. Выход на (5, 6) через L5_sl 3 и S_{13,29}
+#eval nz30 (matComm (coreL30 ⟨3, by decide⟩) (elemSym ⟨13, by decide⟩ ⟨29, by decide⟩))
+#eval nz30 (matComm (coreL30 ⟨4, by decide⟩)
+  (matComm (coreL30 ⟨3, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩)))
+-- === [THEOREM-MAXIMUM BLOCK 9C-1 END] ===
+-- ---------------------------------------------------------------------------
