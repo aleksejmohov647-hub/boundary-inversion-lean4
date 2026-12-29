@@ -466,3 +466,68 @@ theorem base4_skew_0_12 :
   rwa [hm] at hcomm
 
 -- === [THEOREM-MAXIMUM BLOCK 5B-1B END] ===
+-- ---------------------------------------------------------------------------
+-- === [THEOREM-MAXIMUM BLOCK 8 START: Звезда базы n = 4 — ход к вершине 5] ===
+
+-- 8-1. Ребро 6~13 через [L4_sl 3, S_{6,13}] = A_{6,13} и транзитивность 5 ~ 6 ~ 13
+theorem base4_skew_5_13 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 5) (w4 13) := by
+  have h6_13 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 13) := by
+    dsimp only [DyadicSkewReach]
+    have hc := DyadicLieSpan.comm (L4_sl_span 3) base4_sym_6_13
+    have h14 : ∀ (i j : Fin 14),
+        matComm (coreL15 14 (by decide) ⟨3, by decide⟩) (elemSym ⟨6, by decide⟩ ⟨13, by decide⟩) i j =
+        elemSkew ⟨6, by decide⟩ ⟨13, by decide⟩ i j := by decide
+    have hm : matComm (L4_sl 3) (elemSym (w4 6) (w4 13)) = elemSkew (w4 6) (w4 13) := by
+      funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+      dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
+        w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
+    rwa [hm] at hc
+  exact dyadic_reach_trans (compressedGen_nonempty (by decide) (slTwistCochain 4))
+    base4_skew_5_6 h6_13
+
+-- 8-2. Ходы k ~ 5 для каждого k, кроме 7, 8, 9, 10 (Блок 9)
+private theorem reach5_0 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 0) (w4 5) :=
+  dyadic_reach_trans (compressedGen_nonempty (by decide) (slTwistCochain 4))
+    base4_skew_0_12 (dyadic_reach_symm base4_skew_5_12)
+
+private theorem reach5_1 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 1) (w4 5) :=
+  dyadic_reach_trans (compressedGen_nonempty (by decide) (slTwistCochain 4))
+    base4_skew_1_13 (dyadic_reach_symm base4_skew_5_13)
+
+private theorem reach5_2 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 2) (w4 5) :=
+  dyadic_reach_trans (compressedGen_nonempty (by decide) (slTwistCochain 4))
+    base4_skew_2_13 (dyadic_reach_symm base4_skew_5_13)
+
+private theorem reach5_3 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 3) (w4 5) :=
+  dyadic_reach_trans (compressedGen_nonempty (by decide) (slTwistCochain 4))
+    base4_skew_3_13 (dyadic_reach_symm base4_skew_5_13)
+
+private theorem reach5_4 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 4) (w4 5) :=
+  dyadic_reach_trans (compressedGen_nonempty (by decide) (slTwistCochain 4))
+    base4_skew_4_13 (dyadic_reach_symm base4_skew_5_13)
+
+private theorem reach5_6 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 5) :=
+  dyadic_reach_symm base4_skew_5_6
+
+private theorem reach5_11 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 11) (w4 5) :=
+  dyadic_reach_trans (compressedGen_nonempty (by decide) (slTwistCochain 4))
+    base4_skew_11_12 (dyadic_reach_symm base4_skew_5_12)
+
+private theorem reach5_12 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 12) (w4 5) :=
+  dyadic_reach_symm base4_skew_5_12
+
+private theorem reach5_13 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 13) (w4 5) :=
+  dyadic_reach_symm base4_skew_5_13
+
+-- === [THEOREM-MAXIMUM BLOCK 8 END] ===
+-- ---------------------------------------------------------------------------
