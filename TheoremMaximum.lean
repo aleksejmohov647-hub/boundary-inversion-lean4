@@ -433,35 +433,30 @@ private theorem mat_eq_of_fin14 {α : Type _} {A B : Fin (workDim 4) → Fin (wo
   exact h ⟨i.val, Nat.lt_of_lt_of_eq i.isLt workDim4_eq⟩
     ⟨j.val, Nat.lt_of_lt_of_eq j.isLt workDim4_eq⟩
 
--- Блок 5B-1A.3-1: Базовый мост 6~13 через редуктор Fin 14 и S_{6,12} (база n = 4)
+-- Блок 5B-1A.3-1: Базовый мост 6~13 через [L4_sl 0, S_{12,13}] = -A_{11,13} и транзитивность (база n = 4)
 -- === [THEOREM-MAXIMUM BLOCK 5B-1A.3-1 START] ===
-
-@[reducible] def coreR15 (d : Nat) (_hd : d ≤ 15) (b : Fin 4) : Mat d :=
-  fun i j =>
-    if ((j.val + 1) ^^^ (1 <<< b.val)) = i.val + 1 then
-      slTwistCochain 4 ⟨j.val + 1, by have := j.isLt; omega⟩
-        ⟨1 <<< b.val, by rw [Nat.shiftLeft_eq, Nat.one_mul]; exact Nat.pow_lt_pow_right (by decide : 1 < 2) b.isLt⟩
-    else 0
 
 theorem base4_skew_6_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 13) := by
-  have hc := DyadicLieSpan.comm (R4_sl_span 0) base4_sym_6_13
+  have hc := DyadicLieSpan.comm (L4_sl_span 0) base4_sym_12_13
   have h14 : ∀ (i j : Fin 14),
-      matComm (coreR15 14 (by decide) ⟨0, by decide⟩) (elemSym ⟨6, by decide⟩ ⟨13, by decide⟩) i j =
-      matSub (elemSym ⟨6, by decide⟩ ⟨12, by decide⟩) (elemSym ⟨5, by decide⟩ ⟨13, by decide⟩) i j := by decide
-  have hm : matComm (R4_sl 0) (elemSym (w4 6) (w4 13)) =
-      matSub (elemSym (w4 6) (w4 12)) (elemSym (w4 5) (w4 13)) := by
+      matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSym ⟨12, by decide⟩ ⟨13, by decide⟩) i j =
+      matSmul (-1) (elemSkew ⟨11, by decide⟩ ⟨13, by decide⟩) i j := by decide
+  have hm : matComm (L4_sl 0) (elemSym (w4 12) (w4 13)) =
+      matSmul (-1) (elemSkew (w4 11) (w4 13)) := by
     funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, elemSym, matAdd, elemE,
-      w4, R4_sl, coreR15, compressedR, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
+    dsimp only [matComm, matSub, matMul, matSmul, elemSym, elemSkew, matAdd, elemE,
+      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
   rw [hm] at hc
-  have h6_12 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 6) (w4 12)) := by
-    have hsum := DyadicLieSpan.add hc base4_sym_5_13
-    have heq : matAdd (matSub (elemSym (w4 6) (w4 12)) (elemSym (w4 5) (w4 13)))
-        (elemSym (w4 5) (w4 13)) = elemSym (w4 6) (w4 12) := by
-      funext i j; dsimp only [matAdd, matSub]; omega
-    rwa [heq] at hsum
-  exact skew_of_sym_sym (by decide) (by decide) (by decide) h6_12 base4_sym_12_13
+  have h11_13 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 11) (w4 13) := by
+    dsimp only [DyadicSkewReach]
+    have hneg := DyadicLieSpan.smul (-1) hc
+    have hinv : matSmul (-1) (matSmul (-1) (elemSkew (w4 11) (w4 13))) = elemSkew (w4 11) (w4 13) := by
+      funext i j; dsimp only [matSmul]; omega
+    rwa [hinv] at hneg
+  have hne := compressedGen_nonempty (by decide) (slTwistCochain 4)
+  exact dyadic_reach_trans hne base4_skew_6_12
+    (dyadic_reach_trans hne (skew_symm base4_skew_11_12) h11_13)
 
 -- === [THEOREM-MAXIMUM BLOCK 5B-1A.3-1 END] ===
 end CliffordOdd.TheoremMaximum
