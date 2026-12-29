@@ -535,7 +535,7 @@ theorem base4_skew_10_6 :
 
 -- === [THEOREM-MAXIMUM BLOCK 8B END] ===
 -- ---------------------------------------------------------------------------
--- === [THEOREM-MAXIMUM BLOCK 9A START: Быстрое ядро Fin 30 и пара A_{5,6} + A_{21,22} (n = 5)] ===
+-- === [THEOREM-MAXIMUM BLOCK 9A START: Ядро Fin 30 и тройка A_{5,6} + A_{13,14} + A_{21,22} (n = 5)] ===
 def w5 (k : Nat) (hk : k < workDim 5 := by decide) : WorkIdx 5 := ⟨k, hk⟩
 
 def L5_sl (a : Fin 5) : Mat (workDim 5) := compressedL (slTwistCochain 5) a
@@ -544,37 +544,34 @@ def R5_sl (b : Fin 5) : Mat (workDim 5) := compressedR (slTwistCochain 5) b
 @[reducible] def coreL30 (a : Fin 5) : Mat 30 :=
   fun i j =>
     if ((1 <<< a.val) ^^^ (j.val + 1)) = i.val + 1 then
-      let x3 := (1 <<< a.val) &&& 7; let y3 := (j.val + 1) &&& 7
-      if (((x3 &&& 1) &&& (y3 &&& 1)) ^^^ ((x3 &&& 1) &&& ((y3 >>> 1) &&& 1) &&& ((y3 >>> 2) &&& 1))) = 1 then -1 else 1
+      slTwistCochain 5
+        ⟨1 <<< a.val, by rw [Nat.shiftLeft_eq, Nat.one_mul]; exact Nat.pow_lt_pow_right (by decide : 1 < 2) a.isLt⟩
+        ⟨j.val + 1, by have := j.isLt; omega⟩
     else 0
 
 @[reducible] def coreR30 (b : Fin 5) : Mat 30 :=
   fun i j =>
     if ((j.val + 1) ^^^ (1 <<< b.val)) = i.val + 1 then
-      let x3 := (j.val + 1) &&& 7; let y3 := (1 <<< b.val) &&& 7
-      if (((x3 &&& 1) &&& (y3 &&& 1)) ^^^ ((x3 &&& 1) &&& ((y3 >>> 1) &&& 1) &&& ((y3 >>> 2) &&& 1))) = 1 then -1 else 1
+      slTwistCochain 5
+        ⟨j.val + 1, by have := j.isLt; omega⟩
+        ⟨1 <<< b.val, by rw [Nat.shiftLeft_eq, Nat.one_mul]; exact Nat.pow_lt_pow_right (by decide : 1 < 2) b.isLt⟩
     else 0
 
-theorem L5_sl_span (a : Fin 5) :
-    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (L5_sl a) :=
-  DyadicLieSpan.of_gen (CompressedGen.left a)
-
-theorem base5_skew_pair_5_6_21_22 :
+theorem base5_skew_triple_0 :
     DyadicLieSpan (CompressedGen (slTwistCochain 5))
-      (matAdd (elemSkew (w5 5) (w5 6)) (elemSkew (w5 21) (w5 22))) := by
-  have hsub := DyadicLieSpan.add (L5_sl_span 0)
-    (DyadicLieSpan.smul (-1) (DyadicLieSpan.of_gen (CompressedGen.right 0)))
+      (matAdd (elemSkew (w5 5) (w5 6))
+        (matAdd (elemSkew (w5 13) (w5 14)) (elemSkew (w5 21) (w5 22)))) := by
+  have hsub := DyadicLieSpan.add (DyadicLieSpan.of_gen (CompressedGen.left (⟨0, by decide⟩ : Fin 5)))
+    (DyadicLieSpan.smul (-1) (DyadicLieSpan.of_gen (CompressedGen.right (⟨0, by decide⟩ : Fin 5))))
   have h30 : ∀ (i j : Fin 30),
       matAdd (coreL30 ⟨0, by decide⟩) (matSmul (-1) (coreR30 ⟨0, by decide⟩)) i j =
       matSmul 2 (matAdd (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩)
-                        (elemSkew ⟨21, by decide⟩ ⟨22, by decide⟩)) i j := by decide
-  have hm : matAdd (L5_sl 0) (matSmul (-1) (R5_sl 0)) =
-      matSmul 2 (matAdd (elemSkew (w5 5) (w5 6)) (elemSkew (w5 21) (w5 22))) := by
-    funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matAdd, matSmul, elemSkew, matSub, elemE, w5, L5_sl, R5_sl,
-      coreL30, coreR30, compressedL, compressedR, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢
-    exact hij
-  rw [hm] at hsub
-  exact DyadicLieSpan.div2 hsub
+        (matAdd (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩) (elemSkew ⟨21, by decide⟩ ⟨22, by decide⟩))) i j := by decide
+  have hm : matAdd (compressedL (slTwistCochain 5) ⟨0, by decide⟩)
+      (matSmul (-1) (compressedR (slTwistCochain 5) ⟨0, by decide⟩)) =
+      matSmul 2 (matAdd (elemSkew (w5 5) (w5 6))
+        (matAdd (elemSkew (w5 13) (w5 14)) (elemSkew (w5 21) (w5 22)))) := by
+    funext i j; exact h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+  rw [hm] at hsub; exact DyadicLieSpan.div2 hsub
 -- === [THEOREM-MAXIMUM BLOCK 9A END] ===
 -- ---------------------------------------------------------------------------
