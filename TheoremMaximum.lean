@@ -460,20 +460,15 @@ theorem base4_sym_4_5 :
 
 theorem base4_skew_5_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 5) (w4 13) := by
-  have hS13_5 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 13) (w4 5)) := by
-    rw [elemSym_comm]; exact base4_sym_5_13
-  have hS13_6 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 13) (w4 6)) :=
-    sym_of_sym_skew (u := w4 13) (v := w4 5) (w := w4 6) (by decide) (by decide) (by decide)
-      hS13_5 base4_skew_5_6
-  have hS6_13 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 6) (w4 13)) := by
-    rw [elemSym_comm]; exact hS13_6
-  have h12_6 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 12) (w4 6) :=
-    skew_of_sym_sym (u := w4 12) (v := w4 13) (w := w4 6) (by decide) (by decide) (by decide)
-      base4_sym_12_13 hS13_6
+  have hS13_6 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 13) (w4 6)) := by
+    rw [elemSym_comm]; exact base4_sym_6_13
+  have hS5_6 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 5) (w4 6)) := by
+    rw [elemSym_comm]
+    exact sym_of_sym_skew (u := w4 13) (v := w4 6) (w := w4 5) (by decide) (by decide) (by decide)
+      hS13_6 (skew_symm base4_skew_5_6)
   have hS5_12 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 5) (w4 12)) :=
     sym_of_sym_skew (u := w4 5) (v := w4 6) (w := w4 12) (by decide) (by decide) (by decide)
-      (sym_of_sym_skew (u := w4 5) (v := w4 13) (w := w4 6) (by decide) (by decide) (by decide)
-        base4_sym_5_13 base4_skew_5_6) (skew_symm h12_6)
+      hS5_6 (skew_symm base4_skew_6_12)
   exact skew_of_sym_sym (u := w4 5) (v := w4 12) (w := w4 13) (by decide) (by decide) (by decide)
     hS5_12 base4_sym_12_13
 
