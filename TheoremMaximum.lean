@@ -393,26 +393,34 @@ theorem base4_skew_6_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 13) := by
   have h12_4 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 12) (w4 4)) :=
     sym_of_sym_skew (u := w4 12) (v := w4 13) (w := w4 4)
-      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; contradiction)
-      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; contradiction)
-      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; contradiction)
+      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega)
+      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega)
+      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega)
       base4_sym_12_13 (skew_symm base4_skew_4_13)
   have h12_6 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 12) (w4 6)) :=
     sym_of_sym_skew (u := w4 12) (v := w4 13) (w := w4 6)
-      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; contradiction)
-      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; contradiction)
-      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; contradiction)
+      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega)
+      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega)
+      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega)
       base4_sym_12_13 (skew_symm base4_skew_6_12)
   rw [elemSym_comm (w4 12) (w4 6)] at h12_6
   have h6_4 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 4) := by
     dsimp only [DyadicSkewReach]
     have hc := DyadicLieSpan.comm h12_6 h12_4
-    have h14 : ∀ (i j : Fin 14),
-        matComm (elemSym ⟨6, by decide⟩ ⟨12, by decide⟩) (elemSym ⟨12, by decide⟩ ⟨4, by decide⟩) i j =
-        elemSkew ⟨6, by decide⟩ ⟨4, by decide⟩ i j := by decide
+    have h6_12 : w4 6 ≠ w4 12 := fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega
+    have h6_4_ne : w4 6 ≠ w4 4 := fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega
+    have h12_4_ne : w4 12 ≠ w4 4 := fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega
     have hm : matComm (elemSym (w4 6) (w4 12)) (elemSym (w4 12) (w4 4)) = elemSkew (w4 6) (w4 4) := by
-      funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-      dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE, w4] at hij ⊢; exact hij
+      dsimp only [matComm, elemSym, elemSkew]
+      rw [matMul_add_left (elemE (w4 6) (w4 12)) (elemE (w4 12) (w4 6)),
+          matMul_add_right (elemE (w4 6) (w4 12)), matMul_add_right (elemE (w4 12) (w4 6)),
+          matMul_add_left (elemE (w4 12) (w4 4)) (elemE (w4 4) (w4 12)),
+          matMul_add_right (elemE (w4 12) (w4 4)), matMul_add_right (elemE (w4 4) (w4 12)),
+          matMul_elemE_eq (w4 6) (w4 12) (w4 4), matMul_elemE_ne (w4 6) (w4 12) (w4 4) (w4 12) h12_4_ne,
+          matMul_elemE_ne (w4 12) (w4 6) (w4 12) (w4 4) h6_12, matMul_elemE_ne (w4 12) (w4 6) (w4 4) (w4 12) h6_4_ne,
+          matMul_elemE_ne (w4 12) (w4 4) (w4 6) (w4 12) h6_4_ne.symm, matMul_elemE_ne (w4 12) (w4 4) (w4 12) (w4 6) h12_4_ne.symm,
+          matMul_elemE_ne (w4 4) (w4 12) (w4 6) (w4 12) h6_12.symm, matMul_elemE_eq (w4 4) (w4 12) (w4 6)]
+      funext i j; dsimp only [matAdd, matSub]; omega
     rwa [hm] at hc
   exact dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4))
     h6_4 base4_skew_4_13
