@@ -455,7 +455,7 @@ theorem base4_sym_4_5 :
     funext i j; dsimp only [matSmul, matAdd, matSub]; omega
   rwa [heq] at hsub
 
--- Блок 5B-1A.3: Мосты 5~13 и 6~13 (алгебраический вывод из [S_{4,5}, A_{4,13}] = A_{5,13})
+-- Блок 5B-1A.3: Мосты 5~13 и 6~13 через [S_{5,4}, A_{4,13}] = A_{5,13} (база n = 4)
 -- === [THEOREM-MAXIMUM BLOCK 5B-1A.3 START] ===
 
 theorem base4_skew_5_13 :
@@ -472,3 +472,5 @@ theorem base4_skew_6_13 :
     (skew_symm base4_skew_5_6) base4_skew_5_13
 
 -- === [THEOREM-MAXIMUM BLOCK 5B-1A.3 END] ===
+
+end CliffordOdd.TheoremMaximum
