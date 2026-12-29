@@ -750,4 +750,95 @@ theorem base5_skew_21_22 :
     funext i j; dsimp only [matAdd, matSmul]; omega
   rwa [heq] at hsub
 -- === [THEOREM-MAXIMUM BLOCK 9C END] ===
+-- --------------------------------------------------------------------------
+-- ---------------------------------------------------------------------------
+-- === [THEOREM-MAXIMUM BLOCK 10A START: Вспомогательные коммутаторы и редукция по каскаду] ===
+
+private theorem matComm_elemDiag_elemSkew_disjoint {m : Nat} (a b c d : Fin m)
+    (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) :
+    matComm (elemDiag a b) (elemSkew c d) = fun _ _ => (0 : Int) := by
+  dsimp only [matComm, elemDiag, elemSkew]
+  rw [matMul_sub_left (elemE a a) (elemE b b) (matSub (elemE c d) (elemE d c)),
+      matMul_sub_right (elemE a a) (elemE c d) (elemE d c),
+      matMul_sub_right (elemE b b) (elemE c d) (elemE d c),
+      matMul_sub_left (elemE c d) (elemE d c) (matSub (elemE a a) (elemE b b)),
+      matMul_sub_right (elemE c d) (elemE a a) (elemE b b),
+      matMul_sub_right (elemE d c) (elemE a a) (elemE b b),
+      matMul_elemE_ne a a c d hac, matMul_elemE_ne a a d c had,
+      matMul_elemE_ne b b c d hbc, matMul_elemE_ne b b d c hbd,
+      matMul_elemE_ne c d a a had.symm, matMul_elemE_ne c d b b hbd.symm,
+      matMul_elemE_ne d c a a hac.symm, matMul_elemE_ne d c b b hbc.symm]
+  funext i j; dsimp only [matSub]; omega
+
+private theorem matComm_elemSym_elemDiag_self {m : Nat} (u v : Fin m) (huv : u ≠ v) :
+    matComm (elemSym u v) (elemDiag u v) = matSmul (-2) (elemSkew u v) := by
+  dsimp only [matComm, elemSym, elemDiag]
+  rw [matMul_add_left (elemE u v) (elemE v u) (matSub (elemE u u) (elemE v v)),
+      matMul_sub_right (elemE u v) (elemE u u) (elemE v v),
+      matMul_sub_right (elemE v u) (elemE u u) (elemE v v),
+      matMul_sub_left (elemE u u) (elemE v v) (matAdd (elemE u v) (elemE v u)),
+      matMul_add_right (elemE u u) (elemE u v) (elemE v u),
+      matMul_add_right (elemE v v) (elemE u v) (elemE v u),
+      matMul_elemE_ne u v u u huv.symm, matMul_elemE_eq u v v,
+      matMul_elemE_eq v u u, matMul_elemE_ne v u v v huv,
+      matMul_elemE_eq u u v, matMul_elemE_ne u u v u huv,
+      matMul_elemE_ne v v u v huv.symm, matMul_elemE_eq v v u]
+  funext i j; dsimp only [matAdd, matSub, matSmul, elemSkew]; omega
+
+private theorem matComm_elemDiag_elemSkew_self2 {m : Nat} (u v : Fin m) (huv : u ≠ v) :
+    matComm (elemDiag u v) (elemSkew u v) = matSmul 2 (elemSym u v) := by
+  dsimp only [matComm, elemDiag, elemSkew]
+  rw [matMul_sub_left (elemE u u) (elemE v v) (matSub (elemE u v) (elemE v u)),
+      matMul_sub_right (elemE u u) (elemE u v) (elemE v u),
+      matMul_sub_right (elemE v v) (elemE u v) (elemE v u),
+      matMul_sub_left (elemE u v) (elemE v u) (matSub (elemE u u) (elemE v v)),
+      matMul_sub_right (elemE u v) (elemE u u) (elemE v v),
+      matMul_sub_right (elemE v u) (elemE u u) (elemE v v),
+      matMul_elemE_eq u u v, matMul_elemE_ne u u v u huv,
+      matMul_elemE_ne v v u v huv.symm, matMul_elemE_eq v v u,
+      matMul_elemE_ne u v u u huv.symm, matMul_elemE_eq u v v,
+      matMul_elemE_eq v u u, matMul_elemE_ne v u v v huv]
+  funext i j; dsimp only [matAdd, matSub, matSmul, elemSym]; omega
+
+private theorem isolated_lower_skew_of_diag_pair (n : Nat) (hn : 4 ≤ n)
+    (u v : WorkIdx n) (huv : u ≠ v)
+    (hH : DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) (elemDiag (embedLower u) (embedLower v)))
+    (hpair : DyadicLieSpan (CompressedGen (slTwistCochain (n + 1)))
+      (matAdd (elemSkew (embedLower u) (embedLower v)) (elemSkew (embedUpper u) (embedUpper v)))) :
+    DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v) ∧
+    DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedUpper u) (embedUpper v) := by
+  have huv_low : embedLower u ≠ embedLower v := fun h => huv (embedLower_inj h)
+  have hc1 := DyadicLieSpan.comm hH hpair
+  have hlin : matComm (elemDiag (embedLower u) (embedLower v))
+      (matAdd (elemSkew (embedLower u) (embedLower v)) (elemSkew (embedUpper u) (embedUpper v))) =
+      matAdd (matComm (elemDiag (embedLower u) (embedLower v)) (elemSkew (embedLower u) (embedLower v)))
+             (matComm (elemDiag (embedLower u) (embedLower v)) (elemSkew (embedUpper u) (embedUpper v))) := by
+    dsimp only [matComm]; rw [matMul_add_right, matMul_add_left]
+    funext i j; dsimp only [matAdd, matSub]; omega
+  rw [hlin, matComm_elemDiag_elemSkew_self2 (embedLower u) (embedLower v) huv_low,
+      matComm_elemDiag_elemSkew_disjoint (embedLower u) (embedLower v) (embedUpper u) (embedUpper v)
+        (embedLower_ne_embedUpper u u) (embedLower_ne_embedUpper u v)
+        (embedLower_ne_embedUpper v u) (embedLower_ne_embedUpper v v)] at hc1
+  have hadd0 : matAdd (matSmul 2 (elemSym (embedLower u) (embedLower v))) (fun _ _ => (0 : Int)) =
+      matSmul 2 (elemSym (embedLower u) (embedLower v)) := by
+    funext i j; dsimp only [matAdd]; omega
+  rw [hadd0] at hc1
+  have hsym_low : DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) (elemSym (embedLower u) (embedLower v)) :=
+    DyadicLieSpan.div2 hc1
+  have hc2 := DyadicLieSpan.smul (-1) (DyadicLieSpan.comm hsym_low hH)
+  rw [matComm_elemSym_elemDiag_self (embedLower u) (embedLower v) huv_low] at hc2
+  have hpos : matSmul (-1) (matSmul (-2) (elemSkew (embedLower u) (embedLower v))) =
+      matSmul 2 (elemSkew (embedLower u) (embedLower v)) := by
+    funext i j; dsimp only [matSmul]; omega
+  rw [hpos] at hc2
+  have hsk_low : DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v) :=
+    DyadicLieSpan.div2 hc2
+  have hsub := DyadicLieSpan.add hpair (DyadicLieSpan.smul (-1) hsk_low)
+  have heq_up : matAdd (matAdd (elemSkew (embedLower u) (embedLower v)) (elemSkew (embedUpper u) (embedUpper v)))
+      (matSmul (-1) (elemSkew (embedLower u) (embedLower v))) =
+      elemSkew (embedUpper u) (embedUpper v) := by
+    funext i j; dsimp only [matAdd, matSmul]; omega
+  rw [heq_up] at hsub
+  exact ⟨hsk_low, hsub⟩
+-- === [THEOREM-MAXIMUM BLOCK 10A END] ===
 -- ---------------------------------------------------------------------------
