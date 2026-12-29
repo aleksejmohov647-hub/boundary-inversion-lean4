@@ -591,6 +591,7 @@ theorem base5_skew_triple_sum :
 -- === [THEOREM-MAXIMUM BLOCK 9A END] ===
 -- ---------------------------------------------------------------------------
 -- === [THEOREM-MAXIMUM BLOCK 9B START: Прямая изоляция ребра A_{13,14} (n = 5)] ===
+set_option maxHeartbeats 1200000 in
 theorem base5_skew_13_14 :
     DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 13) (w5 14) := by
   let T := matAdd (elemSkew (w5 5) (w5 6))
@@ -614,14 +615,31 @@ theorem base5_skew_13_14 :
     dsimp only [T, T30, matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE, w5] at hij ⊢; exact hij
   rw [hm2] at h2
   dsimp only [DyadicSkewReach]
-  have h3 := DyadicLieSpan.comm h2 h1
-  have hm3 : matComm (elemSym (w5 13) (w5 29)) (elemSym (w5 14) (w5 29)) =
-      elemSkew (w5 13) (w5 14) := by
-    have h30 : ∀ (i j : Fin 30),
-        matComm (elemSym ⟨13, by decide⟩ ⟨29, by decide⟩) (elemSym ⟨14, by decide⟩ ⟨29, by decide⟩) i j =
-        elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩ i j := by decide
-    funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE, w5] at hij ⊢; exact hij
-  rwa [hm3] at h3
+  have h1_sym : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 29) (w5 14)) := by
+    rw [elemSym_comm]; exact h1
+  exact comm_elemSym_chain_work (w5 13) (w5 29) (w5 14)
+    (by decide) (by decide) (by decide) h2 h1_sym
 -- === [THEOREM-MAXIMUM BLOCK 9B END] ===
 -- ---------------------------------------------------------------------------
+
+def eval30 (M : Mat 30) (i j : Nat) : Int :=
+  if h : i < 30 ∧ j < 30 then M ⟨i, h.1⟩ ⟨j, h.2⟩ else 0
+
+def nz30 (M : Mat 30) : List String :=
+  (List.range 30).flatMap fun i =>
+    (List.range 30).filterMap fun j =>
+      let v := eval30 M i j
+      if v == 0 then none else some s!"({i},{j}) = {v}"
+
+def T30' : Mat 30 := matAdd (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩)
+  (matAdd (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩)
+    (elemSkew ⟨21, by decide⟩ ⟨22, by decide⟩))
+
+-- Проверка шагов Блока 9B
+#eval nz30 (matComm (coreL30 ⟨4, by decide⟩) T30')
+#eval nz30 (matComm T30' (elemSym ⟨14, by decide⟩ ⟨29, by decide⟩))
+
+-- Разведка для Блока 9C (мост между A_{13,14}, S_{13,29} и ядром 0..13)
+#eval nz30 (matComm (coreL30 ⟨3, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩))
+#eval nz30 (matComm (coreL30 ⟨3, by decide⟩) (elemSym ⟨13, by decide⟩ ⟨29, by decide⟩))
+#eval nz30 (matComm (coreL30 ⟨0, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩))
