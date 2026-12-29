@@ -479,16 +479,15 @@ theorem base4_skew_6_13 :
       h3_6 (skew_symm base4_skew_5_6)
   have h4_6 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 4) (w4 6) := by
     dsimp only [DyadicSkewReach]
-    have hL0 := DyadicLieSpan.smul (-1)
-      (DyadicLieSpan.add (DyadicLieSpan.comm (L4_sl_span 0) base4_sym_4_5) h3_5)
+    have hL0 := DyadicLieSpan.add (DyadicLieSpan.comm (L4_sl_span 0) base4_sym_4_5) h3_5
     have h14 : ∀ (i j : Fin 14),
-        matSmul (-1) (matAdd (matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSym ⟨4, by decide⟩ ⟨5, by decide⟩))
-          (elemSym ⟨3, by decide⟩ ⟨5, by decide⟩)) i j =
+        matAdd (matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSym ⟨4, by decide⟩ ⟨5, by decide⟩))
+          (elemSym ⟨3, by decide⟩ ⟨5, by decide⟩) i j =
         elemSkew ⟨4, by decide⟩ ⟨6, by decide⟩ i j := by decide
-    have hm : matSmul (-1) (matAdd (matComm (L4_sl 0) (elemSym (w4 4) (w4 5))) (elemSym (w4 3) (w4 5))) =
+    have hm : matAdd (matComm (L4_sl 0) (elemSym (w4 4) (w4 5))) (elemSym (w4 3) (w4 5)) =
         elemSkew (w4 4) (w4 6) := by
       funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-      dsimp only [matComm, matSub, matMul, matSmul, elemSym, elemSkew, matAdd, elemE,
+      dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
         w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
     rwa [hm] at hL0
   exact dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4))
@@ -497,4 +496,3 @@ theorem base4_skew_6_13 :
 -- === [THEOREM-MAXIMUM BLOCK 5B-1A.3 END] ===
 
 end CliffordOdd.TheoremMaximum
-
