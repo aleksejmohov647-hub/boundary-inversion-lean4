@@ -621,33 +621,36 @@ theorem base5_skew_13_14 :
   rwa [comm_elemSym_chain_work (w5 13) (w5 29) (w5 14) (by decide) (by decide) (by decide)] at h3
 -- === [THEOREM-MAXIMUM BLOCK 9B END] ===
 -- ---------------------------------------------------------------------------
--- ---------------------------------------------------------------------------
+ -- ---------------------------------------------------------------------------
 -- === [THEOREM-MAXIMUM BLOCK 9C START: Пробойный мост 6~13 и изоляция A_{5,6}, A_{21,22} (n = 5)] ===
 set_option maxHeartbeats 1200000 in
-theorem base5_sym_13_29 :
-    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 13) (w5 29)) := by
-  let T := matAdd (elemSkew (w5 5) (w5 6))
-    (matAdd (elemSkew (w5 13) (w5 14)) (elemSkew (w5 21) (w5 22)))
-  let T30 : Mat 30 := matAdd (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩)
-    (matAdd (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩) (elemSkew ⟨21, by decide⟩ ⟨22, by decide⟩))
-  have h1 := DyadicLieSpan.comm (L5_sl_span 4) base5_skew_triple_sum
-  have hm1 : matComm (L5_sl 4) T = elemSym (w5 14) (w5 29) := by
+theorem base5_sym_6_13 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 6) (w5 13)) := by
+  have hd3 := DyadicLieSpan.comm (L5_sl_span 3) base5_skew_13_14
+  have hm_d3 : matComm (L5_sl 3) (elemSkew (w5 13) (w5 14)) =
+      matSub (elemSym (w5 5) (w5 14)) (elemSym (w5 6) (w5 13)) := by
     have h30 : ∀ (i j : Fin 30),
-        matComm (coreL30 ⟨4, by decide⟩) T30 i j = elemSym ⟨14, by decide⟩ ⟨29, by decide⟩ i j := by decide
+        matComm (coreL30 ⟨3, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩) i j =
+        matSub (elemSym ⟨5, by decide⟩ ⟨14, by decide⟩) (elemSym ⟨6, by decide⟩ ⟨13, by decide⟩) i j := by
+      decide
     funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [T, T30, matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
+    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
       w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
-  rw [hm1] at h1
-  have h2 := DyadicLieSpan.comm base5_skew_triple_sum h1
-  have hm2 : matComm T (elemSym (w5 14) (w5 29)) = elemSym (w5 13) (w5 29) := by
+  rw [hm_d3] at hd3
+  have hc := DyadicLieSpan.comm base5_sym_13_29 hd3
+  have hm : matComm (elemSym (w5 13) (w5 29))
+      (matSub (elemSym (w5 5) (w5 14)) (elemSym (w5 6) (w5 13))) =
+      elemSkew (w5 6) (w5 29) := by
     have h30 : ∀ (i j : Fin 30),
-        matComm T30 (elemSym ⟨14, by decide⟩ ⟨29, by decide⟩) i j =
-        elemSym ⟨13, by decide⟩ ⟨29, by decide⟩ i j := by decide
+        matComm (elemSym ⟨13, by decide⟩ ⟨29, by decide⟩)
+          (matSub (elemSym ⟨5, by decide⟩ ⟨14, by decide⟩) (elemSym ⟨6, by decide⟩ ⟨13, by decide⟩)) i j =
+        elemSkew ⟨6, by decide⟩ ⟨29, by decide⟩ i j := by decide
     funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [T, T30, matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE, w5] at hij ⊢; exact hij
-  rwa [hm2] at h2
+    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE, w5] at hij ⊢; exact hij
+  rw [hm] at hc
+  have hs13_6 := sym_of_sym_skew (by decide) (by decide) (by decide) base5_sym_13_29 (skew_symm hc)
+  rw [elemSym_comm]; exact hs13_6
 
-set_option maxHeartbeats 1200000 in
 theorem base5_sym_6_29 :
     DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 6) (w5 29)) := by
   have hd3 := DyadicLieSpan.comm (L5_sl_span 3) base5_skew_13_14
@@ -672,7 +675,8 @@ theorem base5_sym_6_29 :
     funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
     dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE, w5] at hij ⊢; exact hij
   rw [hm] at hc
-  exact sym_of_sym_skew (by decide) (by decide) (by decide) base5_sym_13_29 (skew_symm hc)
+  exact sym_of_sym_skew (by decide) (by decide) (by decide) base5_sym_6_13
+    (skew_of_sym_sym (by decide) (by decide) (by decide) base5_sym_6_13 base5_sym_13_29)
 
 theorem base5_skew_6_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 6) (w5 13) :=
@@ -694,29 +698,9 @@ theorem base5_skew_5_6 :
       w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
   rw [hm_d3] at hd3
   have hs6_14 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 6) (w5 14)) :=
-    sym_of_sym_skew (by decide) (by decide) (by decide)
-      (by rw [elemSym_comm]; exact base5_sym_6_29)
-      (by
-        have hs14_29 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 14) (w5 29)) := by
-          have hc := DyadicLieSpan.comm (L5_sl_span 4) base5_skew_triple_sum
-          have h30 : ∀ (i j : Fin 30),
-              matComm (coreL30 ⟨4, by decide⟩)
-                (matAdd (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩)
-                  (matAdd (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩) (elemSkew ⟨21, by decide⟩ ⟨22, by decide⟩))) i j =
-              elemSym ⟨14, by decide⟩ ⟨29, by decide⟩ i j := by decide
-          have hm : matComm (L5_sl 4)
-              (matAdd (elemSkew (w5 5) (w5 6))
-                (matAdd (elemSkew (w5 13) (w5 14)) (elemSkew (w5 21) (w5 22)))) =
-              elemSym (w5 14) (w5 29) := by
-            funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-            dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
-              w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
-          rw [hm] at hc; exact hc
-        exact skew_of_sym_sym (by decide) (by decide) (by decide) base5_sym_13_29
-          (by rw [elemSym_comm]; exact hs14_29))
-  have hs6_13 := sym_of_sym_skew (by decide) (by decide) (by decide) hs6_14 (skew_symm base5_skew_13_14)
+    sym_of_sym_skew (by decide) (by decide) (by decide) base5_sym_6_13 base5_skew_13_14
   have hs5_14 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 14)) := by
-    have hadd := DyadicLieSpan.add hd3 hs6_13
+    have hadd := DyadicLieSpan.add hd3 base5_sym_6_13
     have heq : matAdd (matSub (elemSym (w5 5) (w5 14)) (elemSym (w5 6) (w5 13)))
         (elemSym (w5 6) (w5 13)) = elemSym (w5 5) (w5 14) := by
       funext i j; dsimp only [matAdd, matSub]; omega
@@ -738,3 +722,48 @@ theorem base5_skew_21_22 :
   rwa [heq] at hsub
 -- === [THEOREM-MAXIMUM BLOCK 9C END] ===
 -- ---------------------------------------------------------------------------
+-- === [PROBE-9D START] ===
+def eval30 (M : Mat 30) (i j : Nat) : Int :=
+  if h : i < 30 ∧ j < 30 then M ⟨i, h.1⟩ ⟨j, h.2⟩ else 0
+def nz30 (M : Mat 30) : List String :=
+  (List.range 30).flatMap fun i =>
+    (List.range 30).filterMap fun j =>
+      let v := eval30 M i j
+      if v == 0 then none else some s!"({i},{j}) = {v}"
+
+-- P1: предсказание [L3, T] = S_{13,22} − S_{14,21}
+#eval ("P1 = " ++ toString (nz30 (matComm (coreL30 ⟨3, by decide⟩)
+  (matAdd (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩)
+    (matAdd (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩) (elemSkew ⟨21, by decide⟩ ⟨22, by decide⟩))))))
+-- P2: [A_{13,14}, S_{14,29}] — предсказание A_{13,29}
+#eval ("P2 = " ++ toString (nz30 (matComm (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩)
+  (elemSym ⟨14, by decide⟩ ⟨29, by decide⟩))))
+-- P3: [S_{13,22} − S_{14,21}, S_{13,29}] — предсказание A_{22,29}
+#eval ("P3 = " ++ toString (nz30 (matComm
+  (matSub (elemSym ⟨13, by decide⟩ ⟨22, by decide⟩)
+    (elemSym ⟨14, by decide⟩ ⟨21, by decide⟩))
+  (elemSym ⟨13, by decide⟩ ⟨29, by decide⟩))))
+-- === [PROBE-9D END] ===
+-- === [PROBE-9D START] ===
+def eval30 (M : Mat 30) (i j : Nat) : Int :=
+  if h : i < 30 ∧ j < 30 then M ⟨i, h.1⟩ ⟨j, h.2⟩ else 0
+def nz30 (M : Mat 30) : List String :=
+  (List.range 30).flatMap fun i =>
+    (List.range 30).filterMap fun j =>
+      let v := eval30 M i j
+      if v == 0 then none else some s!"({i},{j}) = {v}"
+
+-- P1: предсказание [L3, T] = S_{13,22} − S_{14,21}
+#eval ("P1 = " ++ toString (nz30 (matComm (coreL30 ⟨3, by decide⟩)
+  (matAdd (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩)
+    (matAdd (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩) (elemSkew ⟨21, by decide⟩ ⟨22, by decide⟩))))))
+-- P2: [A_{13,14}, S_{14,29}] — предсказание A_{13,29}
+#eval ("P2 = " ++ toString (nz30 (matComm (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩)
+  (elemSym ⟨14, by decide⟩ ⟨29, by decide⟩))))
+-- P3: [S_{13,22} − S_{14,21}, S_{13,29}] — предсказание A_{22,29}
+#eval ("P3 = " ++ toString (nz30 (matComm
+  (matSub (elemSym ⟨13, by decide⟩ ⟨22, by decide⟩)
+    (elemSym ⟨14, by decide⟩ ⟨21, by decide⟩))
+  (elemSym ⟨13, by decide⟩ ⟨29, by decide⟩))))
+-- === [PROBE-9D END] ===
+     
