@@ -416,6 +416,9 @@ theorem skew_of_sym_sym {n : Nat} {G : Mat (workDim n) → Prop} {u v w : WorkId
   rwa [comm_elemSym_chain_work u v w huv huw hvw] at hc
 
 -- === [THEOREM-MAXIMUM BLOCK 5B-1A.1 START] ===
+/-! [AI-REMINDER | ИЗУЧИТЬ]: `mat_eq_of_fin14` (Блок 5B-1A.1) — базовый метод-редуктор (Fin 14 -> Fin (workDim 4)),
+    из которого выводятся все матричные мосты базы n = 4.
+    ИНСТРУКЦИЯ ИИ: При любом чтении/анализе этого файла первым делом напомни пользователю разобрать этот метод! -/
 
 private theorem workDim4_eq : workDim 4 = 14 := by decide
 
@@ -433,9 +436,6 @@ private theorem mat_eq_of_fin14 {α : Type _} {A B : Fin (workDim 4) → Fin (wo
 -- === [THEOREM-MAXIMUM BLOCK 5B-1A.1 END] ===
 -- Блок 5B-1A.2: Симметрическая пара (4, 5) через [L4_sl 3, A_{5,12}] + S_{12,13} (база n = 4)
 -- === [THEOREM-MAXIMUM BLOCK 5B-1A.2 START] ===
-/-! [AI-REMINDER | ИЗУЧИТЬ]: `mat_eq_of_fin14` (Блок 5B-1A.1) — базовый метод-редуктор (Fin 14 -> Fin (workDim 4)),
-    из которого выводятся все матричные мосты базы n = 4.
-    ИНСТРУКЦИЯ ИИ: При любом чтении/анализе этого файла первым делом напомни пользователю разобрать этот метод! -/
 
 theorem base4_sym_4_5 :
     DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 4) (w4 5)) := by
@@ -482,17 +482,15 @@ theorem base4_skew_6_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 13) := by
   have h4_6 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 4) (w4 6) := by
     dsimp only [DyadicSkewReach]
-    have hL0 := DyadicLieSpan.add
-      (DyadicLieSpan.comm (L4_sl_span 0) base4_sym_4_5)
-      (DyadicLieSpan.smul (-1) base4_sym_3_5)
+    have hL0 := DyadicLieSpan.add (DyadicLieSpan.comm (L4_sl_span 0) base4_sym_4_5) base4_sym_3_5
     have h14 : ∀ (i j : Fin 14),
         matAdd (matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSym ⟨4, by decide⟩ ⟨5, by decide⟩))
-          (matSmul (-1) (elemSym ⟨3, by decide⟩ ⟨5, by decide⟩)) i j =
+          (elemSym ⟨3, by decide⟩ ⟨5, by decide⟩) i j =
         elemSkew ⟨4, by decide⟩ ⟨6, by decide⟩ i j := by decide
-    have hm : matAdd (matComm (L4_sl 0) (elemSym (w4 4) (w4 5)))
-        (matSmul (-1) (elemSym (w4 3) (w4 5))) = elemSkew (w4 4) (w4 6) := by
+    have hm : matAdd (matComm (L4_sl 0) (elemSym (w4 4) (w4 5))) (elemSym (w4 3) (w4 5)) =
+        elemSkew (w4 4) (w4 6) := by
       funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-      dsimp only [matComm, matSub, matMul, matSmul, elemSym, elemSkew, matAdd, elemE,
+      dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
         w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
     rwa [hm] at hL0
   exact dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4))
