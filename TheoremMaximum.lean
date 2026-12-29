@@ -417,5 +417,54 @@ theorem skew_of_sym_sym {n : Nat} {G : Mat (workDim n) → Prop} {u v w : WorkId
 
 -- === [THEOREM-MAXIMUM BLOCK 5A-0B END] ===
 
+-- Блок 5B-1: Замыкание кластера {5, 6, 11, 12} к центру 13 (база n = 4)
+-- === [THEOREM-MAXIMUM BLOCK 5B-1 START] ===
+
+theorem base4_skew_6_13 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 13) := by
+  have h12_4 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 12) (w4 4)) :=
+    sym_of_sym_skew (u := w4 12) (v := w4 13) (w := w4 4)
+      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega)
+      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega)
+      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega)
+      base4_sym_12_13 (skew_symm base4_skew_4_13)
+  rw [elemSym_comm (w4 12) (w4 4)] at h12_4
+  have h6_12 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 6) (w4 12)) := by
+    have hc := DyadicLieSpan.comm (L4_sl_span 1) h12_4
+    have h14 : ∀ (i j : Fin 14),
+        matComm (coreL15 14 (by decide) ⟨1, by decide⟩) (elemSym ⟨4, by decide⟩ ⟨12, by decide⟩) i j =
+        elemSym ⟨6, by decide⟩ ⟨12, by decide⟩ i j := by decide
+    have hm : matComm (L4_sl 1) (elemSym (w4 4) (w4 12)) = elemSym (w4 6) (w4 12) := by
+      funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+      dsimp only [matComm, matSub, matMul, elemSym, matAdd, elemE,
+        w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
+    rwa [hm] at hc
+  have h6_4 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 4) :=
+    skew_of_sym_sym (u := w4 6) (v := w4 12) (w := w4 4)
+      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega)
+      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega)
+      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega)
+      h6_12 h12_4
+  exact dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4))
+    h6_4 base4_skew_4_13
+
+theorem base4_skew_5_13 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 5) (w4 13) :=
+  dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4))
+    base4_skew_5_6 base4_skew_6_13
+
+theorem base4_skew_12_13 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 12) (w4 13) :=
+  dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4))
+    (skew_symm base4_skew_6_12) base4_skew_6_13
+
+theorem base4_skew_11_13 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 11) (w4 13) :=
+  dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4))
+    base4_skew_11_12 base4_skew_12_13
+
+-- === [THEOREM-MAXIMUM BLOCK 5B-1 END] ===
+
 end CliffordOdd.TheoremMaximum
+
 
