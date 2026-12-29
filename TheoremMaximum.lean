@@ -439,14 +439,13 @@ theorem base4_skew_6_13 :
       dsimp only [matComm, matSub, matMul, elemSym, matAdd, elemE,
         w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
     rwa [hm] at hc
-  have h6_4 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 4) :=
-    skew_of_sym_sym (u := w4 6) (v := w4 12) (w := w4 4)
+  have h6_13 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 13) :=
+    skew_of_sym_sym (u := w4 6) (v := w4 12) (w := w4 13)
       (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega)
       (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega)
       (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega)
-      h6_12 h12_4
-  exact dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4))
-    h6_4 base4_skew_4_13
+      h6_12 base4_sym_12_13
+  exact h6_13
 
 theorem base4_skew_5_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 5) (w4 13) :=
@@ -466,5 +465,3 @@ theorem base4_skew_11_13 :
 -- === [THEOREM-MAXIMUM BLOCK 5B-1 END] ===
 
 end CliffordOdd.TheoremMaximum
-
-
