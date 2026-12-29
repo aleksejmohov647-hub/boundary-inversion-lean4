@@ -415,31 +415,19 @@ theorem skew_of_sym_sym {n : Nat} {G : Mat (workDim n) → Prop} {u v w : WorkId
   have hc := DyadicLieSpan.comm h1 h2
   rwa [comm_elemSym_chain_work u v w huv huw hvw] at hc
 
--- Блок 5B-1A: Мост 6~13 через диагональ (6, 5) из [L4_sl 0, A_{5,6}] (база n = 4)
--- === [THEOREM-MAXIMUM BLOCK 5B-1A START] ===
+-- === [THEOREM-MAXIMUM BLOCK 5B-1A.1 START] ===
 
-theorem base4_skew_6_13 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 13) := by
-  have h6_5_diag : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemDiag (w4 6) (w4 5)) := by
-    have hc := DyadicLieSpan.comm (L4_sl_span 0) base4_skew_5_6
-    have h14 : ∀ (i j : Fin 14),
-        matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩) i j =
-        matSmul 2 (elemDiag ⟨6, by decide⟩ ⟨5, by decide⟩) i j := by decide
-    have hm : matComm (L4_sl 0) (elemSkew (w4 5) (w4 6)) = matSmul 2 (elemDiag (w4 6) (w4 5)) := by
-      funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-      dsimp only [matComm, matSub, matMul, matSmul, elemDiag, elemSkew, elemE,
-        w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
-    rw [hm] at hc; exact DyadicLieSpan.div2 hc
-  dsimp only [DyadicSkewReach]
-  have hc := DyadicLieSpan.comm h6_5_diag base4_sym_6_13
-  have h14 : ∀ (i j : Fin 14),
-      matComm (elemDiag ⟨6, by decide⟩ ⟨5, by decide⟩) (elemSym ⟨6, by decide⟩ ⟨13, by decide⟩) i j =
-      elemSkew ⟨6, by decide⟩ ⟨13, by decide⟩ i j := by decide
-  have hm : matComm (elemDiag (w4 6) (w4 5)) (elemSym (w4 6) (w4 13)) = elemSkew (w4 6) (w4 13) := by
-    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, elemDiag, elemSym, elemSkew, matAdd, elemE, w4] at hij ⊢; exact hij
-  rwa [hm] at hc
+private theorem workDim4_eq : workDim 4 = 14 := by decide
 
--- === [THEOREM-MAXIMUM BLOCK 5B-1A END] ===
+private theorem mat_eq_of_fin14 {α : Type _} {A B : Fin (workDim 4) → Fin (workDim 4) → α}
+    (h : ∀ i j : Fin 14,
+      A ⟨i.val, Nat.lt_of_lt_of_eq i.isLt workDim4_eq.symm⟩
+        ⟨j.val, Nat.lt_of_lt_of_eq j.isLt workDim4_eq.symm⟩ =
+      B ⟨i.val, Nat.lt_of_lt_of_eq i.isLt workDim4_eq.symm⟩
+        ⟨j.val, Nat.lt_of_lt_of_eq j.isLt workDim4_eq.symm⟩) :
+    A = B := by
+  funext i j
+  exact h ⟨i.val, Nat.lt_of_lt_of_eq i.isLt workDim4_eq⟩
+    ⟨j.val, Nat.lt_of_lt_of_eq j.isLt workDim4_eq⟩
 
-end CliffordOdd.TheoremMaximum
+-- === [THEOREM-MAXIMUM BLOCK 5B-1A.1 END] ===
