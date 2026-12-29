@@ -423,8 +423,9 @@ theorem skew_of_sym_sym {n : Nat} {G : Mat (workDim n) → Prop} {u v w : WorkId
 theorem base4_skew_6_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 13) := by
   dsimp only [DyadicSkewReach]
-  have hc := DyadicLieSpan.comm (R4_sl_span 0) base4_sym_5_13
-  have hm : matComm (R4_sl 0) (elemSym (w4 5) (w4 13)) = elemSkew (w4 6) (w4 13) := by
+  have hc := DyadicLieSpan.smul (-1) (DyadicLieSpan.comm (R4_sl_span 0) base4_sym_5_13)
+  have hm : matSmul (-1) (matComm (R4_sl 0) (elemSym (w4 5) (w4 13))) =
+      elemSkew (w4 6) (w4 13) := by
     funext i j; revert i j; decide
   rwa [hm] at hc
 
