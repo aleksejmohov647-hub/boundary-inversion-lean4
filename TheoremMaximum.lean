@@ -386,22 +386,22 @@ theorem base4_skew_6_12 :
 
 -- === [THEOREM-MAXIMUM BLOCK 5A END] ===
 
--- Блок 5B-1: Мост 6~13 и замыкание кластера {5, 6, 11, 12} к центру 13 (база n = 4)
--- === [THEOREM-MAXIMUM BLOCK 5B-1 START] ===
+-- Блок 5B-1A: Мост 6~13 через симметрические пары (12, 4) и (6, 12) (база n = 4)
+-- === [THEOREM-MAXIMUM BLOCK 5B-1A START] ===
 
 theorem base4_skew_6_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 13) := by
   have h12_4 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 12) (w4 4)) :=
-    sym_of_sym_skew
-      (fun h => nomatch congrArg Fin.val h)
-      (fun h => nomatch congrArg Fin.val h)
-      (fun h => nomatch congrArg Fin.val h)
+    sym_of_sym_skew (u := w4 12) (v := w4 13) (w := w4 4)
+      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; contradiction)
+      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; contradiction)
+      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; contradiction)
       base4_sym_12_13 (skew_symm base4_skew_4_13)
   have h12_6 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 12) (w4 6)) :=
-    sym_of_sym_skew
-      (fun h => nomatch congrArg Fin.val h)
-      (fun h => nomatch congrArg Fin.val h)
-      (fun h => nomatch congrArg Fin.val h)
+    sym_of_sym_skew (u := w4 12) (v := w4 13) (w := w4 6)
+      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; contradiction)
+      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; contradiction)
+      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; contradiction)
       base4_sym_12_13 (skew_symm base4_skew_6_12)
   rw [elemSym_comm (w4 12) (w4 6)] at h12_6
   have h6_4 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 4) := by
@@ -417,21 +417,6 @@ theorem base4_skew_6_13 :
   exact dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4))
     h6_4 base4_skew_4_13
 
-theorem base4_skew_5_13 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 5) (w4 13) :=
-  dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4))
-    base4_skew_5_6 base4_skew_6_13
-
-theorem base4_skew_12_13 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 12) (w4 13) :=
-  dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4))
-    (skew_symm base4_skew_6_12) base4_skew_6_13
-
-theorem base4_skew_11_13 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 11) (w4 13) :=
-  dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4))
-    base4_skew_11_12 base4_skew_12_13
-
--- === [THEOREM-MAXIMUM BLOCK 5B-1 END] ===
+-- === [THEOREM-MAXIMUM BLOCK 5B-1A END] ===
 
 end CliffordOdd.TheoremMaximum
