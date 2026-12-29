@@ -590,61 +590,53 @@ theorem base5_skew_triple_sum :
 
 -- === [THEOREM-MAXIMUM BLOCK 9A END] ===
 -- ---------------------------------------------------------------------------
--- === [THEOREM-MAXIMUM BLOCK 9B START: Изоляция одиночного ребра A_{13,14} (n = 5)] ===
-
-theorem base5_skew_13_14 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 13) (w5 14) := by
+-- === [THEOREM-MAXIMUM BLOCK 9B START: Выделение 3•S_{14,29} по шагам без таймаута (n = 5)] ===
+theorem base5_three_sym_14_29 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5))
+      (matSmul 3 (elemSym (w5 14) (w5 29))) := by
+  let T := matAdd (elemSkew (w5 5) (w5 6))
+    (matAdd (elemSkew (w5 13) (w5 14)) (elemSkew (w5 21) (w5 22)))
+  let T30 : Mat 30 := matAdd (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩)
+    (matAdd (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩) (elemSkew ⟨21, by decide⟩ ⟨22, by decide⟩))
+  let X1_30 : Mat 30 := matAdd (elemSym ⟨14, by decide⟩ ⟨29, by decide⟩)
+    (matSub (elemSym ⟨6, by decide⟩ ⟨21, by decide⟩) (elemSym ⟨5, by decide⟩ ⟨22, by decide⟩))
+  let X2_30 : Mat 30 := matSub (elemSym ⟨13, by decide⟩ ⟨29, by decide⟩)
+    (matSmul 2 (matSub (elemSym ⟨5, by decide⟩ ⟨21, by decide⟩) (elemSym ⟨6, by decide⟩ ⟨22, by decide⟩)))
+  let X3_30 : Mat 30 := matSub
+    (matSmul 4 (matSub (elemSym ⟨5, by decide⟩ ⟨22, by decide⟩) (elemSym ⟨6, by decide⟩ ⟨21, by decide⟩)))
+    (elemSym ⟨14, by decide⟩ ⟨29, by decide⟩)
   have h1 := DyadicLieSpan.comm (L5_sl_span 4) base5_skew_triple_sum
-  have h30_1 : ∀ (i j : Fin 30),
-      matComm (compressedL (slTwistCochain 5) ⟨4, by decide⟩)
-        (matAdd (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩)
-          (matAdd (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩)
-            (elemSkew ⟨21, by decide⟩ ⟨22, by decide⟩))) i j =
-      matAdd (elemSym ⟨14, by decide⟩ ⟨29, by decide⟩)
-        (matSub (elemSym ⟨6, by decide⟩ ⟨21, by decide⟩)
-          (elemSym ⟨5, by decide⟩ ⟨22, by decide⟩)) i j := by decide
-  have hm1 : matComm (L5_sl 4) (matAdd (elemSkew (w5 5) (w5 6))
-        (matAdd (elemSkew (w5 13) (w5 14)) (elemSkew (w5 21) (w5 22)))) =
-      matAdd (elemSym (w5 14) (w5 29))
-        (matSub (elemSym (w5 6) (w5 21)) (elemSym (w5 5) (w5 22))) := by
-    funext i j; exact h30_1 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+  have hm1 : matComm (L5_sl 4) T = matAdd (elemSym (w5 14) (w5 29))
+      (matSub (elemSym (w5 6) (w5 21)) (elemSym (w5 5) (w5 22))) := by
+    have h30 : ∀ (i j : Fin 30), matComm (coreL30 ⟨4, by decide⟩) T30 i j = X1_30 i j := by decide
+    funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [T, T30, X1_30, matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
+      w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
   rw [hm1] at h1
   have h2 := DyadicLieSpan.comm base5_skew_triple_sum h1
-  have h30_2 : ∀ (i j : Fin 30),
-      matComm (matAdd (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩)
-          (matAdd (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩)
-            (elemSkew ⟨21, by decide⟩ ⟨22, by decide⟩)))
-        (matAdd (elemSym ⟨14, by decide⟩ ⟨29, by decide⟩)
-          (matSub (elemSym ⟨6, by decide⟩ ⟨21, by decide⟩)
-            (elemSym ⟨5, by decide⟩ ⟨22, by decide⟩))) i j =
-      matAdd (elemSym ⟨13, by decide⟩ ⟨29, by decide⟩)
-        (matSmul 2 (matSub (elemSym ⟨5, by decide⟩ ⟨21, by decide⟩)
-          (elemSym ⟨6, by decide⟩ ⟨22, by decide⟩))) i j := by decide
-  have hm2 : matComm (matAdd (elemSkew (w5 5) (w5 6))
-        (matAdd (elemSkew (w5 13) (w5 14)) (elemSkew (w5 21) (w5 22))))
-      (matAdd (elemSym (w5 14) (w5 29))
-        (matSub (elemSym (w5 6) (w5 21)) (elemSym (w5 5) (w5 22)))) =
-      matAdd (elemSym (w5 13) (w5 29))
+  have hm2 : matComm T (matAdd (elemSym (w5 14) (w5 29))
+      (matSub (elemSym (w5 6) (w5 21)) (elemSym (w5 5) (w5 22)))) =
+      matSub (elemSym (w5 13) (w5 29))
         (matSmul 2 (matSub (elemSym (w5 5) (w5 21)) (elemSym (w5 6) (w5 22)))) := by
-    funext i j; exact h30_2 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    have h30 : ∀ (i j : Fin 30), matComm T30 X1_30 i j = X2_30 i j := by decide
+    funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [T, T30, X1_30, X2_30, matComm, matSub, matMul, matSmul, elemSym, elemSkew, matAdd, elemE, w5] at hij ⊢; exact hij
   rw [hm2] at h2
-  dsimp only [DyadicSkewReach]
-  have h3 := DyadicLieSpan.comm h2 h1
-  have h30_3 : ∀ (i j : Fin 30),
-      matComm (matAdd (elemSym ⟨13, by decide⟩ ⟨29, by decide⟩)
-          (matSmul 2 (matSub (elemSym ⟨5, by decide⟩ ⟨21, by decide⟩)
-            (elemSym ⟨6, by decide⟩ ⟨22, by decide⟩))))
-        (matAdd (elemSym ⟨14, by decide⟩ ⟨29, by decide⟩)
-          (matSub (elemSym ⟨6, by decide⟩ ⟨21, by decide⟩)
-            (elemSym ⟨5, by decide⟩ ⟨22, by decide⟩))) i j =
-      elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩ i j := by decide
-  have hm3 : matComm (matAdd (elemSym (w5 13) (w5 29))
-        (matSmul 2 (matSub (elemSym (w5 5) (w5 21)) (elemSym (w5 6) (w5 22)))))
-      (matAdd (elemSym (w5 14) (w5 29))
-        (matSub (elemSym (w5 6) (w5 21)) (elemSym (w5 5) (w5 22)))) =
-      elemSkew (w5 13) (w5 14) := by
-    funext i j; exact h30_3 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-  rwa [hm3] at h3
-
+  have h3 := DyadicLieSpan.comm base5_skew_triple_sum h2
+  have hm3 : matComm T (matSub (elemSym (w5 13) (w5 29))
+      (matSmul 2 (matSub (elemSym (w5 5) (w5 21)) (elemSym (w5 6) (w5 22))))) =
+      matSub (matSmul 4 (matSub (elemSym (w5 5) (w5 22)) (elemSym (w5 6) (w5 21))))
+        (elemSym (w5 14) (w5 29)) := by
+    have h30 : ∀ (i j : Fin 30), matComm T30 X2_30 i j = X3_30 i j := by decide
+    funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [T, T30, X2_30, X3_30, matComm, matSub, matMul, matSmul, elemSym, elemSkew, matAdd, elemE, w5] at hij ⊢; exact hij
+  rw [hm3] at h3
+  have hsum := DyadicLieSpan.add (DyadicLieSpan.smul 4 h1) h3
+  have hfin : matAdd (matSmul 4 (matAdd (elemSym (w5 14) (w5 29))
+      (matSub (elemSym (w5 6) (w5 21)) (elemSym (w5 5) (w5 22)))))
+      (matSub (matSmul 4 (matSub (elemSym (w5 5) (w5 22)) (elemSym (w5 6) (w5 21))))
+        (elemSym (w5 14) (w5 29))) = matSmul 3 (elemSym (w5 14) (w5 29)) := by
+    funext i j; dsimp only [matAdd, matSub, matSmul, elemSym, elemE]; omega
+  rwa [hfin] at hsum
 -- === [THEOREM-MAXIMUM BLOCK 9B END] ===
 -- ---------------------------------------------------------------------------
