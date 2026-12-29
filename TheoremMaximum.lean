@@ -455,17 +455,18 @@ theorem base4_sym_4_5 :
     funext i j; dsimp only [matSmul, matAdd, matSub]; omega
   rwa [heq] at hsub
 
--- Блок 5B-1A.3a: Диагональный оператор E_{6,6} - E_{5,5} из [L4_sl 0, A_{5,6}] (база n = 4)
+-- Блок 5B-1A.3a: Диагональный оператор E_{6,6} - E_{5,5} из -[L4_sl 0, A_{5,6}] (база n = 4)
 -- === [THEOREM-MAXIMUM BLOCK 5B-1A.3a START] ===
 
 theorem base4_diag_6_5 :
     DyadicLieSpan (CompressedGen (slTwistCochain 4))
       (matSub (elemE (w4 6) (w4 6)) (elemE (w4 5) (w4 5))) := by
-  have hc := DyadicLieSpan.comm (L4_sl_span 0) base4_skew_5_6
+  have hc := DyadicLieSpan.smul (-1) (DyadicLieSpan.comm (L4_sl_span 0) base4_skew_5_6)
   have h14 : ∀ (i j : Fin 14),
-      matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩) i j =
+      matSmul (-1) (matComm (coreL15 14 (by decide) ⟨0, by decide⟩)
+        (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩)) i j =
       matSmul 2 (matSub (elemE ⟨6, by decide⟩ ⟨6, by decide⟩) (elemE ⟨5, by decide⟩ ⟨5, by decide⟩)) i j := by decide
-  have hm : matComm (L4_sl 0) (elemSkew (w4 5) (w4 6)) =
+  have hm : matSmul (-1) (matComm (L4_sl 0) (elemSkew (w4 5) (w4 6))) =
       matSmul 2 (matSub (elemE (w4 6) (w4 6)) (elemE (w4 5) (w4 5))) := by
     refine mat_eq_of_fin14 fun i j => ?_
     have hij := h14 i j
