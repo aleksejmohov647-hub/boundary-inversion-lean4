@@ -492,3 +492,46 @@ theorem base4_skew_1_7 :
 
 -- === [THEOREM-MAXIMUM BLOCK 8A END] ===
 -- ---------------------------------------------------------------------------
+-- ---------------------------------------------------------------------------
+-- === [THEOREM-MAXIMUM BLOCK 8B START: Ветви 9~6 и 10~6 на базе n = 4] ===
+
+-- 8B-1. Симметрический элемент S_{9,13} через [L4_sl 3, A_{1,7}] = S_{9,7}
+theorem base4_sym_9_13 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 9) (w4 13)) := by
+  have h9_7 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 9) (w4 7)) := by
+    have hc := DyadicLieSpan.comm (L4_sl_span 3) base4_skew_1_7
+    have h14 : ∀ (i j : Fin 14),
+        matComm (coreL15 14 (by decide) ⟨3, by decide⟩) (elemSkew ⟨1, by decide⟩ ⟨7, by decide⟩) i j =
+        elemSym ⟨9, by decide⟩ ⟨7, by decide⟩ i j := by decide
+    have hm : matComm (L4_sl 3) (elemSkew (w4 1) (w4 7)) = elemSym (w4 9) (w4 7) := by
+      funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+      dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
+        w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
+    rwa [hm] at hc
+  have h9_1 := sym_of_sym_skew (by decide) (by decide) (by decide) h9_7 (skew_symm base4_skew_1_7)
+  exact sym_of_sym_skew (by decide) (by decide) (by decide) h9_1 base4_skew_1_13
+
+-- 8B-2. Ребро 9~6 через [S_{9,13}, S_{13,6}] = A_{9,6}
+theorem base4_skew_9_6 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 9) (w4 6) :=
+  skew_of_sym_sym (by decide) (by decide) (by decide) base4_sym_9_13
+    (by rw [elemSym_comm]; exact base4_sym_6_13)
+
+-- 8B-3. Ребро 10~6 через [L4_sl 0, S_{9,13}] = S_{10,13} и [S_{10,13}, S_{13,6}] = A_{10,6}
+theorem base4_skew_10_6 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 10) (w4 6) := by
+  have h10_13 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 10) (w4 13)) := by
+    have hc := DyadicLieSpan.comm (L4_sl_span 0) base4_sym_9_13
+    have h14 : ∀ (i j : Fin 14),
+        matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSym ⟨9, by decide⟩ ⟨13, by decide⟩) i j =
+        elemSym ⟨10, by decide⟩ ⟨13, by decide⟩ i j := by decide
+    have hm : matComm (L4_sl 0) (elemSym (w4 9) (w4 13)) = elemSym (w4 10) (w4 13) := by
+      funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+      dsimp only [matComm, matSub, matMul, elemSym, matAdd, elemE,
+        w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
+    rwa [hm] at hc
+  exact skew_of_sym_sym (by decide) (by decide) (by decide) h10_13
+    (by rw [elemSym_comm]; exact base4_sym_6_13)
+
+-- === [THEOREM-MAXIMUM BLOCK 8B END] ===
+-- ---------------------------------------------------------------------------
