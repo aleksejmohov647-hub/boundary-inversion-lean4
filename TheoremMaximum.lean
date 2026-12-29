@@ -431,27 +431,27 @@ private theorem mat_eq_of_fin14 {α : Type _} {A B : Fin (workDim 4) → Fin (wo
     ⟨j.val, Nat.lt_of_lt_of_eq j.isLt workDim4_eq⟩
 
 -- === [THEOREM-MAXIMUM BLOCK 5B-1A.1 END] ===
+-- Блок 5B-1A.2: Симметрическая пара (4, 5) через [L4_sl 3, A_{5,12}] + S_{12,13} (база n = 4)
 -- === [THEOREM-MAXIMUM BLOCK 5B-1A.2 START] ===
--- ЗАВИСИМОСТЬ: Выводится напрямую через мост редукции `mat_eq_of_fin14` (Блок 5B-1A.1),
---              опирается на генератор `L4_sl_span 0` и базовое ребро `base4_skew_5_6`.
--- ЗНАЧИМОСТЬ:  Порождает базисный диагональный переключатель `elemDiag (w4 6) (w4 5)` для n = 4.
---              Является обязательным промежуточным звеном для `base4_skew_6_13` (Блок 5B-1A.3)
---              и остальных мостов замыкания кластера {5, 6, 11, 12} к центру 13.
 
-theorem base4_diag_6_5 :
-    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemDiag (w4 6) (w4 5)) := by
-  have hc := DyadicLieSpan.comm (L4_sl_span 0) base4_skew_5_6
+theorem base4_sym_4_5 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 4) (w4 5)) := by
+  have hc := DyadicLieSpan.comm (L4_sl_span 3) base4_skew_5_12
   have h14 : ∀ (i j : Fin 14),
-      matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩) i j =
-      matSmul 2 (elemDiag ⟨6, by decide⟩ ⟨5, by decide⟩) i j := by decide
-  have hm : matComm (L4_sl 0) (elemSkew (w4 5) (w4 6)) =
-      matSmul 2 (elemDiag (w4 6) (w4 5)) := by
-    refine mat_eq_of_fin14 fun i j => ?_
-    have hij := h14 i j
-    dsimp only [matComm, matSub, matMul, matSmul, elemDiag, elemSkew, elemE,
-      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢
-    exact hij
+      matComm (coreL15 14 (by decide) ⟨3, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨12, by decide⟩) i j =
+      matSub (elemSym ⟨12, by decide⟩ ⟨13, by decide⟩) (elemSym ⟨4, by decide⟩ ⟨5, by decide⟩) i j := by decide
+  have hm : matComm (L4_sl 3) (elemSkew (w4 5) (w4 12)) =
+      matSub (elemSym (w4 12) (w4 13)) (elemSym (w4 4) (w4 5)) := by
+    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
+      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
   rw [hm] at hc
-  exact DyadicLieSpan.div2 hc
+  have hsub := DyadicLieSpan.smul (-1) (DyadicLieSpan.add hc (DyadicLieSpan.smul (-1) base4_sym_12_13))
+  have heq : matSmul (-1) (matAdd (matSub (elemSym (w4 12) (w4 13)) (elemSym (w4 4) (w4 5)))
+      (matSmul (-1) (elemSym (w4 12) (w4 13)))) = elemSym (w4 4) (w4 5) := by
+    funext i j; dsimp only [matSmul, matAdd, matSub]; omega
+  rwa [heq] at hsub
 
 -- === [THEOREM-MAXIMUM BLOCK 5B-1A.2 END] ===
+
+end CliffordOdd.TheoremMaximum
