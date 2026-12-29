@@ -552,15 +552,16 @@ theorem base4_skew_7_12 :
   have h10_12 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 10) (w4 12) :=
     dyadic_reach_trans (compressedGen_nonempty (by decide) (slTwistCochain 4))
       base4_skew_10_6 base4_skew_6_12
-  have hc := DyadicLieSpan.comm (DyadicLieSpan.comm (L4_sl_span 0) hS9_7) h10_12
+  have hc := DyadicLieSpan.smul (-1)
+    (DyadicLieSpan.comm (DyadicLieSpan.comm (L4_sl_span 0) hS9_7) h10_12)
   have h14 : ∀ (i j : Fin 14),
-      matComm (matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSym ⟨9, by decide⟩ ⟨7, by decide⟩))
-              (elemSkew ⟨10, by decide⟩ ⟨12, by decide⟩) i j =
+      matSmul (-1) (matComm (matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSym ⟨9, by decide⟩ ⟨7, by decide⟩))
+        (elemSkew ⟨10, by decide⟩ ⟨12, by decide⟩)) i j =
       elemSkew ⟨7, by decide⟩ ⟨12, by decide⟩ i j := by decide
-  have hm : matComm (matComm (L4_sl 0) (elemSym (w4 9) (w4 7))) (elemSkew (w4 10) (w4 12)) =
+  have hm : matSmul (-1) (matComm (matComm (L4_sl 0) (elemSym (w4 9) (w4 7))) (elemSkew (w4 10) (w4 12))) =
       elemSkew (w4 7) (w4 12) := by
     funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
+    dsimp only [matComm, matSub, matMul, matSmul, elemSym, elemSkew, matAdd, elemE,
       w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢
     exact hij
   rwa [hm] at hc
