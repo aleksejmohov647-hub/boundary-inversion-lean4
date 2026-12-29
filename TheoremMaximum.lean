@@ -455,26 +455,23 @@ theorem base4_sym_4_5 :
     funext i j; dsimp only [matSmul, matAdd, matSub]; omega
   rwa [heq] at hsub
 
--- Блок 5B-1A.3: Мосты 6~13 и 5~13 через [L_0, S_{5,13}] = A_{13,6} (база n = 4)
+
+-- Блок 5B-1A.3: Кососимметрические рёбра 5~13 и 6~13 (база n = 4)
 -- === [THEOREM-MAXIMUM BLOCK 5B-1A.3 START] ===
 
-theorem base4_skew_6_13 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 13) := by
-  have hc := DyadicLieSpan.comm (L4_sl_span 0) base4_sym_5_13
-  have h14 : ∀ (i j : Fin 14),
-      matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSym ⟨5, by decide⟩ ⟨13, by decide⟩) i j =
-      elemSkew ⟨13, by decide⟩ ⟨6, by decide⟩ i j := by decide
-  have hm : matComm (L4_sl 0) (elemSym (w4 5) (w4 13)) = elemSkew (w4 13) (w4 6) := by
-    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
-      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
-  rw [hm] at hc
-  exact skew_symm hc
-
 theorem base4_skew_5_13 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 5) (w4 13) :=
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 5) (w4 13) := by
+  have h12_13 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 12) (w4 13) := by
+    have h13_5 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 13) (w4 5)) := by
+      rw [elemSym_comm]; exact base4_sym_5_13
+    exact skew_of_sym_sym (by decide) (by decide) (by decide) base4_sym_12_13 h13_5
+  exact dyadic_reach_trans (compressedGen_nonempty (by decide) (slTwistCochain 4))
+    base4_skew_5_12 h12_13
+
+theorem base4_skew_6_13 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 13) :=
   dyadic_reach_trans (compressedGen_nonempty (by decide) (slTwistCochain 4))
-    base4_skew_5_6 base4_skew_6_13
+    (skew_symm base4_skew_5_6) base4_skew_5_13
 
 -- === [THEOREM-MAXIMUM BLOCK 5B-1A.3 END] ===
 
