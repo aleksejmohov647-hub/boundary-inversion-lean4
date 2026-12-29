@@ -621,3 +621,51 @@ theorem base5_skew_13_14 :
   rwa [comm_elemSym_chain_work (w5 13) (w5 29) (w5 14) (by decide) (by decide) (by decide)] at h3
 -- === [THEOREM-MAXIMUM BLOCK 9B END] ===
 -- ---------------------------------------------------------------------------
+-- ---------------------------------------------------------------------------
+-- === [THEOREM-MAXIMUM BLOCK 9B START: Коррелят S_{13,29} и изоляция A_{13,14} (n = 5)] ===
+set_option maxHeartbeats 1200000 in
+theorem base5_sym_13_29 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 13) (w5 29)) := by
+  let T := matAdd (elemSkew (w5 5) (w5 6))
+    (matAdd (elemSkew (w5 13) (w5 14)) (elemSkew (w5 21) (w5 22)))
+  let T30 : Mat 30 := matAdd (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩)
+    (matAdd (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩) (elemSkew ⟨21, by decide⟩ ⟨22, by decide⟩))
+  have h1 := DyadicLieSpan.comm (L5_sl_span 4) base5_skew_triple_sum
+  have hm1 : matComm (L5_sl 4) T = elemSym (w5 14) (w5 29) := by
+    have h30 : ∀ (i j : Fin 30),
+        matComm (coreL30 ⟨4, by decide⟩) T30 i j = elemSym ⟨14, by decide⟩ ⟨29, by decide⟩ i j := by decide
+    funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [T, T30, matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
+      w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
+  rw [hm1] at h1
+  have h2 := DyadicLieSpan.comm base5_skew_triple_sum h1
+  have hm2 : matComm T (elemSym (w5 14) (w5 29)) = elemSym (w5 13) (w5 29) := by
+    have h30 : ∀ (i j : Fin 30),
+        matComm T30 (elemSym ⟨14, by decide⟩ ⟨29, by decide⟩) i j =
+        elemSym ⟨13, by decide⟩ ⟨29, by decide⟩ i j := by decide
+    funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [T, T30, matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE, w5] at hij ⊢; exact hij
+  rwa [hm2] at h2
+
+theorem base5_skew_13_14 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 13) (w5 14) := by
+  let T := matAdd (elemSkew (w5 5) (w5 6))
+    (matAdd (elemSkew (w5 13) (w5 14)) (elemSkew (w5 21) (w5 22)))
+  let T30 : Mat 30 := matAdd (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩)
+    (matAdd (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩) (elemSkew ⟨21, by decide⟩ ⟨22, by decide⟩))
+  have h14_29 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 29) (w5 14)) := by
+    have hc := DyadicLieSpan.comm base5_skew_triple_sum base5_sym_13_29
+    have hm : matComm T (elemSym (w5 13) (w5 29)) = matSmul (-1) (elemSym (w5 29) (w5 14)) := by
+      have h30 : ∀ (i j : Fin 30),
+          matComm T30 (elemSym ⟨13, by decide⟩ ⟨29, by decide⟩) i j =
+          matSmul (-1) (elemSym ⟨29, by decide⟩ ⟨14, by decide⟩) i j := by decide
+      funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+      dsimp only [T, T30, matComm, matSub, matMul, matSmul, elemSym, elemSkew, matAdd, elemE, w5] at hij ⊢; exact hij
+    rw [hm] at hc
+    have hs := DyadicLieSpan.smul (-1) hc
+    have hinv : matSmul (-1) (matSmul (-1) (elemSym (w5 29) (w5 14))) = elemSym (w5 29) (w5 14) := by
+      funext i j; dsimp only [matSmul]; omega
+    rwa [hinv] at hs
+  exact skew_of_sym_sym (by decide) (by decide) (by decide) base5_sym_13_29 h14_29
+-- === [THEOREM-MAXIMUM BLOCK 9B END] ===
+-- ---------------------------------------------------------------------------
