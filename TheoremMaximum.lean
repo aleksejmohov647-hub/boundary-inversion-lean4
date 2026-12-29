@@ -800,7 +800,7 @@ private theorem matComm_elemDiag_elemSkew_self2 {m : Nat} (u v : Fin m) (huv : u
       matMul_elemE_eq v u u, matMul_elemE_ne v u v v huv]
   funext i j; dsimp only [matAdd, matSub, matSmul, elemSym]; omega
 
-private theorem isolated_lower_skew_of_diag_pair (n : Nat) (hn : 4 ≤ n)
+private theorem isolated_lower_skew_of_diag_pair (n : Nat) (_hn : 4 ≤ n)
     (u v : WorkIdx n) (huv : u ≠ v)
     (hH : DyadicLieSpan (CompressedGen (slTwistCochain (n + 1))) (elemDiag (embedLower u) (embedLower v)))
     (hpair : DyadicLieSpan (CompressedGen (slTwistCochain (n + 1)))
@@ -842,3 +842,4 @@ private theorem isolated_lower_skew_of_diag_pair (n : Nat) (hn : 4 ≤ n)
   exact ⟨hsk_low, hsub⟩
 -- === [THEOREM-MAXIMUM BLOCK 10A END] ===
 -- ---------------------------------------------------------------------------
+  
