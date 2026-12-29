@@ -455,30 +455,17 @@ theorem base4_sym_4_5 :
     funext i j; dsimp only [matSmul, matAdd, matSub]; omega
   rwa [heq] at hsub
 
-
 -- Блок 5B-1A.3: Кососимметрические рёбра 5~13 и 6~13 (база n = 4)
 -- === [THEOREM-MAXIMUM BLOCK 5B-1A.3 START] ===
 
 theorem base4_skew_5_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 5) (w4 13) := by
-  have hS13_5 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 13) (w4 5)) := by
-    rw [elemSym_comm]; exact base4_sym_5_13
-  have hS13_12 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 13) (w4 12)) := by
-    rw [elemSym_comm]; exact base4_sym_12_13
-  have h12_5 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 12) (w4 5) :=
-    skew_of_sym_sym (u := w4 12) (v := w4 13) (w := w4 5) (by decide) (by decide) (by decide)
-      base4_sym_12_13 hS13_5
-  have hS13_5' : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 13) (w4 5)) :=
-    sym_of_sym_skew (u := w4 13) (v := w4 12) (w := w4 5) (by decide) (by decide) (by decide)
-      hS13_12 h12_5
-  have hS5_12 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 5) (w4 12)) :=
-    sym_of_sym_skew (u := w4 5) (v := w4 13) (w := w4 12) (by decide) (by decide) (by decide)
-      base4_sym_5_13 (skew_symm (skew_of_sym_sym (u := w4 12) (v := w4 5) (w := w4 13)
-        (by decide) (by decide) (by decide)
-        (sym_of_sym_skew (u := w4 12) (v := w4 13) (w := w4 5) (by decide) (by decide) (by decide)
-          base4_sym_12_13 (skew_symm h12_5)) base4_sym_5_13))
-  exact skew_of_sym_sym (u := w4 5) (v := w4 12) (w := w4 13) (by decide) (by decide) (by decide)
-    hS5_12 base4_sym_12_13
+  have h12_13 : DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 12) (w4 13) := by
+    have h13_5 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 13) (w4 5)) := by
+      rw [elemSym_comm]; exact base4_sym_5_13
+    exact skew_of_sym_sym (by decide) (by decide) (by decide) base4_sym_12_13 h13_5
+  exact dyadic_reach_trans (compressedGen_nonempty (by decide) (slTwistCochain 4))
+    base4_skew_5_12 h12_13
 
 theorem base4_skew_6_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 13) :=
