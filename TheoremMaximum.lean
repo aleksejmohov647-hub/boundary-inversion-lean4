@@ -535,3 +535,41 @@ theorem base4_skew_10_6 :
 
 -- === [THEOREM-MAXIMUM BLOCK 8B END] ===
 -- ---------------------------------------------------------------------------
+-- ---------------------------------------------------------------------------
+-- === [THEOREM-MAXIMUM BLOCK 8C START: Ветвь 8~13 на базе n = 4] ===
+
+-- 8C-1. Симметрический элемент S_{0,13} и ребро 0~5 по транзитивности 0 ~ 12 ~ 5
+theorem base4_skew_0_5 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 0) (w4 5) :=
+  dyadic_reach_trans (compressedGen_nonempty (by decide) (slTwistCochain 4))
+    base4_skew_0_12 (dyadic_reach_symm base4_skew_5_12)
+
+theorem base4_sym_0_13 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 0) (w4 13)) := by
+  have h13_12 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 13) (w4 12)) := by
+    rw [elemSym_comm]; exact base4_sym_12_13
+  have h13_0 := sym_of_sym_skew (by decide) (by decide) (by decide)
+    h13_12 (skew_symm base4_skew_0_12)
+  rw [elemSym_comm]; exact h13_0
+
+-- 8C-2. Ребро 8~13 через [L4_sl 3, S_{0,13}] = A_{8,13} + A_{0,5} вычитанием A_{0,5}
+theorem base4_skew_8_13 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 8) (w4 13) := by
+  have hc := DyadicLieSpan.comm (L4_sl_span 3) base4_sym_0_13
+  have h14 : ∀ (i j : Fin 14),
+      matComm (coreL15 14 (by decide) ⟨3, by decide⟩) (elemSym ⟨0, by decide⟩ ⟨13, by decide⟩) i j =
+      matAdd (elemSkew ⟨8, by decide⟩ ⟨13, by decide⟩) (elemSkew ⟨0, by decide⟩ ⟨5, by decide⟩) i j := by decide
+  have hm : matComm (L4_sl 3) (elemSym (w4 0) (w4 13)) =
+      matAdd (elemSkew (w4 8) (w4 13)) (elemSkew (w4 0) (w4 5)) := by
+    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
+      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
+  rw [hm] at hc
+  have hsub := DyadicLieSpan.add hc (skew_symm base4_skew_0_5)
+  have heq : matAdd (matAdd (elemSkew (w4 8) (w4 13)) (elemSkew (w4 0) (w4 5)))
+      (elemSkew (w4 5) (w4 0)) = elemSkew (w4 8) (w4 13) := by
+    funext i j; dsimp only [matAdd, elemSkew, matSub]; omega
+  dsimp only [DyadicSkewReach]; rwa [heq] at hsub
+
+-- === [THEOREM-MAXIMUM BLOCK 8C END] ===
+-- ---------------------------------------------------------------------------
