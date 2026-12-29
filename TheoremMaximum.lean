@@ -415,22 +415,37 @@ theorem skew_of_sym_sym {n : Nat} {G : Mat (workDim n) → Prop} {u v w : WorkId
   have hc := DyadicLieSpan.comm h1 h2
   rwa [comm_elemSym_chain_work u v w huv huw hvw] at hc
 
--- === [THEOREM-MAXIMUM BLOCK 5A-0B END] ===
-
--- Блок 5B-1A: Мост 6~13 через левый сдвиг L4_sl 0 на S_{5,13} (база n = 4)
+-- Блок 5B-1A: Мост 6~13 через картановскую диагональ (3, 13) (база n = 4)
 -- === [THEOREM-MAXIMUM BLOCK 5B-1A START] ===
 
 theorem base4_skew_6_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 13) := by
+  have h3_13_sym : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 3) (w4 13)) := by
+    have hc := DyadicLieSpan.smul (-1) (DyadicLieSpan.comm (L4_sl_span 0) base4_skew_4_13)
+    have h14 : ∀ (i j : Fin 14),
+        matSmul (-1) (matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSkew ⟨4, by decide⟩ ⟨13, by decide⟩)) i j =
+        elemSym ⟨3, by decide⟩ ⟨13, by decide⟩ i j := by decide
+    have hm : matSmul (-1) (matComm (L4_sl 0) (elemSkew (w4 4) (w4 13))) = elemSym (w4 3) (w4 13) := by
+      funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+      dsimp only [matComm, matSub, matMul, matSmul, elemSym, elemSkew, matAdd, elemE,
+        w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
+    rwa [hm] at hc
+  have h3_13_diag : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemDiag (w4 3) (w4 13)) := by
+    have hc := DyadicLieSpan.smul (-1) (DyadicLieSpan.comm h3_13_sym base4_skew_3_13)
+    rw [comm_elemSym_elemSkew_diag (w4 3) (w4 13)
+      (fun h => by have hv := congrArg Fin.val h; dsimp only [w4] at hv; omega)] at hc
+    have hpos : matSmul (-1) (matSmul (-2) (elemDiag (w4 3) (w4 13))) =
+        matSmul 2 (elemDiag (w4 3) (w4 13)) := by funext i j; dsimp only [matSmul]; omega
+    rw [hpos] at hc; exact DyadicLieSpan.div2 hc
   dsimp only [DyadicSkewReach]
-  have hc := DyadicLieSpan.comm (L4_sl_span 0) base4_sym_5_13
+  have hc := DyadicLieSpan.smul (-1) (DyadicLieSpan.comm h3_13_diag base4_sym_6_13)
   have h14 : ∀ (i j : Fin 14),
-      matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSym ⟨5, by decide⟩ ⟨13, by decide⟩) i j =
+      matSmul (-1) (matComm (elemDiag ⟨3, by decide⟩ ⟨13, by decide⟩) (elemSym ⟨6, by decide⟩ ⟨13, by decide⟩)) i j =
       elemSkew ⟨6, by decide⟩ ⟨13, by decide⟩ i j := by decide
-  have hm : matComm (L4_sl 0) (elemSym (w4 5) (w4 13)) = elemSkew (w4 6) (w4 13) := by
+  have hm : matSmul (-1) (matComm (elemDiag (w4 3) (w4 13)) (elemSym (w4 6) (w4 13))) =
+      elemSkew (w4 6) (w4 13) := by
     funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
-      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
+    dsimp only [matComm, matSub, matMul, matSmul, elemDiag, elemSym, elemSkew, matAdd, elemE, w4] at hij ⊢; exact hij
   rwa [hm] at hc
 
 -- === [THEOREM-MAXIMUM BLOCK 5B-1A END] ===
