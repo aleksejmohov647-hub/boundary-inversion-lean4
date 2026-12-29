@@ -453,21 +453,22 @@ theorem base4_sym_4_6 :
     funext i j; dsimp only [matSmul]; omega
   rwa [hinv] at hneg
 
--- Блок 5B-1A.3-2a: Картановский тор H_{11,12} из замкнутой пары {11, 12} в L4_sl 0 (база n = 4)
--- === [THEOREM-MAXIMUM BLOCK 5B-1A.3-2A START] ===
+-- === [THEOREM-MAXIMUM BLOCK 5B-1B START: Алгебраические мосты 0~12, 5~13, 6~13 (база n = 4)] ===
 
-theorem base4_diag_11_12 :
-    DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemDiag (w4 11) (w4 12)) := by
-  have hc := DyadicLieSpan.comm (L4_sl_span 0) base4_skew_11_12
-  have hm : matComm (L4_sl 0) (elemSkew (w4 11) (w4 12)) =
-      matSmul 2 (elemDiag (w4 11) (w4 12)) := by
-    apply mat_eq_of_fin14
-    intro i j
-    dsimp only [matComm, matSub, matMul, matSmul, elemSkew, elemDiag, matAdd, elemE,
-      w4, L4_sl, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain]
-    revert i j; decide
-  rw [hm] at hc
-  exact DyadicLieSpan.div2 hc
+theorem base4_skew_0_12 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 0) (w4 12) := by
+  have hS2_12 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 2) (w4 12)) :=
+    sym_of_sym_skew (by decide) (by decide) (by decide)
+      (by rw [elemSym_comm]; exact base4_sym_12_13) (skew_symm base4_skew_2_13)
+  dsimp only [DyadicSkewReach]
+  have hc := DyadicLieSpan.comm (L4_sl_span 1) hS2_12
+  have h14 : ∀ (i j : Fin 14),
+      matComm (coreL15 14 (by decide) ⟨1, by decide⟩) (elemSym ⟨2, by decide⟩ ⟨12, by decide⟩) i j =
+      elemSkew ⟨0, by decide⟩ ⟨12, by decide⟩ i j := by decide
+  have hm : matComm (L4_sl 1) (elemSym (w4 2) (w4 12)) = elemSkew (w4 0) (w4 12) := by
+    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
+      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
+  rwa [hm] at hc
 
--- === [THEOREM-MAXIMUM BLOCK 5B-1A.3-2A END] ===
-end CliffordOdd.TheoremMaximum
+-- === [THEOREM-MAXIMUM BLOCK 5B-1B END] ===
