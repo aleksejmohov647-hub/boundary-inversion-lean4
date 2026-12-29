@@ -386,23 +386,29 @@ theorem base4_skew_6_12 :
 
 -- === [THEOREM-MAXIMUM BLOCK 5A END] ===
 
--- Блок 5B: Замыкание компонент {0, 11, 12} к центру 13 (база n = 4)
+-- Блок 5B: Замыкание компонент {0, 6, 11, 12} к центру 13 (база n = 4)
 -- === [THEOREM-MAXIMUM BLOCK 5B START] ===
+
+theorem base4_skew_6_13 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 6) (w4 13) :=
+  dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4))
+    (dyadic_reach_symm base4_skew_5_6) base4_skew_5_13
 
 theorem base4_skew_12_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 12) (w4 13) :=
-  dyadic_reach_trans (compressedGen_nonempty (by decide) (slTwistCochain 4))
+  dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4))
     (dyadic_reach_symm base4_skew_6_12) base4_skew_6_13
 
 theorem base4_skew_11_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 11) (w4 13) :=
-  dyadic_reach_trans (compressedGen_nonempty (by decide) (slTwistCochain 4))
+  dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4))
     base4_skew_11_12 base4_skew_12_13
 
 theorem base4_skew_0_12 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 0) (w4 12) := by
-  have h12_2 := sym_of_sym_skew (by intro h; cases h) (by intro h; cases h) (by intro h; cases h)
-    base4_sym_12_13 (dyadic_reach_symm base4_skew_2_13)
+  have h12_2 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 12) (w4 2)) :=
+    sym_of_sym_skew (by intro h; cases h) (by intro h; cases h) (by intro h; cases h)
+      base4_sym_12_13 (dyadic_reach_symm base4_skew_2_13)
   rw [elemSym_comm] at h12_2
   dsimp only [DyadicSkewReach]
   have hc := DyadicLieSpan.comm (L4_sl_span 1) h12_2
@@ -417,7 +423,7 @@ theorem base4_skew_0_12 :
 
 theorem base4_skew_0_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 0) (w4 13) :=
-  dyadic_reach_trans (compressedGen_nonempty (by decide) (slTwistCochain 4))
+  dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4))
     base4_skew_0_12 base4_skew_12_13
 
 -- === [THEOREM-MAXIMUM BLOCK 5B END] ===
