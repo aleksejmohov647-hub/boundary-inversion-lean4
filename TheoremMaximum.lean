@@ -617,29 +617,7 @@ theorem base5_skew_13_14 :
   dsimp only [DyadicSkewReach]
   have h1_sym : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 29) (w5 14)) := by
     rw [elemSym_comm]; exact h1
-  exact comm_elemSym_chain_work (w5 13) (w5 29) (w5 14)
-    (by decide) (by decide) (by decide) h2 h1_sym
+  have h3 := DyadicLieSpan.comm h2 h1_sym
+  rwa [comm_elemSym_chain_work (w5 13) (w5 29) (w5 14) (by decide) (by decide) (by decide)] at h3
 -- === [THEOREM-MAXIMUM BLOCK 9B END] ===
 -- ---------------------------------------------------------------------------
-
-def eval30 (M : Mat 30) (i j : Nat) : Int :=
-  if h : i < 30 ∧ j < 30 then M ⟨i, h.1⟩ ⟨j, h.2⟩ else 0
-
-def nz30 (M : Mat 30) : List String :=
-  (List.range 30).flatMap fun i =>
-    (List.range 30).filterMap fun j =>
-      let v := eval30 M i j
-      if v == 0 then none else some s!"({i},{j}) = {v}"
-
-def T30' : Mat 30 := matAdd (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩)
-  (matAdd (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩)
-    (elemSkew ⟨21, by decide⟩ ⟨22, by decide⟩))
-
--- Проверка шагов Блока 9B
-#eval nz30 (matComm (coreL30 ⟨4, by decide⟩) T30')
-#eval nz30 (matComm T30' (elemSym ⟨14, by decide⟩ ⟨29, by decide⟩))
-
--- Разведка для Блока 9C (мост между A_{13,14}, S_{13,29} и ядром 0..13)
-#eval nz30 (matComm (coreL30 ⟨3, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩))
-#eval nz30 (matComm (coreL30 ⟨3, by decide⟩) (elemSym ⟨13, by decide⟩ ⟨29, by decide⟩))
-#eval nz30 (matComm (coreL30 ⟨0, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩))
