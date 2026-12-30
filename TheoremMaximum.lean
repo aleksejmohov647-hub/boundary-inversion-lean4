@@ -934,11 +934,7 @@ private theorem base5_attach_leaf (a : Fin 5) (u v u' : Fin 30) (sgn : Int)
       rwa [hid] at hneg
   have hSu'u : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym wu' wu) :=
     sym_of_sym_skew (u := wu') (v := wv) (w := wu) hu'v hu'u huv.symm hSu'v (skew_symm hreach)
-  have hSvu : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym wv wu) :=
-    sym_of_sym_skew (u := wv) (v := wu') (w := wu) hu'v.symm huv.symm hu'u
-      (by rw [elemSym_comm]; exact hSu'v) hreach
-  exact skew_of_sym_sym (u := wu') (v := wu) (w := wv) hu'u hu'v huv hSu'u
-    (by rw [elemSym_comm]; exact hSvu)
+  exact skew_of_sym_sym (u := wu') (v := wu) (w := wv) hu'u hu'v huv hSu'u hSu'v
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-1 END] ===
 -- ---------------------------------------------------------------------------
