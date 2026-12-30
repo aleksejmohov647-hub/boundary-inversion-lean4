@@ -1091,19 +1091,17 @@ theorem base5_sym_5_21 :
 
 theorem base5_sym_5_29 :
     DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 29)) := by
-  have hs5_6 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 6)) :=
-    sym_of_sym_skew (u := w5 5) (v := w5 3) (w := w5 6)
+  have hsk5_29 : DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 5) (w5 29) :=
+    skew_of_sym_sym (u := w5 5) (v := w5 22) (w := w5 29)
       (by decide) (by decide) (by decide)
-      (by rw [elemSym_comm]; exact base5_sym_3_5)
-      (show DyadicLieSpan (CompressedGen (slTwistCochain 5))
-        (elemSkew (w5 3) (w5 6)) from
-        skew_of_sym_sym (by decide) (by decide) (by decide)
-          (by rw [elemSym_comm]; exact base5_sym_3_5) base5_sym_3_6)
-  exact sym_of_sym_skew (u := w5 5) (v := w5 6) (w := w5 29)
+      base5_sym_5_22
+      base5_sym_22_29
+  have hs29_22 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 29) (w5 22)) := by
+    rw [elemSym_comm]; exact base5_sym_22_29
+  exact sym_of_sym_skew (u := w5 29) (v := w5 22) (w := w5 5)
     (by decide) (by decide) (by decide)
-    hs5_6
-    (show DyadicLieSpan (CompressedGen (slTwistCochain 5))
-      (elemSkew (w5 6) (w5 29)) from base5_skew_6_29)
+    hs29_22
+    (skew_symm hsk5_29) |> fun h => by rwa [elemSym_comm] at h
 
 set_option maxHeartbeats 1200000 in
 theorem base5_sym_5_27 :
