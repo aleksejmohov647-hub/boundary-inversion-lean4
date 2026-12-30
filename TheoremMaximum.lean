@@ -1006,7 +1006,8 @@ theorem base5_sym_3_29 :
     rw [hD5 i, hD29 i, h29D j, h5D j]
     by_cases hi : i = w5 3 <;> by_cases hj : j = w5 29 <;>
     by_cases hi29 : i = w5 29 <;> by_cases hj3 : j = w5 3 <;>
-    simp_all [w5, ite_self]
+    simp_all [w5] <;> split_ifs <;> omega
+ 
   rwa [hm] at hc
 
 theorem base5_sym_3_5 :
@@ -1089,20 +1090,6 @@ theorem base5_sym_5_21 :
     (skew_symm (show DyadicLieSpan (CompressedGen (slTwistCochain 5))
       (elemSkew (w5 21) (w5 22)) from base5_skew_21_22))
 
-theorem base5_sym_5_29 :
-    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 29)) := by
-  have hsk5_29 : DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 5) (w5 29) :=
-    skew_of_sym_sym (u := w5 5) (v := w5 22) (w := w5 29)
-      (by decide) (by decide) (by decide)
-      base5_sym_5_22
-      base5_sym_22_29
-  have hs29_22 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 29) (w5 22)) := by
-    rw [elemSym_comm]; exact base5_sym_22_29
-  exact sym_of_sym_skew (u := w5 29) (v := w5 22) (w := w5 5)
-    (by decide) (by decide) (by decide)
-    hs29_22
-    (skew_symm hsk5_29) |> fun h => by rwa [elemSym_comm] at h
-
 set_option maxHeartbeats 1200000 in
 theorem base5_sym_5_27 :
     DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 27)) := by
@@ -1122,5 +1109,21 @@ theorem base5_sym_5_27 :
       elemSym (w5 5) (w5 27) := by
     funext i j; dsimp only [matAdd, matSmul, matSub]; omega
   rwa [heq] at hadd
+#eval show IO Unit from do
+  let f30 := List.finRange 30
+  let p29 : Fin 30 := ⟨29, by decide⟩
+  let scan (label : String) (M : Mat 30) : IO Unit := do
+    let mut entries : List String := []
+    for i in f30 do
+      for j in f30 do
+        let v := M i j
+        if v != 0 && i.val <= j.val then
+          entries := entries ++ [s!"({i.val},{j.val}):{v}"]
+    if !entries.isEmpty && entries.length <= 2 then
+      IO.println s!"{label} => {entries}"
+  for k in List.finRange 5 do
+    for b in [⟨3, by decide⟩, ⟨4, by decide⟩, ⟨5, by decide⟩, ⟨6, by decide⟩, ⟨13, by decide⟩, ⟨14, by decide⟩, ⟨21, by decide⟩, ⟨22, by decide⟩, ⟨27, by decide⟩] do
+      scan s!"comm(L{k.val}, A_{b.val}_29)" (matComm (coreL30 k) (elemSkew b p29))
+      scan s!"comm(L{k.val}, S_{b.val}_29)" (matComm (coreL30 k) (elemSym b p29))
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-34B END] ===
