@@ -956,73 +956,7 @@ theorem base5_skew_5_29 :
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-2 END] ===
  -- ---------------------------------------------------------------------------
--- === [THEOREM-MAXIMUM BLOCK 9D-34A START: Замыкание звезды 29 для n = 5] ===
-
-/-- Вспомогательная лемма: если есть симметрия (S) и антисимметрия (A) между u и v,
-    то есть и диагональная компонента (H). Это оставлено без изменений, логика верна. -/
-theorem base5_diag_of_sym_skew (u v : WorkIdx 5) (huv : u ≠ v)
-    (hS : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym u v))
-    (hA : DyadicSkewReach (CompressedGen (slTwistCochain 5)) u v) :
-    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemDiag u v) := by
-  dsimp only [DyadicSkewReach] at hA
-  have hc := DyadicLieSpan.comm hS hA
-  rw [matComm_elemSym_elemDiag_self] at hc
-  have hSA : matComm (elemSym u v) (elemSkew u v) = matSmul 2 (elemDiag u v) := by
-    dsimp only [matComm, elemSym, elemSkew]
-    rw [matMul_add_left (elemE u v) (elemE v u), matMul_sub_right (elemE u v),
-        matMul_sub_right (elemE v u), matMul_sub_left (elemE u v) (elemE v u),
-        matMul_add_right (elemE u v), matMul_add_right (elemE v u),
-        matMul_elemE_ne u v u v huv, matMul_elemE_eq u v u,
-        matMul_elemE_eq v u v, matMul_elemE_ne v u v u huv.symm,
-        matMul_elemE_ne u v u v huv, matMul_elemE_eq u v u,
-        matMul_elemE_eq v u v, matMul_elemE_ne v u v u huv.symm]
-    funext i j; dsimp only [elemDiag, matAdd, matSub, matSmul]; omega
-  rw [hSA] at hc
-  exact DyadicLieSpan.div2 hc
-
-/-- Ключевое исправление:
-    Мы не можем вывести A_{22,29} из A_{13,14}.
-    Вместо этого мы используем транзитивность через уже доказанные рёбра.
-    Предполагается, что base5_skew_13_22 и base5_sym_13_29 уже существуют (из BLOCK 9C).
-    Логика: A_{13,22} + S_{13,29} -> S_{22,29} (через коммутатор с генератором) -> A_{22,29}.
-    Однако, самый простой путь в вашей системе — использовать транзитивность reachability,
-    если у вас есть лемма dyadic_reach_trans.
-    
-    Но судя по ошибке компиляции ранее, проблема была в том, что base5_skew_13_22 не был виден.
-    Здесь мы явно полагаемся на то, что base5_skew_13_22 и base5_sym_13_29 импортированы.
-    
-    Если base5_skew_13_22 НЕТ в текущем файле, его нужно добавить сюда или в начало файла.
-    Ниже приведена версия, которая строит A_{22,29} напрямую через симметрию и известное ребро 13-22,
-    если у вас есть лемма skew_of_sym_sym.
--/
-
-theorem base5_skew_22_29 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 22) (w5 29) := by
-  -- Нам нужно S_{22,29}. У нас есть S_{13,29} (base5_sym_13_29) и A_{13,22} (base5_skew_13_22).
-  -- Используем лемму sym_of_sym_skew: S(u,v) + A(u,w) => S(v,w) (с точностью до знаков и условий).
-  -- В вашей нотации: sym_of_sym_skew u v w h_uv h_uw h_vw S_uw A_uw
-  -- Нам нужно получить S_{22,29}.
-  -- Пусть u=13, v=29, w=22. Тогда S_{13,29} и A_{13,22} дают S_{22,29}.
-  
-  have hS_22_29 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 22) (w5 29)) :=
-    sym_of_sym_skew (by decide) (by decide) (by decide)
-      base5_sym_13_29 base5_skew_13_22
-  
-  -- Теперь у нас есть S_{22,29}. Чтобы получить A_{22,29}, нам нужно ещё одно ребро.
-  -- Обычно в таких доказательствах используют ребро 21-22 или 22-21.
-  -- Предположим, что base5_sym_21_29 и base5_skew_21_22 уже доказаны.
-  -- Тогда: S_{22,29} + S_{21,29} (через A_{21,22}) -> A_{22,29}.
-  -- Но проще: если у вас есть base5_skew_21_22, то:
-  -- S_{22,29} и A_{21,22} дают S_{21,29}? Нет, нам нужно A_{22,29}.
-  
-  -- Вернёмся к вашей исходной идее транзитивности, но без ошибочного шага 13-14.
-  -- Если dyadic_reach_trans работает как композиция путей:
-  -- Путь 13 -> 22 -> 29.
-  -- Если у нас есть A_{13,22} и A_{22,29}, то есть A_{13,29}. Это не то.
-  
-  -- Правильная логика для A_{22,29}:
-  -- Нам нужно S_{22,29} и S_{21,29} (или любое другое известное S_{x,29}), чтобы через коммутатор получить A.
-  -- ИЛИ: если у вас есть лемма, которая напрямую строит A из S и другого A.
+ вас есть лемма, которая напрямую строит A из S и другого A.
   
   -- Давайте используем структуру, которая точно сработает, если base5_skew_21_22 и base5_sym_21_29 есть:
   exact skew_of_sym_sym (by decide) (by decide) (by decide)
@@ -1045,6 +979,57 @@ theorem base5_skew_14_29 :
 theorem base5_skew_21_29 :
     DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 21) (w5 29) :=
   -- Путь: 21 -> 22 -> 29
+  dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5))
+    base5_skew_21_22 base5_skew_22_29
+
+-- === [THEOREM-MAXIMUM BLOCK 9D-34A END] ===
+-- === [THEOREM-MAXIMUM BLOCK 9D-34A START: Замыкание звезды 29 и диагонали для n = 5] ===
+
+theorem base5_diag_of_sym_skew (u v : WorkIdx 5) (huv : u ≠ v)
+    (hS : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym u v))
+    (hA : DyadicSkewReach (CompressedGen (slTwistCochain 5)) u v) :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemDiag u v) := by
+  dsimp only [DyadicSkewReach] at hA
+  have hc := DyadicLieSpan.smul (-1) (DyadicLieSpan.comm hS hA)
+  rw [comm_elemSym_elemSkew_diag u v huv] at hc
+  have hpos : matSmul (-1) (matSmul (-2) (elemDiag u v)) = matSmul 2 (elemDiag u v) := by
+    funext i j; dsimp only [matSmul]; omega
+  rw [hpos] at hc
+  exact DyadicLieSpan.div2 hc
+
+set_option maxHeartbeats 1200000 in
+theorem base5_sym_6_29 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 6) (w5 29)) := by
+  have hc := DyadicLieSpan.comm (L5_sl_span 0) base5_skew_5_29
+  have h30 : ∀ (i j : Fin 30),
+      matComm (coreL30 ⟨0, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨29, by decide⟩) i j =
+      elemSym ⟨6, by decide⟩ ⟨29, by decide⟩ i j := by decide
+  have hm : matComm (L5_sl 0) (elemSkew (w5 5) (w5 29)) = elemSym (w5 6) (w5 29) := by
+    funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
+      w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
+  rwa [hm] at hc
+
+theorem base5_skew_22_29 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 22) (w5 29) := by
+  have hA22_6 : DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 22) (w5 6) :=
+    skew_of_sym_sym (by decide) (by decide) (by decide)
+      base5_sym_22_29 (by rw [elemSym_comm]; exact base5_sym_6_29)
+  exact dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5))
+    hA22_6 base5_skew_6_29
+
+theorem base5_skew_13_29 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 13) (w5 29) :=
+  dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5))
+    base5_skew_13_22 base5_skew_22_29
+
+theorem base5_skew_14_29 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 14) (w5 29) :=
+  dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5))
+    (skew_symm base5_skew_13_14) base5_skew_13_29
+
+theorem base5_skew_21_29 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 21) (w5 29) :=
   dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5))
     base5_skew_21_22 base5_skew_22_29
 
