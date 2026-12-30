@@ -1029,7 +1029,7 @@ theorem base5_skew_5_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 5) (w5 13) :=
   skew_of_sym_sym (u := w5 5) (v := w5 22) (w := w5 13)
     (by decide) (by decide) (by decide)
-    base5_sym_5_22 (by rw [elemSym_comm]; exact base5_sym_5_13)
+    base5_sym_5_22 base5_sym_13_22
 
 theorem base5_skew_13_29 :
     DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 13) (w5 29) :=
@@ -1093,11 +1093,11 @@ theorem base5_skew_22_29 :
      ("S_22_29", elemSym  (⟨22, by decide⟩ : Fin 30) ⟨29, by decide⟩),
      ("S_6_29",  elemSym  (⟨6, by decide⟩ : Fin 30) ⟨29, by decide⟩)]
   for (nm, X) in inputs do
-    for k in List.finRange 5 do
+    for (k : Fin 5) in List.finRange 5 do
       let M := matComm (coreL30 k) X
       let mut nz : List String := []
-      for i in List.finRange 30 do
-        for j in List.finRange 30 do
+      for (i : Fin 30) in List.finRange 30 do
+        for (j : Fin 30) in List.finRange 30 do
           if i.val ≤ j.val ∧ M i j ≠ 0 then
             let kind := if M i j == M j i then "S" else if M i j == -M j i then "A" else "M"
             nz := nz ++ [s!"{kind}({i.val},{j.val}):{M i j}"]
