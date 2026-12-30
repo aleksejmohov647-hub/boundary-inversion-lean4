@@ -1006,8 +1006,8 @@ theorem base5_sym_3_29 :
     rw [hD5 i, hD29 i, h29D j, h5D j]
     by_cases hi : i = w5 3 <;> by_cases hj : j = w5 29 <;>
     by_cases hi29 : i = w5 29 <;> by_cases hj3 : j = w5 3 <;>
-    simp_all [w5] <;> split_ifs <;> omega
- 
+    by_cases hi5 : i = w5 5 <;> by_cases hj5 : j = w5 5 <;> simp_all [w5] <;> omega
+
   rwa [hm] at hc
 
 theorem base5_sym_3_5 :
