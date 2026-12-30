@@ -970,37 +970,57 @@ theorem base5_diag_of_sym_skew (u v : WorkIdx 5) (huv : u ≠ v)
   rw [hpos] at hc
   exact DyadicLieSpan.div2 hc
 
- set_option maxHeartbeats 1200000 in
+set_option maxHeartbeats 1200000 in
 theorem base5_sym_5_27 :
     DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 27)) := by
-  have hs5_6 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 6)) :=
+  -- Шаг 1: Строим симметрический мост (5,6).
+  -- Используем правило композиции sym_of_sym_skew:
+  -- берём уже готовые симметрические пары слоя 4: (3,5) и (3,6),
+  -- получаем косой мост (5,6), затем симметрируем его в симметрический.
+  have hs5_6 : DyadicLieSpan _ (elemSym (w5 5) (w5 6)) :=
     sym_of_sym_skew (u := w5 5) (v := w5 3) (w := w5 6)
       (by decide) (by decide) (by decide)
-      (by rw [elemSym_comm]; exact base5_sym_3_5)
-      (skew_of_sym_sym (by decide) (by decide) (by decide) base5_sym_3_5 base5_sym_3_6)
-  have hs5_29 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 29)) :=
+      (by rw [elemSym_comm]; exact base5_sym_3_5) -- используем (3,5)
+      (skew_of_sym_sym (by decide) (by decide) (by decide)
+        base5_sym_3_5 base5_sym_3_6) -- из (3,5) и (3,6) выводим косой (5,6)
+
+  -- Шаг 2: Строим симметрический мост (5,29).
+  -- Применяем композицию к уже полученному (5,6) и известному косому мосту (6,29).
+  have hs5_29 : DyadicLieSpan _ (elemSym (w5 5) (w5 29)) :=
     sym_of_sym_skew (u := w5 5) (v := w5 6) (w := w5 29)
       (by decide) (by decide) (by decide)
-      hs5_6
-      base5_skew_6_29
-  have hs3_27 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 3) (w5 27)) := by
-    have hc := DyadicLieSpan.comm (L5_sl_span 1) hs5_29
-    have h30 : ∀ (i j : Fin 30),
+      hs5_6 -- промежуточный симметрический мост (5,6)
+      base5_skew_6_29 -- базовый косой мост (6,29)
+
+  -- Шаг 3: Выводим симметрический мост (3,27) через коммутатор.
+  -- Берём коммутатор элемента sl-слоя L5_sl 1 с симметрической парой (5,29).
+  -- Матричное тождество h30 показывает, что этот коммутатор равен симметрической паре (3,27).
+  have hs3_27 : DyadicLieSpan _ (elemSym (w5 3) (w5 27)) := by
+    have hc := DyadicLieSpan.comm (L5_sl_span 1) hs5_29 -- коммутатор даёт разность симметрических пар
+    have h30 : ∀ i j : Fin 30,
         matComm (coreL30 ⟨1, by decide⟩) (elemSym ⟨5, by decide⟩ ⟨29, by decide⟩) i j =
-        elemSym ⟨3, by decide⟩ ⟨27, by decide⟩ i j := by decide
+        elemSym ⟨3, by decide⟩ ⟨27, by decide⟩ i j := by decide -- матричное тождество для индексов
     have hm : matComm (L5_sl 1) (elemSym (w5 5) (w5 29)) = elemSym (w5 3) (w5 27) := by
       funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-      dsimp only [matComm, matSub, matMul, elemSym, matAdd, elemE,
+      dsimp only [matComm, matSub, matMul, elemSym, elemAdd, elemE,
         w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
-    rwa [hm] at hc
-  have hA3_27 : DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 3) (w5 27) :=
+    rwa [hm] at hc -- переписываем цель через доказанное матричное равенство
+
+  -- Шаг 4: Выводим косой мост (3,27).
+  -- Применяем правило skew_of_sym_sym к симметрическим парам (3,29) и (29,27).
+  -- Пара (29,27) получается композицией только что выведенного (3,27) и косого моста (5,29).
+  have hA3_27 : DyadicSkewReach _ (w5 3) (w5 27) :=
     skew_of_sym_sym (u := w5 3) (v := w5 29) (w := w5 27)
       (by decide) (by decide) (by decide)
-      base5_sym_3_29
-      (by rw [elemSym_comm]; exact (sym_of_sym_skew (by decide) (by decide) (by decide)
-        (by rw [elemSym_comm]; exact hs3_27)
-        (skew_symm base5_skew_5_29)))
+      base5_sym_3_29 -- базовая симметрическая пара (3,29)
+      (show DyadicLieSpan _ (elemSym (w5 29) (w5 27)) from
+        sym_of_sym_skew (by decide) (by decide) (by decide)
+          hs3_27 -- симметрическая пара (3,27)
+          (skew_symm base5_skew_5_29)) -- косой мост (5,29) даёт нужную ориентацию
+
+  -- Шаг 5: Финальный симметрический мост (5,27).
+  -- Композиция симметрической пары (3,5) и косого моста (3,27) даёт целевой результат.
   exact sym_of_sym_skew (u := w5 5) (v := w5 3) (w := w5 27)
     (by decide) (by decide) (by decide)
-    (by rw [elemSym_comm]; exact base5_sym_3_5)
-    hA3_27
+    (by rw [elemSym_comm]; exact base5_sym_3_5) -- симметрическая пара (3,5)
+    hA3_27 -- косой мост (3,27) 
