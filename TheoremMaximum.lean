@@ -902,20 +902,23 @@ theorem base4_split_7_7_connectivity :
 
 -- === [THEOREM-MAXIMUM BLOCK 10B-1 END] ===
 -- ---------------------------------------------------------------------------
--- === [THEOREM-MAXIMUM BLOCK 9D-1 START: Комбинаторы переноса рёбер на n = 5] ===
+-- === [THEOREM-MAXIMUM BLOCK 9D-1 START: Комбинатор присоединения листа через L5_sl a (n = 5)] ===
 
-private theorem base5_attach_leaf (a : Fin 5) (u v u' : Fin 30) (sgn : Int)
+private theorem base5_attach_leaf (a : Fin 5) (u v u' z : Fin 30) (sgn : Int)
     (hsgn : sgn = 1 ∨ sgn = -1)
-    (hu'u : (⟨u'.val, u'.isLt⟩ : WorkIdx 5) ≠ ⟨u.val, u.isLt⟩)
     (hu'v : (⟨u'.val, u'.isLt⟩ : WorkIdx 5) ≠ ⟨v.val, v.isLt⟩)
-    (huv : (⟨u.val, u.isLt⟩ : WorkIdx 5) ≠ ⟨v.val, v.isLt⟩)
+    (hu'z : (⟨u'.val, u'.isLt⟩ : WorkIdx 5) ≠ ⟨z.val, z.isLt⟩)
+    (hvz : (⟨v.val, v.isLt⟩ : WorkIdx 5) ≠ ⟨z.val, z.isLt⟩)
     (hcomm : ∀ (i j : Fin 30),
       matComm (coreL30 a) (elemSkew u v) i j = matSmul sgn (elemSym u' v) i j)
-    (hreach : DyadicSkewReach (CompressedGen (slTwistCochain 5)) ⟨u.val, u.isLt⟩ ⟨v.val, v.isLt⟩) :
-    DyadicSkewReach (CompressedGen (slTwistCochain 5)) ⟨u'.val, u'.isLt⟩ ⟨v.val, v.isLt⟩ := by
+    (hreach : DyadicSkewReach (CompressedGen (slTwistCochain 5)) ⟨u.val, u.isLt⟩ ⟨v.val, v.isLt⟩)
+    (hSvz : DyadicLieSpan (CompressedGen (slTwistCochain 5))
+      (elemSym (⟨v.val, v.isLt⟩ : WorkIdx 5) ⟨z.val, z.isLt⟩)) :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) ⟨u'.val, u'.isLt⟩ ⟨z.val, z.isLt⟩ := by
   let wu : WorkIdx 5 := ⟨u.val, u.isLt⟩
   let wv : WorkIdx 5 := ⟨v.val, v.isLt⟩
   let wu' : WorkIdx 5 := ⟨u'.val, u'.isLt⟩
+  let wz : WorkIdx 5 := ⟨z.val, z.isLt⟩
   have h1 := DyadicLieSpan.comm (L5_sl_span a) hreach
   have hm1 : matComm (L5_sl a) (elemSkew wu wv) = matSmul sgn (elemSym wu' wv) := by
     funext i j; have hij := hcomm ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
@@ -932,9 +935,7 @@ private theorem base5_attach_leaf (a : Fin 5) (u v u' : Fin 30) (sgn : Int)
         funext i j; dsimp only [matSmul]
         rw [← Int.mul_assoc]; change (1 : Int) * _ = _; exact Int.one_mul _
       rwa [hid] at hneg
-  have hSu'u : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym wu' wu) :=
-    sym_of_sym_skew (u := wu') (v := wv) (w := wu) hu'v hu'u huv.symm hSu'v (skew_symm hreach)
-  exact skew_of_sym_sym (u := wu') (v := wu) (w := wv) hu'u hu'v huv hSu'u hSu'v
+  exact skew_of_sym_sym hu'v hu'z hvz hSu'v hSvz
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-1 END] ===
 -- ---------------------------------------------------------------------------
