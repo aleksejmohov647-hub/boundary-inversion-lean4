@@ -1017,7 +1017,7 @@ theorem base5_sym_21_29 :
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-34B REV-2 END] ===
 
--- === [THEOREM-MAXIMUM BLOCK 9D-35 START: Чисто алгебраические мосты без decide на 30x30] ===
+-- === [THEOREM-MAXIMUM BLOCK 9D-35 FIXED: Чисто алгебраические мосты без decide на 30x30] ===
 
 theorem base5_sym_5_13 :
     DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 13)) :=
@@ -1025,16 +1025,11 @@ theorem base5_sym_5_13 :
     (by decide) (by decide) (by decide)
     base5_sym_5_22 (skew_symm base5_skew_13_22)
 
-theorem base5_skew_5_13 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 5) (w5 13) :=
-  skew_of_sym_sym (u := w5 5) (v := w5 22) (w := w5 13)
-    (by decide) (by decide) (by decide)
-    base5_sym_5_22 base5_sym_13_22
-
 theorem base5_skew_13_29 :
     DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 13) (w5 29) :=
-  dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5))
-    (skew_symm base5_skew_5_13) base5_skew_5_29
+  sym_of_sym_skew (u := w5 13) (v := w5 6) (w := w5 29)
+    (by decide) (by decide) (by decide)
+    (by rw [elemSym_comm]; exact base5_sym_6_13) base5_skew_6_29
 
 theorem base5_skew_14_29 :
     DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 14) (w5 29) :=
@@ -1072,36 +1067,3 @@ theorem base5_skew_22_29 :
     (by rw [elemSym_comm]; exact base5_sym_5_22) base5_sym_5_29
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-35 END] ===
-
--- === [SCANNER 9D-36: автономный вывод каналов коммутаторов] ===
-#eval do
-  let inputs : List (String × Mat 30) :=
-    [("A_5_29",  elemSkew (⟨5, by decide⟩ : Fin 30) ⟨29, by decide⟩),
-     ("A_6_29",  elemSkew (⟨6, by decide⟩ : Fin 30) ⟨29, by decide⟩),
-     ("A_13_29", elemSkew (⟨13, by decide⟩ : Fin 30) ⟨29, by decide⟩),
-     ("A_14_29", elemSkew (⟨14, by decide⟩ : Fin 30) ⟨29, by decide⟩),
-     ("A_21_29", elemSkew (⟨21, by decide⟩ : Fin 30) ⟨29, by decide⟩),
-     ("A_22_29", elemSkew (⟨22, by decide⟩ : Fin 30) ⟨29, by decide⟩),
-     ("S_5_29",  elemSym  (⟨5, by decide⟩ : Fin 30) ⟨29, by decide⟩),
-     ("S_5_13",  elemSym  (⟨5, by decide⟩ : Fin 30) ⟨13, by decide⟩),
-     ("S_5_14",  elemSym  (⟨5, by decide⟩ : Fin 30) ⟨14, by decide⟩),
-     ("S_5_21",  elemSym  (⟨5, by decide⟩ : Fin 30) ⟨21, by decide⟩),
-     ("S_5_22",  elemSym  (⟨5, by decide⟩ : Fin 30) ⟨22, by decide⟩),
-     ("S_13_22", elemSym  (⟨13, by decide⟩ : Fin 30) ⟨22, by decide⟩),
-     ("S_14_29", elemSym  (⟨14, by decide⟩ : Fin 30) ⟨29, by decide⟩),
-     ("S_21_29", elemSym  (⟨21, by decide⟩ : Fin 30) ⟨29, by decide⟩),
-     ("S_22_29", elemSym  (⟨22, by decide⟩ : Fin 30) ⟨29, by decide⟩),
-     ("S_6_29",  elemSym  (⟨6, by decide⟩ : Fin 30) ⟨29, by decide⟩)]
-  for (nm, X) in inputs do
-    for (k : Fin 5) in List.finRange 5 do
-      let M := matComm (coreL30 k) X
-      let mut nz : List String := []
-      for (i : Fin 30) in List.finRange 30 do
-        for (j : Fin 30) in List.finRange 30 do
-          if i.val ≤ j.val ∧ M i j ≠ 0 then
-            let kind := if M i j == M j i then "S" else if M i j == -M j i then "A" else "M"
-            nz := nz ++ [s!"{kind}({i.val},{j.val}):{M i j}"]
-      if !nz.isEmpty then
-        IO.println s!"comm(L{k.val}, {nm}) = {nz}"
-
-end CliffordOdd.TheoremMaximum
