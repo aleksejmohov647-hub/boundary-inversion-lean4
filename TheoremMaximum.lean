@@ -985,12 +985,15 @@ theorem base5_skew_13_29 :
     have h29_22 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 29) (w5 22)) := by
       rw [elemSym_comm]; exact base5_sym_22_29
     have h := sym_of_sym_skew (u := w5 29) (v := w5 22) (w := w5 21)
+      (by decide) (by decide) (by decide)
       h29_22 (skew_symm base5_skew_21_22)
     rw [elemSym_comm]; exact h
   have hS13_21 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 13) (w5 21)) :=
     sym_of_sym_skew (u := w5 13) (v := w5 29) (w := w5 21)
+      (by decide) (by decide) (by decide)
       base5_sym_13_29 (skew_symm base5_skew_13_21)
   exact skew_of_sym_sym (u := w5 13) (v := w5 21) (w := w5 29)
+    (by decide) (by decide) (by decide)
     hS13_21 hS21_29
 
 theorem base5_reach29_of_sym29 (u : WorkIdx 5) (hu : u ≠ w5 29)
