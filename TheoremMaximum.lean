@@ -1072,30 +1072,36 @@ theorem base5_skew_22_29 :
     (by rw [elemSym_comm]; exact base5_sym_5_22) base5_sym_5_29
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-35 END] ===
--- === [SCANNER 9D-36: каналы для закрытия dead-цепочки (3,29), (3,5), (3,6), (4,5), (5,27)] ===
 
+-- === [SCANNER 9D-36: автономный вывод каналов коммутаторов] ===
 #eval do
-  let inputs : List (String × (Fin 30 → Fin 30 → ℤ)) :=
-    -- косые пары звезды 29 (все теперь доказаны)
-    [("A_5_29",  elemSkew ⟨5, by decide⟩ ⟨29, by decide⟩),
-     ("A_6_29",  elemSkew ⟨6, by decide⟩ ⟨29, by decide⟩),
-     ("A_13_29", elemSkew ⟨13, by decide⟩ ⟨29, by decide⟩),
-     ("A_14_29", elemSkew ⟨14, by decide⟩ ⟨29, by decide⟩),
-     ("A_21_29", elemSkew ⟨21, by decide⟩ ⟨29, by decide⟩),
-     ("A_22_29", elemSkew ⟨22, by decide⟩ ⟨29, by decide⟩),
-     -- симметрические пары звезды 29 и новые пробои
-     ("S_5_29",  elemSym ⟨5, by decide⟩ ⟨29, by decide⟩),
-     ("S_5_13",  elemSym ⟨5, by decide⟩ ⟨13, by decide⟩),
-     ("S_5_14",  elemSym ⟨5, by decide⟩ ⟨14, by decide⟩),
-     ("S_5_21",  elemSym ⟨5, by decide⟩ ⟨21, by decide⟩),
-     ("S_5_22",  elemSym ⟨5, by decide⟩ ⟨22, by decide⟩),
-     ("S_13_22", elemSym ⟨13, by decide⟩ ⟨22, by decide⟩),
-     ("S_14_29", elemSym ⟨14, by decide⟩ ⟨29, by decide⟩),
-     ("S_21_29", elemSym ⟨21, by decide⟩ ⟨29, by decide⟩),
-     ("S_22_29", elemSym ⟨22, by decide⟩ ⟨29, by decide⟩),
-     ("S_6_29",  elemSym ⟨6, by decide⟩ ⟨29, by decide⟩)]
+  let inputs : List (String × Mat 30) :=
+    [("A_5_29",  elemSkew (⟨5, by decide⟩ : Fin 30) ⟨29, by decide⟩),
+     ("A_6_29",  elemSkew (⟨6, by decide⟩ : Fin 30) ⟨29, by decide⟩),
+     ("A_13_29", elemSkew (⟨13, by decide⟩ : Fin 30) ⟨29, by decide⟩),
+     ("A_14_29", elemSkew (⟨14, by decide⟩ : Fin 30) ⟨29, by decide⟩),
+     ("A_21_29", elemSkew (⟨21, by decide⟩ : Fin 30) ⟨29, by decide⟩),
+     ("A_22_29", elemSkew (⟨22, by decide⟩ : Fin 30) ⟨29, by decide⟩),
+     ("S_5_29",  elemSym  (⟨5, by decide⟩ : Fin 30) ⟨29, by decide⟩),
+     ("S_5_13",  elemSym  (⟨5, by decide⟩ : Fin 30) ⟨13, by decide⟩),
+     ("S_5_14",  elemSym  (⟨5, by decide⟩ : Fin 30) ⟨14, by decide⟩),
+     ("S_5_21",  elemSym  (⟨5, by decide⟩ : Fin 30) ⟨21, by decide⟩),
+     ("S_5_22",  elemSym  (⟨5, by decide⟩ : Fin 30) ⟨22, by decide⟩),
+     ("S_13_22", elemSym  (⟨13, by decide⟩ : Fin 30) ⟨22, by decide⟩),
+     ("S_14_29", elemSym  (⟨14, by decide⟩ : Fin 30) ⟨29, by decide⟩),
+     ("S_21_29", elemSym  (⟨21, by decide⟩ : Fin 30) ⟨29, by decide⟩),
+     ("S_22_29", elemSym  (⟨22, by decide⟩ : Fin 30) ⟨29, by decide⟩),
+     ("S_6_29",  elemSym  (⟨6, by decide⟩ : Fin 30) ⟨29, by decide⟩)]
   for (nm, X) in inputs do
     for k in List.finRange 5 do
-      scanAll s!"comm(L{k.val}, {nm})" (matComm (coreL30 k) X)
+      let M := matComm (coreL30 k) X
+      let mut nz : List String := []
+      for i in List.finRange 30 do
+        for j in List.finRange 30 do
+          if i.val ≤ j.val ∧ M i j ≠ 0 then
+            let kind := if M i j == M j i then "S" else if M i j == -M j i then "A" else "M"
+            nz := nz ++ [s!"{kind}({i.val},{j.val}):{M i j}"]
+      if !nz.isEmpty then
+        IO.println s!"comm(L{k.val}, {nm}) = {nz}"
 
 end CliffordOdd.TheoremMaximum
