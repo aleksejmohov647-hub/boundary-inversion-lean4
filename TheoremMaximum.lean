@@ -970,10 +970,9 @@ theorem base5_diag_of_sym_skew (u v : WorkIdx 5) (huv : u ≠ v)
   rw [hpos] at hc
   exact DyadicLieSpan.div2 hc
 
- -- === [THEOREM-MAXIMUM BLOCK 9D-34A END] ===
-
 -- === [THEOREM-MAXIMUM BLOCK 9D-34B START: Базовые симметрические мосты (3,29), (3,5), (3,6), (4,5), (5,13), (5,14), (5,21), (5,22), (5,29), (5,27)] ===
 
+set_option maxRecDepth 16384 in
 theorem base5_sym_3_29 :
     DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 3) (w5 29)) := by
   have hc := DyadicLieSpan.comm (sym53DefectMat_in_span 5 (by decide)) base5_skew_5_29
@@ -1007,7 +1006,7 @@ theorem base5_sym_3_29 :
     rw [hD5 i, hD29 i, h29D j, h5D j]
     by_cases hi : i = w5 3 <;> by_cases hj : j = w5 29 <;>
     by_cases hi29 : i = w5 29 <;> by_cases hj3 : j = w5 3 <;>
-    simp_all [w5]
+    simp_all [w5, ite_self]
   rwa [hm] at hc
 
 theorem base5_sym_3_5 :
@@ -1098,7 +1097,8 @@ theorem base5_sym_5_29 :
       (by rw [elemSym_comm]; exact base5_sym_3_5)
       (show DyadicLieSpan (CompressedGen (slTwistCochain 5))
         (elemSkew (w5 3) (w5 6)) from
-        skew_of_sym_sym (by decide) (by decide) (by decide) base5_sym_3_5 base5_sym_3_6)
+        skew_of_sym_sym (by decide) (by decide) (by decide)
+          (by rw [elemSym_comm]; exact base5_sym_3_5) base5_sym_3_6)
   exact sym_of_sym_skew (u := w5 5) (v := w5 6) (w := w5 29)
     (by decide) (by decide) (by decide)
     hs5_6
@@ -1126,6 +1126,3 @@ theorem base5_sym_5_27 :
   rwa [heq] at hadd
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-34B END] ===
-
-end CliffordOdd.TheoremMaximum
- 
