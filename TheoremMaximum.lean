@@ -970,7 +970,7 @@ theorem base5_diag_of_sym_skew (u v : WorkIdx 5) (huv : u ≠ v)
   rw [hpos] at hc
   exact DyadicLieSpan.div2 hc
 
--- === [THEOREM-MAXIMUM BLOCK 9D-34B START: Базовые симметрические мосты (3,29), (3,5), (3,6), (4,5), (5,13), (5,14), (5,21), (5,22), (5,27), (5,29)] ===
+-- === [THEOREM-MAXIMUM BLOCK 9D-34B START: Базовые симметрические мосты (3,29), (3,5), (3,6), (4,5), (5,13), (5,14), (5,21), (5,22), (5,27)] ===
 
 theorem base5_sym_3_29 :
     DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 3) (w5 29)) := by
@@ -987,14 +987,28 @@ theorem base5_sym_3_29 :
     have h1 := sym53DefectMat_iso 5 (by decide) (defectU5 5 (by decide)) c (Or.inl rfl)
     dsimp only [defectU5, defectV3, matSmul, elemSym, matAdd, elemE, w5] at h1 ⊢
     rw [h1]; by_cases hc' : c = ⟨3, by decide⟩ <;> simp [hc']
-  have hD29_3 : sym53DefectMat 5 (by decide) (w5 3) (w5 29) = 0 := by
-    have h1 := sym53DefectMat_iso 5 (by decide) (defectV3 5 (by decide)) (w5 29) (Or.inr (Or.inl rfl))
-    dsimp only [defectU5, defectV3, matSmul, elemSym, matAdd, elemE, w5] at h1 ⊢
-    rw [h1]; decide
-  have h29D_3 : sym53DefectMat 5 (by decide) (w5 29) (w5 3) = 0 := by
-    have h1 := sym53DefectMat_iso 5 (by decide) (w5 29) (defectV3 5 (by decide)) (Or.inr (Or.inr (Or.inr rfl)))
-    dsimp only [defectU5, defectV3, matSmul, elemSym, matAdd, elemE, w5] at h1 ⊢
-    rw [h1]; decide
+  have hD29 : ∀ r : WorkIdx 5, sym53DefectMat 5 (by decide) r (w5 29) = 0 := by
+    intro r
+    by_cases hr : r = w5 5 ∨ r = w5 3
+    · rcases hr with rfl | rfl
+      · rw [h5D (w5 29)]; decide
+      · have h1 := sym53DefectMat_iso 5 (by decide) (defectV3 5 (by decide)) (w5 29) (Or.inr (Or.inl rfl))
+        dsimp only [defectV3, w5] at h1; rw [h1]; decide
+    · push_neg at hr
+      dsimp only [sym53DefectMat, matComm, matSub, matMul, compressedR, slTwistCochain,
+        basisCubeIdx, workToCubeIdx, workDim, w5]
+      simp [Fin.sum_univ_succ, hr.1, hr.2]
+  have h29D : ∀ c : WorkIdx 5, sym53DefectMat 5 (by decide) (w5 29) c = 0 := by
+    intro c
+    by_cases hc' : c = w5 5 ∨ c = w5 3
+    · rcases hc' with rfl | rfl
+      · rw [hD5 (w5 29)]; decide
+      · have h1 := sym53DefectMat_iso 5 (by decide) (w5 29) (defectV3 5 (by decide)) (Or.inr (Or.inr (Or.inr rfl)))
+        dsimp only [defectV3, w5] at h1; rw [h1]; decide
+    · push_neg at hc'
+      dsimp only [sym53DefectMat, matComm, matSub, matMul, compressedR, slTwistCochain,
+        basisCubeIdx, workToCubeIdx, workDim, w5]
+      simp [Fin.sum_univ_succ, hc'.1, hc'.2]
   have hm : matComm (sym53DefectMat 5 (by decide)) (elemSkew (w5 5) (w5 29)) =
       elemSym (w5 3) (w5 29) := by
     funext i j
@@ -1004,10 +1018,10 @@ theorem base5_sym_3_29 :
     dsimp only [matSub]
     rw [matMul_elemE_right _ (w5 5) (w5 29), matMul_elemE_right _ (w5 29) (w5 5),
         matMul_elemE_left (w5 5) (w5 29) _, matMul_elemE_left (w5 29) (w5 5) _]
-    rw [hD5 i, h5D j]
+    rw [hD5 i, hD29 i, h29D j, h5D j]
     by_cases hi : i = w5 3 <;> by_cases hj : j = w5 29 <;>
     by_cases hi29 : i = w5 29 <;> by_cases hj3 : j = w5 3 <;>
-    simp_all [w5, hD29_3, h29D_3] <;>
+    simp_all [w5] <;>
     repeat (first | split | omega)
   rwa [hm] at hc
 
@@ -1121,30 +1135,6 @@ theorem base5_sym_5_27 :
       elemSym (w5 5) (w5 27) := by
     funext i j; dsimp only [matAdd, matSmul, matSub]; omega
   rwa [heq] at hadd
-
-theorem base5_sym_5_29 :
-    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 29)) := by
-  have hS3_13 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 3) (w5 13)) :=
-    sym_of_sym_skew (u := w5 3) (v := w5 5) (w := w5 13)
-      (by decide) (by decide) (by decide) base5_sym_3_5
-      (show DyadicLieSpan (CompressedGen (slTwistCochain 5))
-        (elemSkew (w5 5) (w5 13)) from
-        skew_of_sym_sym (u := w5 5) (v := w5 3) (w := w5 13)
-          (by decide) (by decide) (by decide)
-          (by rw [elemSym_comm]; exact base5_sym_3_5) base5_sym_5_13)
-  have hA6_13 : DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 6) (w5 13) :=
-    skew_of_sym_sym (u := w5 6) (v := w5 3) (w := w5 13)
-      (by decide) (by decide) (by decide)
-      (by rw [elemSym_comm]; exact base5_sym_3_6) hS3_13
-  have hS5_6 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 6)) :=
-    sym_of_sym_skew (u := w5 5) (v := w5 13) (w := w5 6)
-      (by decide) (by decide) (by decide)
-      base5_sym_5_13 (skew_symm hA6_13)
-  exact sym_of_sym_skew (u := w5 5) (v := w5 6) (w := w5 29)
-    (by decide) (by decide) (by decide)
-    hS5_6
-    (show DyadicLieSpan (CompressedGen (slTwistCochain 5))
-      (elemSkew (w5 6) (w5 29)) from base5_skew_6_29)
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-34B END] ===
 
