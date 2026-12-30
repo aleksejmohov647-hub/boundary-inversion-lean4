@@ -1012,29 +1012,37 @@ theorem base5_skew_13_21 :
       matSub (elemSkew ⟨5, by decide⟩ ⟨29, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨21, by decide⟩) i j := by decide
   have hm : matComm (L5_sl 3) (elemSym (w5 13) (w5 29)) =
       matSub (elemSkew (w5 5) (w5 29)) (elemSkew (w5 13) (w5 21)) := by
-    funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    funext i j
+    have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
     dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
-      w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
+      w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢
+    exact hij
   rw [hm] at hc
   dsimp only [DyadicSkewReach]
   have hsub := DyadicLieSpan.add base5_skew_5_29 (DyadicLieSpan.smul (-1) hc)
   have heq : matAdd (elemSkew (w5 5) (w5 29))
       (matSmul (-1) (matSub (elemSkew (w5 5) (w5 29)) (elemSkew (w5 13) (w5 21)))) =
       elemSkew (w5 13) (w5 21) := by
-    funext i j; dsimp only [matAdd, matSmul, matSub]; omega
+    funext i j
+    dsimp only [matAdd, matSmul, matSub]
+    omega
   rwa [heq] at hsub
 
 theorem base5_skew_13_29 :
     DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 13) (w5 29) := by
   have hS21_29 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 21) (w5 29)) := by
     have h29_22 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 29) (w5 22)) := by
-      rw [elemSym_comm]; exact base5_sym_22_29
+      rw [elemSym_comm]
+      exact base5_sym_22_29
     have h := sym_of_sym_skew (u := w5 29) (v := w5 22) (w := w5 21)
       (by decide) (by decide) (by decide) h29_22 (skew_symm base5_skew_21_22)
-    rw [elemSym_comm]; exact h
-  have hS13_21 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 13) (w5 21)) :=
-    sym_of_sym_skew (u := w5 13) (v := w5 29) (w := w5 21)
-      (by decide) (by decide) (by decide) base5_sym_13_29 (skew_symm base5_skew_13_21)
+    rw [elemSym_comm]
+    exact h
+  have hS13_21 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 13) (w5 21)) := by
+    have h := sym_of_sym_skew (u := w5 21) (v := w5 29) (w := w5 13)
+      (by decide) (by decide) (by decide) hS21_29 (skew_symm base5_skew_13_29)
+    rw [elemSym_comm]
+    exact h
   exact skew_of_sym_sym (u := w5 13) (v := w5 21) (w := w5 29)
     (by decide) (by decide) (by decide) hS13_21 hS21_29
 
@@ -1042,7 +1050,8 @@ theorem base5_reach29_of_sym29 (u : WorkIdx 5) (hu : u ≠ w5 29)
     (hS : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym u (w5 29))) :
     DyadicSkewReach (CompressedGen (slTwistCochain 5)) u (w5 29) := by
   by_cases h13 : u = w5 13
-  · rw [h13]; exact base5_skew_13_29
+  · rw [h13]
+    exact base5_skew_13_29
   · have hSu13 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym u (w5 13)) :=
       sym_of_sym_skew (u := u) (v := w5 29) (w := w5 13)
         hu h13 (by decide) hS (skew_symm base5_skew_13_29)
@@ -1053,7 +1062,8 @@ theorem base5_sym29_of_reach29 (u : WorkIdx 5) (hu : u ≠ w5 29)
     (hA : DyadicSkewReach (CompressedGen (slTwistCochain 5)) u (w5 29)) :
     DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym u (w5 29)) := by
   by_cases h13 : u = w5 13
-  · rw [h13]; exact base5_sym_13_29
+  · rw [h13]
+    exact base5_sym_13_29
   · have hSu13 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 13) u) :=
       sym_of_sym_skew (u := w5 13) (v := w5 29) (w := u)
         (by decide) (Ne.symm h13) hu.symm base5_sym_13_29 (skew_symm hA)
@@ -1108,7 +1118,7 @@ theorem base5_step_sym_L29 (k : Fin 5) (ua ub uc : WorkIdx 5)
 #eval (List.finRange 5).flatMap fun k =>
   (List.finRange 30).filterMap fun u =>
     if u.val == 29 then none else
-    let c : Mat 30 := matComm (coreL30 k) (elemSkew u ⟨29, by decide⟩)
+    let c : Mat 30 := matComm (coreL30 k) (elemSkew (w5 u.val) ⟨29, by decide⟩)
     let supp := (List.finRange 30).flatMap fun i =>
       (List.finRange 30).filterMap fun j =>
         let v := c i j
@@ -1116,4 +1126,3 @@ theorem base5_step_sym_L29 (k : Fin 5) (ua ub uc : WorkIdx 5)
     if supp.isEmpty then none else some ("L", k.val, u.val, supp)
 
 end CliffordOdd.TheoremMaximum
-
