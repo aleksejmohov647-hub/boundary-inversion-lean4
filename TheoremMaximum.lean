@@ -973,6 +973,7 @@ theorem base5_diag_of_sym_skew (u v : WorkIdx 5) (huv : u ≠ v)
 -- === [THEOREM-MAXIMUM BLOCK 9D-34B START: Базовые симметрические мосты (3,29), (3,5), (3,6), (4,5), (5,13), (5,14), (5,21), (5,22), (5,27)] ===
 
 set_option maxHeartbeats 1200000 in
+set_option maxRecDepth 16384 in
 theorem base5_sym_3_29 :
     DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 3) (w5 29)) := by
   have hc := DyadicLieSpan.comm (sym53DefectMat_in_span 5 (by decide)) base5_skew_5_29
@@ -1007,7 +1008,7 @@ theorem base5_sym_3_29 :
     dsimp only [elemE, w5]
     by_cases hi3 : i = ⟨3, by decide⟩ <;> by_cases hj29 : j = ⟨29, by decide⟩ <;>
     by_cases hi29 : i = ⟨29, by decide⟩ <;> by_cases hj3 : j = ⟨3, by decide⟩ <;>
-    simp_all
+    simp_all <;> simp only [ite_self, Int.sub_self, Int.neg_zero]
   rwa [hm] at hc
 
 theorem base5_sym_3_5 :
