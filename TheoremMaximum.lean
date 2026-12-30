@@ -902,7 +902,6 @@ theorem base4_split_7_7_connectivity :
 
 -- === [THEOREM-MAXIMUM BLOCK 10B-1 END] ===
 -- ---------------------------------------------------------------------------
- -- ---------------------------------------------------------------------------
 -- === [THEOREM-MAXIMUM BLOCK 9D-1 START: Комбинаторы переноса рёбер на n = 5] ===
 
 private theorem base5_attach_leaf (a : Fin 5) (u v u' : Fin 30) (sgn : Int)
@@ -914,30 +913,32 @@ private theorem base5_attach_leaf (a : Fin 5) (u v u' : Fin 30) (sgn : Int)
       matComm (coreL30 a) (elemSkew u v) i j = matSmul sgn (elemSym u' v) i j)
     (hreach : DyadicSkewReach (CompressedGen (slTwistCochain 5)) ⟨u.val, u.isLt⟩ ⟨v.val, v.isLt⟩) :
     DyadicSkewReach (CompressedGen (slTwistCochain 5)) ⟨u'.val, u'.isLt⟩ ⟨v.val, v.isLt⟩ := by
+  let wu : WorkIdx 5 := ⟨u.val, u.isLt⟩
+  let wv : WorkIdx 5 := ⟨v.val, v.isLt⟩
+  let wu' : WorkIdx 5 := ⟨u'.val, u'.isLt⟩
   have h1 := DyadicLieSpan.comm (L5_sl_span a) hreach
-  have hm1 : matComm (L5_sl a) (elemSkew (⟨u.val, u.isLt⟩ : WorkIdx 5) ⟨v.val, v.isLt⟩) =
-      matSmul sgn (elemSym (⟨u'.val, u'.isLt⟩ : WorkIdx 5) ⟨v.val, v.isLt⟩) := by
+  have hm1 : matComm (L5_sl a) (elemSkew wu wv) = matSmul sgn (elemSym wu' wv) := by
     funext i j; have hij := hcomm ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
     dsimp only [matComm, matSub, matMul, matSmul, elemSym, elemSkew, matAdd, elemE,
-      L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
+      wu, wv, wu', L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
   rw [hm1] at h1
-  have hSu'v : DyadicLieSpan (CompressedGen (slTwistCochain 5))
-      (elemSym (⟨u'.val, u'.isLt⟩ : WorkIdx 5) ⟨v.val, v.isLt⟩) := by
+  have hSu'v : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym wu' wv) := by
     rcases hsgn with rfl | rfl
-    · have hid : matSmul 1 (elemSym (⟨u'.val, u'.isLt⟩ : WorkIdx 5) ⟨v.val, v.isLt⟩) =
-          elemSym ⟨u'.val, u'.isLt⟩ ⟨v.val, v.isLt⟩ := by
-        funext i j; dsimp only [matSmul]; omega
+    · have hid : matSmul 1 (elemSym wu' wv) = elemSym wu' wv := by
+        funext i j; dsimp only [matSmul]; exact Int.one_mul _
       rwa [hid] at h1
     · have hneg := DyadicLieSpan.smul (-1) h1
-      have hid : matSmul (-1) (matSmul (-1) (elemSym (⟨u'.val, u'.isLt⟩ : WorkIdx 5) ⟨v.val, v.isLt⟩)) =
-          elemSym ⟨u'.val, u'.isLt⟩ ⟨v.val, v.isLt⟩ := by
-        funext i j; dsimp only [matSmul]; omega
+      have hid : matSmul (-1) (matSmul (-1) (elemSym wu' wv)) = elemSym wu' wv := by
+        funext i j; dsimp only [matSmul]
+        rw [← Int.mul_assoc]; change (1 : Int) * _ = _; exact Int.one_mul _
       rwa [hid] at hneg
-  have hSu'u : DyadicLieSpan (CompressedGen (slTwistCochain 5))
-      (elemSym (⟨u'.val, u'.isLt⟩ : WorkIdx 5) ⟨u.val, u.isLt⟩) :=
-    sym_of_sym_skew hu'v hu'u huv.symm hSu'v (skew_symm hreach)
-  exact skew_of_sym_sym hu'u hu'v huv hSu'u (by rw [elemSym_comm]; exact hSu'v)
+  have hSu'u : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym wu' wu) :=
+    sym_of_sym_skew (u := wu') (v := wv) (w := wu) hu'v hu'u huv.symm hSu'v (skew_symm hreach)
+  have hSvu : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym wv wu) :=
+    sym_of_sym_skew (u := wv) (v := wu') (w := wu) hu'v.symm huv.symm hu'u
+      (by rw [elemSym_comm]; exact hSu'v) hreach
+  exact skew_of_sym_sym (u := wu') (v := wu) (w := wv) hu'u hu'v huv hSu'u
+    (by rw [elemSym_comm]; exact hSvu)
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-1 END] ===
 -- ---------------------------------------------------------------------------
- 
