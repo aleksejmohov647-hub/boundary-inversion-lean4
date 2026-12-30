@@ -970,11 +970,102 @@ theorem base5_diag_of_sym_skew (u v : WorkIdx 5) (huv : u ≠ v)
   rw [hpos] at hc
   exact DyadicLieSpan.div2 hc
 
--- Диагностический сканер точных переходов для n = 5 (выводит чистые реберные и диагональные переходы)
+-- === [THEOREM-MAXIMUM BLOCK 9D-34C START: Замыкание подграфа {3,4,5,6,13,14,21,22,27,29} и сканер диагонали] ===
+
+theorem base5_sym_4_29 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 4) (w5 29)) :=
+  sym_of_sym_skew (by decide) (by decide) (by decide)
+    base5_sym_4_5 base5_skew_5_29
+
+theorem base5_sym_6_27 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 6) (w5 27)) :=
+  sym_of_sym_skew (by decide) (by decide) (by decide)
+    (by rw [elemSym_comm]; exact base5_sym_5_27) base5_skew_5_6
+
+theorem base5_sym_27_29 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 27) (w5 29)) :=
+  sym_of_sym_skew (by decide) (by decide) (by decide)
+    (by rw [elemSym_comm]; exact base5_sym_5_27) base5_skew_5_29
+
+theorem base5_skew_3_4 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 3) (w5 4) :=
+  skew_of_sym_sym (by decide) (by decide) (by decide)
+    base5_sym_3_5 (by rw [elemSym_comm]; exact base5_sym_4_5)
+
+theorem base5_skew_3_13 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 3) (w5 13) :=
+  skew_of_sym_sym (by decide) (by decide) (by decide)
+    base5_sym_3_5 base5_sym_5_13
+
+theorem base5_skew_3_14 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 3) (w5 14) :=
+  skew_of_sym_sym (by decide) (by decide) (by decide)
+    base5_sym_3_5 base5_sym_5_14
+
+theorem base5_skew_3_21 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 3) (w5 21) :=
+  skew_of_sym_sym (by decide) (by decide) (by decide)
+    base5_sym_3_5 base5_sym_5_21
+
+theorem base5_skew_3_22 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 3) (w5 22) :=
+  skew_of_sym_sym (by decide) (by decide) (by decide)
+    base5_sym_3_5 base5_sym_5_22
+
+theorem base5_skew_3_27 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 3) (w5 27) :=
+  skew_of_sym_sym (by decide) (by decide) (by decide)
+    base5_sym_3_5 base5_sym_5_27
+
+theorem base5_skew_4_13 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 4) (w5 13) :=
+  skew_of_sym_sym (by decide) (by decide) (by decide)
+    base5_sym_4_5 base5_sym_5_13
+
+theorem base5_skew_4_14 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 4) (w5 14) :=
+  skew_of_sym_sym (by decide) (by decide) (by decide)
+    base5_sym_4_5 base5_sym_5_14
+
+theorem base5_skew_4_21 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 4) (w5 21) :=
+  skew_of_sym_sym (by decide) (by decide) (by decide)
+    base5_sym_4_5 base5_sym_5_21
+
+theorem base5_skew_4_22 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 4) (w5 22) :=
+  skew_of_sym_sym (by decide) (by decide) (by decide)
+    base5_sym_4_5 base5_sym_5_22
+
+theorem base5_skew_4_27 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 4) (w5 27) :=
+  skew_of_sym_sym (by decide) (by decide) (by decide)
+    base5_sym_4_5 base5_sym_5_27
+
+theorem base5_skew_4_29 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 4) (w5 29) :=
+  skew_of_sym_sym (by decide) (by decide) (by decide)
+    base5_sym_4_5 base5_sym_5_29
+
+-- Детальный диагностический тест:
+-- 1) Носитель дефекта D5 = sym53DefectMat 5 и его коммутаторы с доказанными S_{3,5}, S_{3,6}, S_{4,5}, A_{3,4}
+-- 2) Переходы L_k и R_k на новых рёбрах из {3, 4, 27} для выхода на вершины 0, 1, 2, 7..12, 15..20, 23..26, 28
 #eval show IO Unit from do
   let f30 := List.finRange 30
+  let p3  : Fin 30 := ⟨3, by decide⟩
+  let p4  : Fin 30 := ⟨4, by decide⟩
+  let p27 : Fin 30 := ⟨27, by decide⟩
   let p29 : Fin 30 := ⟨29, by decide⟩
-  let scan (label : String) (M : Mat 30) : IO Unit := do
+  let D5 : Mat 30 := sym53DefectMat 5 (by decide)
+  let scanAll (label : String) (M : Mat 30) : IO Unit := do
+    let mut entries : List String := []
+    for i in f30 do
+      for j in f30 do
+        let v := M i j
+        if v != 0 && i.val <= j.val then
+          entries := entries ++ [s!"({i.val},{j.val}):{v}"]
+    IO.println s!"{label} => {entries}"
+  let scanSmall (label : String) (M : Mat 30) : IO Unit := do
     let mut entries : List String := []
     for i in f30 do
       for j in f30 do
@@ -983,15 +1074,21 @@ theorem base5_diag_of_sym_skew (u v : WorkIdx 5) (huv : u ≠ v)
           entries := entries ++ [s!"({i.val},{j.val}):{v}"]
     if !entries.isEmpty && entries.length <= 2 then
       IO.println s!"{label} => {entries}"
+  scanAll "D5_support" D5
+  scanAll "comm(D5, S_3_5)" (matComm D5 (elemSym p3 ⟨5, by decide⟩))
+  scanAll "comm(D5, S_3_6)" (matComm D5 (elemSym p3 ⟨6, by decide⟩))
+  scanAll "comm(D5, S_4_5)" (matComm D5 (elemSym p4 ⟨5, by decide⟩))
+  scanAll "comm(D5, A_3_4)" (matComm D5 (elemSkew p3 p4))
   for k in List.finRange 5 do
-    for b in [⟨5, by decide⟩, ⟨6, by decide⟩, ⟨13, by decide⟩, ⟨14, by decide⟩, ⟨21, by decide⟩, ⟨22, by decide⟩] do
-      scan s!"comm(L{k.val}, A_{b.val}_29)" (matComm (coreL30 k) (elemSkew b p29))
-      scan s!"comm(L{k.val}, S_{b.val}_29)" (matComm (coreL30 k) (elemSym b p29))
-  for k in List.finRange 5 do
-    scan s!"comm(L{k.val}, A_5_6)" (matComm (coreL30 k) (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩))
-    scan s!"comm(L{k.val}, A_13_14)" (matComm (coreL30 k) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩))
-    scan s!"comm(L{k.val}, A_13_21)" (matComm (coreL30 k) (elemSkew ⟨13, by decide⟩ ⟨21, by decide⟩))
-    scan s!"comm(L{k.val}, A_21_22)" (matComm (coreL30 k) (elemSkew ⟨21, by decide⟩ ⟨22, by decide⟩))
-    scan s!"comm(L{k.val}, S_6_13)" (matComm (coreL30 k) (elemSym ⟨6, by decide⟩ ⟨13, by decide⟩))
+    for v in [p4, ⟨5, by decide⟩, ⟨6, by decide⟩, ⟨13, by decide⟩, ⟨14, by decide⟩, ⟨21, by decide⟩, ⟨22, by decide⟩, p27, p29] do
+      scanSmall s!"comm(L{k.val}, A_3_{v.val})" (matComm (coreL30 k) (elemSkew p3 v))
+      scanSmall s!"comm(L{k.val}, S_3_{v.val})" (matComm (coreL30 k) (elemSym p3 v))
+    scanSmall s!"comm(L{k.val}, S_27_29)" (matComm (coreL30 k) (elemSym p27 p29))
+    scanSmall s!"comm(L{k.val}, A_4_29)"  (matComm (coreL30 k) (elemSkew p4 p29))
+    scanSmall s!"comm(L{k.val}, S_4_29)"  (matComm (coreL30 k) (elemSym p4 p29))
+  for b in List.finRange 5 do
+    scanSmall s!"comm(R{b.val}, A_3_29)" (matComm (coreR30 b) (elemSkew p3 p29))
+    scanSmall s!"comm(R{b.val}, S_3_29)" (matComm (coreR30 b) (elemSym p3 p29))
+    scanSmall s!"comm(R{b.val}, A_5_29)" (matComm (coreR30 b) (elemSkew ⟨5, by decide⟩ p29))
 
--- === [THEOREM-MAXIMUM BLOCK 9D-34A END] ===
+-- === [THEOREM-MAXIMUM BLOCK 9D-34C END] ===
