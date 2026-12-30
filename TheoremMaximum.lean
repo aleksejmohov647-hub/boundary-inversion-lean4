@@ -1003,32 +1003,28 @@ theorem base5_sym_3_29 :
     dsimp only [matSub]
     rw [matMul_elemE_right _ (w5 5) (w5 29), matMul_elemE_right _ (w5 29) (w5 5),
         matMul_elemE_left (w5 5) (w5 29) _, matMul_elemE_left (w5 29) (w5 5) _]
+    
     rw [hD5 i, hD29 i, h29D j, h5D j]
     have hz1 : (if j = w5 5 then (0 : Int) else 0) = 0 := by split <;> rfl
     have hz2 : (if i = w5 5 then (0 : Int) else 0) = 0 := by split <;> rfl
     rw [hz1, hz2]
-    by_cases hi : i = w5 3
-    · have hi29 : i ≠ w5 29 := by subst hi; decide
-      by_cases hj : j = w5 29
-      · have hj3 : j ≠ w5 3 := by subst hj; decide
-        rw [if_pos hi, if_pos hj, if_neg hi29, if_neg hj3]; rfl
-      · by_cases hj3 : j = w5 3
-        · rw [if_pos hi, if_neg hj, if_neg hi29, if_pos hj3]; rfl
-        · rw [if_pos hi, if_neg hj, if_neg hi29, if_neg hj3]; rfl
-    · by_cases hi29 : i = w5 29
-      · by_cases hj : j = w5 29
-        · have hj3 : j ≠ w5 3 := by subst hj; decide
-          rw [if_neg hi, if_pos hj, if_pos hi29, if_neg hj3]; rfl
-        · by_cases hj3 : j = w5 3
-          · rw [if_neg hi, if_neg hj, if_pos hi29, if_pos hj3]; rfl
-          · rw [if_neg hi, if_neg hj, if_pos hi29, if_neg hj3]; rfl
-      · by_cases hj : j = w5 29
-        · have hj3 : j ≠ w5 3 := by subst hj; decide
-          rw [if_neg hi, if_pos hj, if_neg hi29, if_neg hj3]; rfl
-        · by_cases hj3 : j = w5 3
-          · rw [if_neg hi, if_neg hj, if_neg hi29, if_pos hj3]; rfl
-          · rw [if_neg hi, if_neg hj, if_neg hi29, if_neg hj3]; rfl
-
+    by_cases hi3 : i = w5 3 <;> by_cases hj29 : j = w5 29 <;>
+    by_cases hi29 : i = w5 29 <;> by_cases hj3 : j = w5 3
+    all_goals (
+      try (exfalso; have h1 := congrArg Fin.val hi3; have h2 := congrArg Fin.val hi29; dsimp [w5] at h1 h2; omega)
+      try (exfalso; have h1 := congrArg Fin.val hj3; have h2 := congrArg Fin.val hj29; dsimp [w5] at h1 h2; omega)
+      repeat split
+      all_goals (
+        try (exfalso; apply ‹¬(i = w5 3 ∧ j = w5 29)›; exact ⟨hi3, hj29⟩)
+        try (exfalso; apply ‹¬(i = w5 29 ∧ j = w5 3)›; exact ⟨hi29, hj3⟩)
+        try (exfalso; exact hi3 ‹i = w5 3 ∧ j = w5 29›.1)
+        try (exfalso; exact hj29 ‹i = w5 3 ∧ j = w5 29›.2)
+        try (exfalso; exact hi29 ‹i = w5 29 ∧ j = w5 3›.1)
+        try (exfalso; exact hj3 ‹i = w5 29 ∧ j = w5 3›.2)
+        try contradiction
+        omega
+      )
+    )
   rwa [hm] at hc
 
 theorem base5_sym_3_5 :
@@ -1103,50 +1099,32 @@ theorem base5_sym_5_22 :
     (show DyadicLieSpan (CompressedGen (slTwistCochain 5))
       (elemSkew (w5 13) (w5 22)) from base5_skew_13_22)
 
-rw [hD5 i, hD29 i, h29D j, h5D j]
--- Упрощаем нулевые случаи: если индекс не равен 5, то соответствующее значение дефектной матрицы равно 0.
-have hz1 : (if j = w5 5 then (0 : Int) else 0) = 0 := by split <;> rfl
-have hz2 : (if i = w5 5 then (0 : Int) else 0) = 0 := by split <;> rfl
-rw [hz1, hz2]
+theorem base5_sym_5_21 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 21)) :=
+  sym_of_sym_skew (u := w5 5) (v := w5 22) (w := w5 21)
+    (by decide) (by decide) (by decide)
+    base5_sym_5_22
+    (skew_symm (show DyadicLieSpan (CompressedGen (slTwistCochain 5))
+      (elemSkew (w5 21) (w5 22)) from base5_skew_21_22))
 
--- Разбираем все комбинации принадлежности индексов к {3, 29}.
-by_cases hi : i = w5 3
-· have hi29 : i ≠ w5 29 := by subst hi; decide -- индексы различны по определению WorkIdx
-  by_cases hj : j = w5 29
-  · have hj3 : j ≠ w5 3 := by subst hj; decide
-    rw [if_pos hi, if_pos hj, if_neg hi29, if_neg hj3]; rfl
-  · by_cases hj3 : j = w5 3
-    · rw [if_pos hi, if_neg hj, if_neg hi29, if_pos hj3]; rfl
-    · rw [if_pos hi, if_neg hj, if_neg hi29, if_neg hj3]; rfl
-· by_cases hi29 : i = w5 29
-  · by_cases hj : j = w5 29
-    · have hj3 : j ≠ w5 3 := by subst hj; decide
-      rw [if_neg hi, if_pos hj, if_pos hi29, if_neg hj3]; rfl
-    · by_cases hj3 : j = w5 3
-      · rw [if_neg hi, if_neg hj, if_pos hi29, if_pos hj3]; rfl
-      · rw [if_neg hi, if_neg hj, if_pos hi29, if_neg hj3]; rfl
-  · by_cases hj : j = w5 29
-    · have hj3 : j ≠ w5 3 := by subst hj; decide
-      rw [if_neg hi, if_pos hj, if_neg hi29, if_neg hj3]; rfl
-    · by_cases hj3 : j = w5 3
-      · rw [if_neg hi, if_neg hj, if_neg hi29, if_pos hj3]; rfl
-      · rw [if_neg hi, if_neg hj, if_neg hi29, if_neg hj3]; rfl
+set_option maxHeartbeats 1200000 in
+theorem base5_sym_5_27 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 27)) := by
+  have hc := DyadicLieSpan.comm (L5_sl_span 1) base5_skew_5_29
+  have h30 : ∀ (i j : Fin 30),
+      matComm (coreL30 ⟨1, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨29, by decide⟩) i j =
+      matSub (elemSym ⟨3, by decide⟩ ⟨29, by decide⟩) (elemSym ⟨5, by decide⟩ ⟨27, by decide⟩) i j := by decide
+  have hm : matComm (L5_sl 1) (elemSkew (w5 5) (w5 29)) =
+      matSub (elemSym (w5 3) (w5 29)) (elemSym (w5 5) (w5 27)) := by
+    funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
+      w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
+  rw [hm] at hc
+  have hadd := DyadicLieSpan.add base5_sym_3_29 (DyadicLieSpan.smul (-1) hc)
+  have heq : matAdd (elemSym (w5 3) (w5 29))
+      (matSmul (-1) (matSub (elemSym (w5 3) (w5 29)) (elemSym (w5 5) (w5 27)))) =
+      elemSym (w5 5) (w5 27) := by
+    funext i j; dsimp only [matAdd, matSmul, matSub]; omega
   rwa [heq] at hadd
-#eval show IO Unit from do
-  let f30 := List.finRange 30
-  let p29 : Fin 30 := ⟨29, by decide⟩
-  let scan (label : String) (M : Mat 30) : IO Unit := do
-    let mut entries : List String := []
-    for i in f30 do
-      for j in f30 do
-        let v := M i j
-        if v != 0 && i.val <= j.val then
-          entries := entries ++ [s!"({i.val},{j.val}):{v}"]
-    if !entries.isEmpty && entries.length <= 2 then
-      IO.println s!"{label} => {entries}"
-  for k in List.finRange 5 do
-    for b in [⟨3, by decide⟩, ⟨4, by decide⟩, ⟨5, by decide⟩, ⟨6, by decide⟩, ⟨13, by decide⟩, ⟨14, by decide⟩, ⟨21, by decide⟩, ⟨22, by decide⟩, ⟨27, by decide⟩] do
-      scan s!"comm(L{k.val}, A_{b.val}_29)" (matComm (coreL30 k) (elemSkew b p29))
-      scan s!"comm(L{k.val}, S_{b.val}_29)" (matComm (coreL30 k) (elemSym b p29))
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-34B END] ===
