@@ -970,57 +970,147 @@ theorem base5_diag_of_sym_skew (u v : WorkIdx 5) (huv : u ≠ v)
   rw [hpos] at hc
   exact DyadicLieSpan.div2 hc
 
+  -- === [THEOREM-MAXIMUM BLOCK 9D-34B START: Базовые симметрические мосты (3,29), (3,5), (3,6), (4,5), (5,13), (5,14), (5,21), (5,22), (5,27)] ===
+
+set_option maxHeartbeats 1200000 in
+theorem base5_sym_3_29 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 3) (w5 29)) := by
+  have hc := DyadicLieSpan.comm (sym53DefectMat_in_span 5 (by decide)) base5_skew_5_29
+  have hD5 : ∀ r : WorkIdx 5, sym53DefectMat 5 (by decide) r (w5 5) =
+      if r = w5 3 then 1 else 0 := by
+    intro r
+    have h1 := sym53DefectMat_iso 5 (by decide) r (defectU5 5 (by decide)) (Or.inr (Or.inr (Or.inl rfl)))
+    dsimp only [defectU5, defectV3, matSmul, elemSym, matAdd, elemE, w5] at h1 ⊢
+    rw [h1]; by_cases hr : r = ⟨3, by decide⟩ <;> simp [hr]
+  have h5D : ∀ c : WorkIdx 5, sym53DefectMat 5 (by decide) (w5 5) c =
+      if c = w5 3 then 1 else 0 := by
+    intro c
+    have h1 := sym53DefectMat_iso 5 (by decide) (defectU5 5 (by decide)) c (Or.inl rfl)
+    dsimp only [defectU5, defectV3, matSmul, elemSym, matAdd, elemE, w5] at h1 ⊢
+    rw [h1]; by_cases hc' : c = ⟨3, by decide⟩ <;> simp [hc']
+  have hD29 : ∀ r : WorkIdx 5, sym53DefectMat 5 (by decide) r (w5 29) = 0 := by
+    have h30 : ∀ r : Fin 30, sym53DefectMat 5 (by decide) ⟨r.val, r.isLt⟩ ⟨29, by decide⟩ = 0 := by decide
+    intro r; exact h30 ⟨r.val, r.isLt⟩
+  have h29D : ∀ c : WorkIdx 5, sym53DefectMat 5 (by decide) (w5 29) c = 0 := by
+    have h30 : ∀ c : Fin 30, sym53DefectMat 5 (by decide) ⟨29, by decide⟩ ⟨c.val, c.isLt⟩ = 0 := by decide
+    intro c; exact h30 ⟨c.val, c.isLt⟩
+  have hm : matComm (sym53DefectMat 5 (by decide)) (elemSkew (w5 5) (w5 29)) =
+      elemSym (w5 3) (w5 29) := by
+    funext i j
+    dsimp only [matComm, matSub, elemSkew, elemSym, matAdd, elemE]
+    rw [matMul_sub_right _ (elemE (w5 5) (w5 29)) (elemE (w5 29) (w5 5)),
+        matMul_sub_left (elemE (w5 5) (w5 29)) (elemE (w5 29) (w5 5)) _]
+    dsimp only [matSub]
+    rw [matMul_elemE_right _ (w5 5) (w5 29), matMul_elemE_right _ (w5 29) (w5 5),
+        matMul_elemE_left (w5 5) (w5 29) _, matMul_elemE_left (w5 29) (w5 5) _]
+    rw [hD5 i, hD29 i, h29D j, h5D j]
+    by_cases hi : i = w5 3 <;> by_cases hj : j = w5 29 <;>
+    by_cases hi29 : i = w5 29 <;> by_cases hj3 : j = w5 3 <;>
+    simp_all [w5]
+  rwa [hm] at hc
+
+theorem base5_sym_3_5 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 3) (w5 5)) :=
+  sym_of_sym_skew (u := w5 3) (v := w5 29) (w := w5 5)
+    (by decide) (by decide) (by decide)
+    base5_sym_3_29
+    (skew_symm base5_skew_5_29)
+
+theorem base5_sym_3_6 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 3) (w5 6)) :=
+  sym_of_sym_skew (u := w5 3) (v := w5 5) (w := w5 6)
+    (by decide) (by decide) (by decide)
+    base5_sym_3_5
+    base5_skew_5_6
+
+set_option maxHeartbeats 1200000 in
+theorem base5_sym_4_5 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 4) (w5 5)) := by
+  have hc := DyadicLieSpan.comm (L5_sl_span 0) base5_sym_3_6
+  have h30 : ∀ (i j : Fin 30),
+      matComm (coreL30 ⟨0, by decide⟩) (elemSym ⟨3, by decide⟩ ⟨6, by decide⟩) i j =
+      elemSym ⟨4, by decide⟩ ⟨5, by decide⟩ i j := by decide
+  have hm : matComm (L5_sl 0) (elemSym (w5 3) (w5 6)) = elemSym (w5 4) (w5 5) := by
+    funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, elemSym, matAdd, elemE,
+      w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
+  rwa [hm] at hc
+
+theorem base5_skew_3_13 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 3) (w5 13) :=
+  skew_of_sym_sym (u := w5 3) (v := w5 6) (w := w5 13)
+    (by decide) (by decide) (by decide)
+    base5_sym_3_6
+    base5_sym_6_13
+
+theorem base5_skew_3_14 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 3) (w5 14) :=
+  dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5))
+    base5_skew_3_13
+    base5_skew_13_14
+
+theorem base5_sym_5_13 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 13)) :=
+  sym_of_sym_skew (u := w5 5) (v := w5 3) (w := w5 13)
+    (by decide) (by decide) (by decide)
+    (by rw [elemSym_comm]; exact base5_sym_3_5)
+    base5_skew_3_13
+
+theorem base5_sym_5_14 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 14)) :=
+  sym_of_sym_skew (u := w5 5) (v := w5 3) (w := w5 14)
+    (by decide) (by decide) (by decide)
+    (by rw [elemSym_comm]; exact base5_sym_3_5)
+    base5_skew_3_14
+
+theorem base5_sym_5_22 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 22)) :=
+  sym_of_sym_skew (u := w5 5) (v := w5 13) (w := w5 22)
+    (by decide) (by decide) (by decide)
+    base5_sym_5_13
+    base5_skew_13_22
+
+theorem base5_sym_5_21 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 21)) :=
+  sym_of_sym_skew (u := w5 5) (v := w5 22) (w := w5 21)
+    (by decide) (by decide) (by decide)
+    base5_sym_5_22
+    (skew_symm base5_skew_21_22)
+
 set_option maxHeartbeats 1200000 in
 theorem base5_sym_5_27 :
     DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 27)) := by
-  -- Шаг 1: Строим симметрический мост (5,6).
-  -- Используем правило композиции sym_of_sym_skew:
-  -- берём уже готовые симметрические пары слоя 4: (3,5) и (3,6),
-  -- получаем косой мост (5,6), затем симметрируем его в симметрический.
-  have hs5_6 : DyadicLieSpan _ (elemSym (w5 5) (w5 6)) :=
+  have hs5_6 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 6)) :=
     sym_of_sym_skew (u := w5 5) (v := w5 3) (w := w5 6)
       (by decide) (by decide) (by decide)
-      (by rw [elemSym_comm]; exact base5_sym_3_5) -- используем (3,5)
-      (skew_of_sym_sym (by decide) (by decide) (by decide)
-        base5_sym_3_5 base5_sym_3_6) -- из (3,5) и (3,6) выводим косой (5,6)
-
-  -- Шаг 2: Строим симметрический мост (5,29).
-  -- Применяем композицию к уже полученному (5,6) и известному косому мосту (6,29).
-  have hs5_29 : DyadicLieSpan _ (elemSym (w5 5) (w5 29)) :=
+      (by rw [elemSym_comm]; exact base5_sym_3_5)
+      (skew_of_sym_sym (by decide) (by decide) (by decide) base5_sym_3_5 base5_sym_3_6)
+  have hs5_29 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 29)) :=
     sym_of_sym_skew (u := w5 5) (v := w5 6) (w := w5 29)
       (by decide) (by decide) (by decide)
-      hs5_6 -- промежуточный симметрический мост (5,6)
-      base5_skew_6_29 -- базовый косой мост (6,29)
-
-  -- Шаг 3: Выводим симметрический мост (3,27) через коммутатор.
-  -- Берём коммутатор элемента sl-слоя L5_sl 1 с симметрической парой (5,29).
-  -- Матричное тождество h30 показывает, что этот коммутатор равен симметрической паре (3,27).
-  have hs3_27 : DyadicLieSpan _ (elemSym (w5 3) (w5 27)) := by
-    have hc := DyadicLieSpan.comm (L5_sl_span 1) hs5_29 -- коммутатор даёт разность симметрических пар
-    have h30 : ∀ i j : Fin 30,
+      hs5_6
+      base5_skew_6_29
+  have hs3_27 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 3) (w5 27)) := by
+    have hc := DyadicLieSpan.comm (L5_sl_span 1) hs5_29
+    have h30 : ∀ (i j : Fin 30),
         matComm (coreL30 ⟨1, by decide⟩) (elemSym ⟨5, by decide⟩ ⟨29, by decide⟩) i j =
-        elemSym ⟨3, by decide⟩ ⟨27, by decide⟩ i j := by decide -- матричное тождество для индексов
+        elemSym ⟨3, by decide⟩ ⟨27, by decide⟩ i j := by decide
     have hm : matComm (L5_sl 1) (elemSym (w5 5) (w5 29)) = elemSym (w5 3) (w5 27) := by
       funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-      dsimp only [matComm, matSub, matMul, elemSym, elemAdd, elemE,
+      dsimp only [matComm, matSub, matMul, elemSym, matAdd, elemE,
         w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
-    rwa [hm] at hc -- переписываем цель через доказанное матричное равенство
-
-  -- Шаг 4: Выводим косой мост (3,27).
-  -- Применяем правило skew_of_sym_sym к симметрическим парам (3,29) и (29,27).
-  -- Пара (29,27) получается композицией только что выведенного (3,27) и косого моста (5,29).
-  have hA3_27 : DyadicSkewReach _ (w5 3) (w5 27) :=
+    rwa [hm] at hc
+  have hA3_27 : DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 3) (w5 27) :=
     skew_of_sym_sym (u := w5 3) (v := w5 29) (w := w5 27)
       (by decide) (by decide) (by decide)
-      base5_sym_3_29 -- базовая симметрическая пара (3,29)
-      (show DyadicLieSpan _ (elemSym (w5 29) (w5 27)) from
-        sym_of_sym_skew (by decide) (by decide) (by decide)
-          hs3_27 -- симметрическая пара (3,27)
-          (skew_symm base5_skew_5_29)) -- косой мост (5,29) даёт нужную ориентацию
-
-  -- Шаг 5: Финальный симметрический мост (5,27).
-  -- Композиция симметрической пары (3,5) и косого моста (3,27) даёт целевой результат.
+      base5_sym_3_29
+      (by rw [elemSym_comm]; exact (sym_of_sym_skew (by decide) (by decide) (by decide)
+        (by rw [elemSym_comm]; exact hs3_27)
+        (skew_symm base5_skew_5_29)))
   exact sym_of_sym_skew (u := w5 5) (v := w5 3) (w := w5 27)
     (by decide) (by decide) (by decide)
-    (by rw [elemSym_comm]; exact base5_sym_3_5) -- симметрическая пара (3,5)
-    hA3_27 -- косой мост (3,27) 
+    (by rw [elemSym_comm]; exact base5_sym_3_5)
+    hA3_27
+
+-- === [THEOREM-MAXIMUM BLOCK 9D-34B END] ===
+
