@@ -956,6 +956,7 @@ theorem base5_skew_5_29 :
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-2 END] ===
 -- ---------------------------------------------------------------------------
+ -- ---------------------------------------------------------------------------
 -- === [THEOREM-MAXIMUM BLOCK 9D-34A START: Конверторы и первый мост 1~29 (n = 5)] ===
 
 set_option maxHeartbeats 1200000 in
@@ -999,7 +1000,7 @@ theorem base5_sym29_of_reach29 (u : WorkIdx 5) (hu : u ≠ w5 29)
     exact sym_of_sym_skew h13 hu (by decide) (by rw [elemSym_comm]; exact hs) base5_skew_13_29
 
 theorem base5_reach29_stepL (k : Fin 5) (ua ub uc : WorkIdx 5)
-    (ha29 : ua ≠ w5 29) (hb29 : ub ≠ w5 29)
+    (hb29 : ub ≠ w5 29)
     (hc29 : uc ≠ w5 29) (hbc : ub ≠ uc)
     (hcomm : ∀ (i j : Fin 30),
       matComm (coreL30 k) (elemSym ⟨ub.val, ub.isLt⟩ ⟨29, by decide⟩) i j =
@@ -1056,51 +1057,39 @@ theorem base5_skew_1_29 :
 -- === [THEOREM-MAXIMUM BLOCK 9D-34A END] ===
 -- ---------------------------------------------------------------------------
 
--- ---------------------------------------------------------------------------
--- === [ТЕСТ БЛОКА 9D-34A] ===
-
-#check @base5_skew_13_29
-#check @base5_reach29_of_sym29
-#check @base5_sym29_of_reach29
-#check @base5_reach29_stepL
-#check @base5_skew_1_29
-
--- === [ТЕСТ 2: независимая пересборка S_{6,29} и проверка моста 1~29 по матрицам] ===
--- Проверяем, что все коммутаторные факты, на которых стоят теоремы, верны численно:
--- 1) comm(L0, S_22_29) = S_21_29          (топливо hS21_29)
--- 2) comm(L2, A_5_6) = S_1_6 - S_2_5      (шаг 1 моста)
--- 3) comm(S_1_6 - S_2_5, S_6_29) = A_1_29 (шаг 2 моста)
+-- === [ТЕСТ 2: независимая пересборка S_{6,29} и проверка мостов 1~29, 3~29, 4~29 по матрицам] ===
 
 #eval show IO Unit from do
   let f30 := List.finRange 30
   let eq30 (A B : Mat 30) : Bool := f30.all fun i => f30.all fun j => A i j == B i j
-  let e (i j : Nat) : Fin 30 := ⟨i, by decide⟩ ⟨j, by decide⟩ -- не используется, заглушка типов
   -- (1)
   let c0 := matComm (coreL30 ⟨0, by decide⟩) (elemSym ⟨22, by decide⟩ ⟨29, by decide⟩)
   IO.println s!"T1 comm(L0,S_22_29)=S_21_29 : {eq30 c0 (elemSym ⟨21, by decide⟩ ⟨29, by decide⟩)}"
-  -- (2)
+  -- (2) мост 1~29 через L2
   let c1 := matComm (coreL30 ⟨2, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩)
   IO.println s!"T2 comm(L2,A_5_6)=S_1_6-S_2_5 : {eq30 c1 (matSub (elemSym ⟨1, by decide⟩ ⟨6, by decide⟩) (elemSym ⟨2, by decide⟩ ⟨5, by decide⟩))}"
-  -- (3)
   let c2 := matComm (matSub (elemSym ⟨1, by decide⟩ ⟨6, by decide⟩) (elemSym ⟨2, by decide⟩ ⟨5, by decide⟩))
     (elemSym ⟨6, by decide⟩ ⟨29, by decide⟩)
   IO.println s!"T3 step_1_29 => A_1_29 : {eq30 c2 (elemSkew ⟨1, by decide⟩ ⟨29, by decide⟩)}"
-  -- Диагностика: полная поддержка коммутатора (1) — если T1 false, покажет расхождение
-  let supp (M : Mat 30) : List (Nat × Nat × Int) :=
-    f30.flatMap fun i => f30.filterMap fun j =>
-      if M i j != 0 then some (i.val, j.val, M i j) else none
-  unless eq30 c0 (elemSym ⟨21, by decide⟩ ⟨29, by decide⟩) do
-    IO.println s!"T1 supp => {supp c0}"
+  -- (3) мосты 3~29 и 4~29 через L1
+  let d1 := matComm (coreL30 ⟨1, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩)
+  let rhs34 := matSub (elemSym ⟨3, by decide⟩ ⟨6, by decide⟩) (elemSym ⟨4, by decide⟩ ⟨5, by decide⟩)
+  IO.println s!"T4 comm(L1,A_5_6)=S_3_6-S_4_5 : {eq30 d1 rhs34}"
+  let d3 := matComm rhs34 (elemSym ⟨6, by decide⟩ ⟨29, by decide⟩)
+  IO.println s!"T5 step_3_29 => A_3_29 : {eq30 d3 (elemSkew ⟨3, by decide⟩ ⟨29, by decide⟩)}"
+  let d4 := matComm rhs34 (elemSym ⟨5, by decide⟩ ⟨29, by decide⟩)
+  IO.println s!"T6 step_4_29 => -A_4_29 : {eq30 d4 (matSmul (-1) (elemSkew ⟨4, by decide⟩ ⟨29, by decide⟩))}"
 
--- === [ТЕСТ 3: сканер замыкания звезды к 29 (старт: подтверждённые вершины)] ===
+-- === [ТЕСТ 3: сканер замыкания звезды к 29 (старт: подтверждённые + мосты 3, 4)] ===
 
 #eval show IO Unit from do
   let f30 := List.finRange 30
   let p29 : Fin 30 := ⟨29, by decide⟩
   let eq30 (A B : Mat 30) : Bool := f30.all fun i => f30.all fun j => A i j == B i j
-  -- подтверждённые: 1 (мост), 5, 6, 13, 14, 21, 22
+  -- подтверждённые: 1, 3, 4 (мосты из A_5_6), 5, 6, 13, 14, 21, 22
   let mut known : List (Fin 30) := [
-    ⟨1, by decide⟩, ⟨5, by decide⟩, ⟨6, by decide⟩, ⟨13, by decide⟩,
+    ⟨1, by decide⟩, ⟨3, by decide⟩, ⟨4, by decide⟩,
+    ⟨5, by decide⟩, ⟨6, by decide⟩, ⟨13, by decide⟩,
     ⟨14, by decide⟩, ⟨21, by decide⟩, ⟨22, by decide⟩
   ]
   let mut progress := true
@@ -1108,21 +1097,21 @@ theorem base5_skew_1_29 :
     progress := false
     for k in List.finRange 5 do
       for b in known do
-        -- регистр A: косой вход -> симметрический выход (stepL по Probe 1)
+        -- регистр A: косой вход -> симметрический выход
         let m := matComm (coreL30 k) (elemSkew b p29)
         for a in f30 do
           if a.val < 29 && !known.contains a then
             for c in known do
               if b != c && !known.contains a && eq30 m (matSub (elemSym a p29) (elemSym b c)) then
-                IO.println s!"have hA_{a.val}_29 := base5_stepA ⟨{k.val}, by decide⟩ (w5 {a.val}) (w5 {b.val}) (w5 {c.val}) (by decide) hA_{b.val}_29 hA_{c.val}_29"
+                IO.println s!"have hA_{a.val}_29 := base5_stepA (⟨{k.val}, by decide⟩ : Fin 5) (w5 {a.val}) (w5 {b.val}) (w5 {c.val}) (by decide) hA_{b.val}_29 hA_{c.val}_29"
                 known := known ++ [a]; progress := true
-        -- регистр B: симметрический вход -> косой выход (stepL по Probe 1)
+        -- регистр B: симметрический вход -> косой выход (base5_reach29_stepL)
         let ms := matComm (coreL30 k) (elemSym b p29)
         for a in f30 do
           if a.val < 29 && !known.contains a then
             for c in known do
               if b != c && !known.contains a && eq30 ms (matSub (elemSkew a p29) (elemSkew b c)) then
-                IO.println s!"have hA_{a.val}_29 := base5_stepB ⟨{k.val}, by decide⟩ (w5 {a.val}) (w5 {b.val}) (w5 {c.val}) (by decide) hA_{b.val}_29 hA_{c.val}_29"
+                IO.println s!"have hA_{a.val}_29 := base5_reach29_stepL (⟨{k.val}, by decide⟩ : Fin 5) (w5 {a.val}) (w5 {b.val}) (w5 {c.val}) (by decide) (by decide) (by decide) (by decide) hA_{b.val}_29 hA_{c.val}_29"
                 known := known ++ [a]; progress := true
   IO.println s!"Covered: {known.length} / 29, missing: {(f30.filter fun x => x.val < 29 && !known.contains x).map (·.val)}"
 
