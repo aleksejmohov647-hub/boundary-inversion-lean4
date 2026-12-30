@@ -963,15 +963,12 @@ theorem base5_skew_13_29 :
   have hS6 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 6) (w5 29)) := by
     have hc := DyadicLieSpan.comm (L5_sl_span 0) base5_skew_5_29
     have h30 : ∀ i j : Fin 30, matComm (coreL30 ⟨0, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨29, by decide⟩) i j =
-        matSmul (-1) (elemSym ⟨6, by decide⟩ ⟨29, by decide⟩) i j := by decide
-    have hm : matComm (L5_sl 0) (elemSkew (w5 5) (w5 29)) = matSmul (-1) (elemSym (w5 6) (w5 29)) := by
+        elemSym ⟨6, by decide⟩ ⟨29, by decide⟩ i j := by decide
+    have hm : matComm (L5_sl 0) (elemSkew (w5 5) (w5 29)) = elemSym (w5 6) (w5 29) := by
       funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-      dsimp only [matComm, matSub, matMul, matSmul, elemSym, elemSkew, matAdd, elemE,
+      dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
         w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
-    rw [hm] at hc; have hn := DyadicLieSpan.smul (-1) hc
-    have hi : matSmul (-1) (matSmul (-1) (elemSym (w5 6) (w5 29))) = elemSym (w5 6) (w5 29) := by
-      funext i j; dsimp only [matSmul]; omega
-    rwa [hi] at hn
+    rwa [hm] at hc
   exact skew_of_sym_sym (by decide) (by decide) (by decide)
     (by rw [elemSym_comm]; exact base5_sym_6_13) hS6
 
