@@ -970,9 +970,9 @@ theorem base5_diag_of_sym_skew (u v : WorkIdx 5) (huv : u ≠ v)
   rw [hpos] at hc
   exact DyadicLieSpan.div2 hc
 
--- === [THEOREM-MAXIMUM BLOCK 9D-34B START: Базовые симметрические мосты (3,29), (3,5), (3,6), (4,5), (5,13), (5,14), (5,21), (5,22), (5,29), (5,27)] ===
+-- === [THEOREM-MAXIMUM BLOCK 9D-34B START: Базовые симметрические мосты (3,29), (3,5), (3,6), (4,5), (5,13), (5,14), (5,21), (5,22), (5,27)] ===
 
-set_option maxRecDepth 16384 in
+set_option maxHeartbeats 1200000 in
 theorem base5_sym_3_29 :
     DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 3) (w5 29)) := by
   have hc := DyadicLieSpan.comm (sym53DefectMat_in_span 5 (by decide)) base5_skew_5_29
@@ -1003,28 +1003,11 @@ theorem base5_sym_3_29 :
     dsimp only [matSub]
     rw [matMul_elemE_right _ (w5 5) (w5 29), matMul_elemE_right _ (w5 29) (w5 5),
         matMul_elemE_left (w5 5) (w5 29) _, matMul_elemE_left (w5 29) (w5 5) _]
-    
     rw [hD5 i, hD29 i, h29D j, h5D j]
-    have hz1 : (if j = w5 5 then (0 : Int) else 0) = 0 := by split <;> rfl
-    have hz2 : (if i = w5 5 then (0 : Int) else 0) = 0 := by split <;> rfl
-    rw [hz1, hz2]
-    by_cases hi3 : i = w5 3 <;> by_cases hj29 : j = w5 29 <;>
-    by_cases hi29 : i = w5 29 <;> by_cases hj3 : j = w5 3
-    all_goals (
-      try (exfalso; have h1 := congrArg Fin.val hi3; have h2 := congrArg Fin.val hi29; dsimp [w5] at h1 h2; omega)
-      try (exfalso; have h1 := congrArg Fin.val hj3; have h2 := congrArg Fin.val hj29; dsimp [w5] at h1 h2; omega)
-      repeat split
-      all_goals (
-        try (exfalso; apply ‹¬(i = w5 3 ∧ j = w5 29)›; exact ⟨hi3, hj29⟩)
-        try (exfalso; apply ‹¬(i = w5 29 ∧ j = w5 3)›; exact ⟨hi29, hj3⟩)
-        try (exfalso; exact hi3 ‹i = w5 3 ∧ j = w5 29›.1)
-        try (exfalso; exact hj29 ‹i = w5 3 ∧ j = w5 29›.2)
-        try (exfalso; exact hi29 ‹i = w5 29 ∧ j = w5 3›.1)
-        try (exfalso; exact hj3 ‹i = w5 29 ∧ j = w5 3›.2)
-        try contradiction
-        omega
-      )
-    )
+    dsimp only [elemE, w5]
+    by_cases hi3 : i = ⟨3, by decide⟩ <;> by_cases hj29 : j = ⟨29, by decide⟩ <;>
+    by_cases hi29 : i = ⟨29, by decide⟩ <;> by_cases hj3 : j = ⟨3, by decide⟩ <;>
+    simp_all
   rwa [hm] at hc
 
 theorem base5_sym_3_5 :
