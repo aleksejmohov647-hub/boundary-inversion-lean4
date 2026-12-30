@@ -1011,24 +1011,24 @@ theorem base5_sym_3_29 :
     · have hi29 : i ≠ w5 29 := by subst hi; decide
       by_cases hj : j = w5 29
       · have hj3 : j ≠ w5 3 := by subst hj; decide
-        simp only [hi, hj, hi29, hj3, ↓reduceIte]; decide
+        rw [if_pos hi, if_pos hj, if_neg hi29, if_neg hj3]; rfl
       · by_cases hj3 : j = w5 3
-        · simp only [hi, hj, hi29, hj3, ↓reduceIte]; decide
-        · simp only [hi, hj, hi29, hj3, ↓reduceIte]; decide
+        · rw [if_pos hi, if_neg hj, if_neg hi29, if_pos hj3]; rfl
+        · rw [if_pos hi, if_neg hj, if_neg hi29, if_neg hj3]; rfl
     · by_cases hi29 : i = w5 29
       · by_cases hj : j = w5 29
         · have hj3 : j ≠ w5 3 := by subst hj; decide
-          simp only [hi, hj, hi29, hj3, ↓reduceIte]; decide
+          rw [if_neg hi, if_pos hj, if_pos hi29, if_neg hj3]; rfl
         · by_cases hj3 : j = w5 3
-          · simp only [hi, hj, hi29, hj3, ↓reduceIte]; decide
-          · simp only [hi, hj, hi29, hj3, ↓reduceIte]; decide
+          · rw [if_neg hi, if_neg hj, if_pos hi29, if_pos hj3]; rfl
+          · rw [if_neg hi, if_neg hj, if_pos hi29, if_neg hj3]; rfl
       · by_cases hj : j = w5 29
         · have hj3 : j ≠ w5 3 := by subst hj; decide
-          simp only [hi, hj, hi29, hj3, ↓reduceIte]; decide
+          rw [if_neg hi, if_pos hj, if_neg hi29, if_neg hj3]; rfl
         · by_cases hj3 : j = w5 3
-          · simp only [hi, hj, hi29, hj3, ↓reduceIte]; decide
-          · simp only [hi, hj, hi29, hj3, ↓reduceIte]; decide
- 
+          · rw [if_neg hi, if_neg hj, if_neg hi29, if_pos hj3]; rfl
+          · rw [if_neg hi, if_neg hj, if_neg hi29, if_neg hj3]; rfl
+
   rwa [hm] at hc
 
 theorem base5_sym_3_5 :
@@ -1103,32 +1103,34 @@ theorem base5_sym_5_22 :
     (show DyadicLieSpan (CompressedGen (slTwistCochain 5))
       (elemSkew (w5 13) (w5 22)) from base5_skew_13_22)
 
-theorem base5_sym_5_21 :
-    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 21)) :=
-  sym_of_sym_skew (u := w5 5) (v := w5 22) (w := w5 21)
-    (by decide) (by decide) (by decide)
-    base5_sym_5_22
-    (skew_symm (show DyadicLieSpan (CompressedGen (slTwistCochain 5))
-      (elemSkew (w5 21) (w5 22)) from base5_skew_21_22))
+rw [hD5 i, hD29 i, h29D j, h5D j]
+-- Упрощаем нулевые случаи: если индекс не равен 5, то соответствующее значение дефектной матрицы равно 0.
+have hz1 : (if j = w5 5 then (0 : Int) else 0) = 0 := by split <;> rfl
+have hz2 : (if i = w5 5 then (0 : Int) else 0) = 0 := by split <;> rfl
+rw [hz1, hz2]
 
-set_option maxHeartbeats 1200000 in
-theorem base5_sym_5_27 :
-    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 27)) := by
-  have hc := DyadicLieSpan.comm (L5_sl_span 1) base5_skew_5_29
-  have h30 : ∀ (i j : Fin 30),
-      matComm (coreL30 ⟨1, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨29, by decide⟩) i j =
-      matSub (elemSym ⟨3, by decide⟩ ⟨29, by decide⟩) (elemSym ⟨5, by decide⟩ ⟨27, by decide⟩) i j := by decide
-  have hm : matComm (L5_sl 1) (elemSkew (w5 5) (w5 29)) =
-      matSub (elemSym (w5 3) (w5 29)) (elemSym (w5 5) (w5 27)) := by
-    funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
-      w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
-  rw [hm] at hc
-  have hadd := DyadicLieSpan.add base5_sym_3_29 (DyadicLieSpan.smul (-1) hc)
-  have heq : matAdd (elemSym (w5 3) (w5 29))
-      (matSmul (-1) (matSub (elemSym (w5 3) (w5 29)) (elemSym (w5 5) (w5 27)))) =
-      elemSym (w5 5) (w5 27) := by
-    funext i j; dsimp only [matAdd, matSmul, matSub]; omega
+-- Разбираем все комбинации принадлежности индексов к {3, 29}.
+by_cases hi : i = w5 3
+· have hi29 : i ≠ w5 29 := by subst hi; decide -- индексы различны по определению WorkIdx
+  by_cases hj : j = w5 29
+  · have hj3 : j ≠ w5 3 := by subst hj; decide
+    rw [if_pos hi, if_pos hj, if_neg hi29, if_neg hj3]; rfl
+  · by_cases hj3 : j = w5 3
+    · rw [if_pos hi, if_neg hj, if_neg hi29, if_pos hj3]; rfl
+    · rw [if_pos hi, if_neg hj, if_neg hi29, if_neg hj3]; rfl
+· by_cases hi29 : i = w5 29
+  · by_cases hj : j = w5 29
+    · have hj3 : j ≠ w5 3 := by subst hj; decide
+      rw [if_neg hi, if_pos hj, if_pos hi29, if_neg hj3]; rfl
+    · by_cases hj3 : j = w5 3
+      · rw [if_neg hi, if_neg hj, if_pos hi29, if_pos hj3]; rfl
+      · rw [if_neg hi, if_neg hj, if_pos hi29, if_neg hj3]; rfl
+  · by_cases hj : j = w5 29
+    · have hj3 : j ≠ w5 3 := by subst hj; decide
+      rw [if_neg hi, if_pos hj, if_neg hi29, if_neg hj3]; rfl
+    · by_cases hj3 : j = w5 3
+      · rw [if_neg hi, if_neg hj, if_neg hi29, if_pos hj3]; rfl
+      · rw [if_neg hi, if_neg hj, if_neg hi29, if_neg hj3]; rfl
   rwa [heq] at hadd
 #eval show IO Unit from do
   let f30 := List.finRange 30
