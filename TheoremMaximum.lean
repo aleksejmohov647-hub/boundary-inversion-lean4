@@ -956,33 +956,6 @@ theorem base5_skew_5_29 :
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-2 END] ===
  -- ---------------------------------------------------------------------------
- вас есть лемма, которая напрямую строит A из S и другого A.
-  
-  -- Давайте используем структуру, которая точно сработает, если base5_skew_21_22 и base5_sym_21_29 есть:
-  exact skew_of_sym_sym (by decide) (by decide) (by decide)
-    hS_22_29 base5_sym_21_29
-
-theorem base5_skew_13_29 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 13) (w5 29) :=
-  -- Путь: 13 -> 22 -> 29
-  -- Нам нужно убедиться, что dyadic_reach_trans принимает два skew ребра.
-  -- Если dyadic_reach_trans (A_{13,22}) (A_{22,29}) => A_{13,29}, то это работает.
-  dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5))
-    base5_skew_13_22 base5_skew_22_29
-
-theorem base5_skew_14_29 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 14) (w5 29) :=
-  -- Путь: 14 -> 13 -> 29
-  dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5))
-    (skew_symm base5_skew_13_14) base5_skew_13_29
-
-theorem base5_skew_21_29 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 21) (w5 29) :=
-  -- Путь: 21 -> 22 -> 29
-  dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5))
-    base5_skew_21_22 base5_skew_22_29
-
--- === [THEOREM-MAXIMUM BLOCK 9D-34A END] ===
 -- === [THEOREM-MAXIMUM BLOCK 9D-34A START: Замыкание звезды 29 и диагонали для n = 5] ===
 
 theorem base5_diag_of_sym_skew (u v : WorkIdx 5) (huv : u ≠ v)
@@ -1003,12 +976,17 @@ theorem base5_sym_6_29 :
   have hc := DyadicLieSpan.comm (L5_sl_span 0) base5_skew_5_29
   have h30 : ∀ (i j : Fin 30),
       matComm (coreL30 ⟨0, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨29, by decide⟩) i j =
-      elemSym ⟨6, by decide⟩ ⟨29, by decide⟩ i j := by decide
-  have hm : matComm (L5_sl 0) (elemSkew (w5 5) (w5 29)) = elemSym (w5 6) (w5 29) := by
+      matSmul (-1) (elemSym ⟨6, by decide⟩ ⟨29, by decide⟩) i j := by decide
+  have hm : matComm (L5_sl 0) (elemSkew (w5 5) (w5 29)) =
+      matSmul (-1) (elemSym (w5 6) (w5 29)) := by
     funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
+    dsimp only [matComm, matSub, matMul, matSmul, elemSym, elemSkew, matAdd, elemE,
       w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
-  rwa [hm] at hc
+  rw [hm] at hc
+  have hneg := DyadicLieSpan.smul (-1) hc
+  have hinv : matSmul (-1) (matSmul (-1) (elemSym (w5 6) (w5 29))) = elemSym (w5 6) (w5 29) := by
+    funext i j; dsimp only [matSmul]; omega
+  rwa [hinv] at hneg
 
 theorem base5_skew_22_29 :
     DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 22) (w5 29) := by
