@@ -1017,4 +1017,58 @@ theorem base5_sym_21_29 :
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-34B REV-2 END] ===
 
-end CliffordOdd.TheoremMaximum
+
+-- === [THEOREM-MAXIMUM BLOCK 9D-35 START: Пробой S_{13,22} и мосты A_{13,29}, A_{14,29}, S_{5,29}, A_{21,29}, A_{22,29}] ===
+
+set_option maxHeartbeats 1200000 in
+theorem base5_sym_13_22 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 13) (w5 22)) := by
+  have hc := DyadicLieSpan.comm (L5_sl_span 3) base5_sym_5_22
+  -- [L3, S_5_22] = +S_13_22 (так как 6⊕8=14↦13, 23⊕8=31↦0)
+  have h30 : ∀ (i j : Fin 30),
+      matComm (coreL30 ⟨3, by decide⟩) (elemSym ⟨5, by decide⟩ ⟨22, by decide⟩) i j =
+      elemSym ⟨13, by decide⟩ ⟨22, by decide⟩ i j := by decide
+  have hm : matComm (L5_sl 3) (elemSym (w5 5) (w5 22)) =
+      elemSym (w5 13) (w5 22) := by
+    funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
+      w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
+  rwa [hm] at hc
+
+theorem base5_skew_13_29 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 13) (w5 29) :=
+  skew_of_sym_sym (u := w5 13) (v := w5 22) (w := w5 29)
+    (by decide) (by decide) (by decide)
+    base5_sym_13_22 base5_sym_22_29
+
+theorem base5_skew_14_29 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 14) (w5 29) :=
+  dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5))
+    (skew_symm base5_skew_13_14) base5_skew_13_29
+
+theorem base5_sym_5_13 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 13)) := by
+  have h1 := sym_of_sym_skew (u := w5 13) (v := w5 29) (w := w5 5)
+    (by decide) (by decide) (by decide)
+    base5_sym_13_29 (skew_symm base5_skew_5_29)
+  rw [elemSym_comm]; exact h1
+
+theorem base5_sym_5_29 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 29)) :=
+  sym_of_sym_skew (u := w5 5) (v := w5 13) (w := w5 29)
+    (by decide) (by decide) (by decide)
+    base5_sym_5_13 base5_skew_13_29
+
+theorem base5_skew_21_29 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 21) (w5 29) :=
+  skew_of_sym_sym (u := w5 21) (v := w5 5) (w := w5 29)
+    (by decide) (by decide) (by decide)
+    (by rw [elemSym_comm]; exact base5_sym_5_21) base5_sym_5_29
+
+theorem base5_skew_22_29 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 22) (w5 29) :=
+  skew_of_sym_sym (u := w5 22) (v := w5 5) (w := w5 29)
+    (by decide) (by decide) (by decide)
+    (by rw [elemSym_comm]; exact base5_sym_5_22) base5_sym_5_29
+
+-- === [THEOREM-MAXIMUM BLOCK 9D-35 END] ===
