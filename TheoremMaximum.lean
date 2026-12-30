@@ -971,22 +971,10 @@ theorem base5_sym29_step0 (u u' : Fin 30) (sgn : Int)
       rwa [hid] at hneg
   have hu'29 : wu' ≠ w5 29 := fun h => by
     have := congrArg Fin.val h; dsimp only [wu', w5] at this; omega
-  -- Мост A_{13,29} за три хода из зелёных фактов 9C:
-  -- [S_{22,13}, S_{13,29}] = A_{22,29};  [S_{13,29}, A_{29,22}] = S_{13,22};
-  -- [S_{13,22}, S_{22,29}] = A_{13,29}
-  have hA22_29 : DyadicLieSpan (CompressedGen (slTwistCochain 5))
-      (elemSkew (w5 22) (w5 29)) :=
-    skew_of_sym_sym (u := w5 22) (v := w5 13) (w := w5 29)
-      (by decide) (by decide) (by decide)
-      (by rw [elemSym_comm]; exact base5_sym_13_29) base5_sym_13_29
-  have hS13_22 : DyadicLieSpan (CompressedGen (slTwistCochain 5))
-      (elemSym (w5 13) (w5 22)) :=
-    sym_of_sym_skew (u := w5 13) (v := w5 29) (w := w5 22)
-      (by decide) (by decide) (by decide) base5_sym_13_29 (skew_symm hA22_29)
   have hA13_29 : DyadicLieSpan (CompressedGen (slTwistCochain 5))
       (elemSkew (w5 13) (w5 29)) :=
     skew_of_sym_sym (u := w5 13) (v := w5 22) (w := w5 29)
-      (by decide) (by decide) (by decide) hS13_22 base5_sym_22_29
+      (by decide) (by decide) (by decide) base5_sym_13_22 base5_sym_22_29
   by_cases h13 : wu' = w5 13
   · have h13' : (⟨u'.val, u'.isLt⟩ : WorkIdx 5) = w5 13 := h13
     rw [h13']; exact base5_sym_13_29
