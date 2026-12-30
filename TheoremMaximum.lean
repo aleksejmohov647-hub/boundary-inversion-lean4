@@ -972,7 +972,6 @@ theorem base5_diag_of_sym_skew (u v : WorkIdx 5) (huv : u ≠ v)
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-34B START: Базовые симметрические мосты (3,29), (3,5), (3,6), (4,5), (5,13), (5,14), (5,21), (5,22), (5,27), (14,29), (13,29), (5,29)] ===
 
-set_option maxHeartbeats 1200000 in
 theorem base5_sym_3_29 :
     DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 3) (w5 29)) := by
   have hc := DyadicLieSpan.comm (sym53DefectMat_in_span 5 (by decide)) base5_skew_5_29
@@ -987,37 +986,41 @@ theorem base5_sym_3_29 :
     have h1 := sym53DefectMat_iso 5 (by decide) r (defectU5 5 (by decide)) (Or.inr (Or.inr (Or.inl rfl)))
     change sym53DefectMat 5 (by decide) r (w5 5) = matSmul 1 (elemSym (w5 5) (w5 3)) r (w5 5) at h1
     rw [h1]
-    dsimp only [matSmul, elemSym, matAdd, elemE]
+    unfold matSmul elemSym matAdd elemE
     by_cases hr : r = w5 3
     · subst hr; simp [h53]
-    · simp [hr]
+    · simp [hr, h53]
   have h5D : ∀ c : WorkIdx 5, sym53DefectMat 5 (by decide) (w5 5) c =
       if c = w5 3 then 1 else 0 := by
     intro c
     have h1 := sym53DefectMat_iso 5 (by decide) (defectU5 5 (by decide)) c (Or.inl rfl)
     change sym53DefectMat 5 (by decide) (w5 5) c = matSmul 1 (elemSym (w5 5) (w5 3)) (w5 5) c at h1
     rw [h1]
-    dsimp only [matSmul, elemSym, matAdd, elemE]
+    unfold matSmul elemSym matAdd elemE
     by_cases hc' : c = w5 3
     · subst hc'; simp [h53]
-    · simp [hc']
+    · simp [hc', h53]
   have hD29 : ∀ r : WorkIdx 5, sym53DefectMat 5 (by decide) r (w5 29) = 0 := by
-    have h30 : ∀ r : Fin 30, sym53DefectMat 5 (by decide) ⟨r.val, r.isLt⟩ ⟨29, by decide⟩ = 0 := by decide
-    intro r; exact h30 ⟨r.val, r.isLt⟩
+    intro r
+    have h1 := sym53DefectMat_iso 5 (by decide) r (w5 29)
+      (Or.inr (Or.inr (Or.inr (Or.inr ⟨by decide, by decide, by decide, by decide⟩))))
+    rw [h1]; unfold matSmul elemSym matAdd elemE; simp [h529, h329]
   have h29D : ∀ c : WorkIdx 5, sym53DefectMat 5 (by decide) (w5 29) c = 0 := by
-    have h30 : ∀ c : Fin 30, sym53DefectMat 5 (by decide) ⟨29, by decide⟩ ⟨c.val, c.isLt⟩ = 0 := by decide
-    intro c; exact h30 ⟨c.val, c.isLt⟩
+    intro c
+    have h1 := sym53DefectMat_iso 5 (by decide) (w5 29) c
+      (Or.inr (Or.inr (Or.inr (Or.inr ⟨by decide, by decide, by decide, by decide⟩))))
+    rw [h1]; unfold matSmul elemSym matAdd elemE; simp [h295, h293]
   have hm : matComm (sym53DefectMat 5 (by decide)) (elemSkew (w5 5) (w5 29)) =
       elemSym (w5 3) (w5 29) := by
     funext i j
-    dsimp only [matComm, matSub, elemSkew, elemSym, matAdd, elemE]
+    dsimp only [matComm, matSub, elemSkew, elemSym, matAdd]
     rw [matMul_sub_right _ (elemE (w5 5) (w5 29)) (elemE (w5 29) (w5 5)),
         matMul_sub_left (elemE (w5 5) (w5 29)) (elemE (w5 29) (w5 5)) _]
     dsimp only [matSub]
     rw [matMul_elemE_right _ (w5 5) (w5 29), matMul_elemE_right _ (w5 29) (w5 5),
         matMul_elemE_left (w5 5) (w5 29) _, matMul_elemE_left (w5 29) (w5 5) _]
     rw [hD5 i, hD29 i, h29D j, h5D j]
-    dsimp only [elemSym, elemE]
+    unfold elemSym matAdd elemE
     split <;> rename_i hD5i <;>
     split <;> rename_i h29Di <;>
     split <;> rename_i h29Dj <;>
@@ -1158,18 +1161,13 @@ theorem base5_skew_14_29 :
   have hc := DyadicLieSpan.comm (L5_sl_span 4) base5_skew_13_14
   have h30 : ∀ (i j : Fin 30),
       matComm (coreL30 ⟨4, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩) i j =
-      matSmul (-1) (elemSkew ⟨14, by decide⟩ ⟨29, by decide⟩) i j := by decide
+      elemSkew ⟨14, by decide⟩ ⟨29, by decide⟩ i j := by decide
   have hm : matComm (L5_sl 4) (elemSkew (w5 13) (w5 14)) =
-      matSmul (-1) (elemSkew (w5 14) (w5 29)) := by
-    funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, matSmul, elemSkew, matAdd, elemE,
-      w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
-  rw [hm] at hc
-  have hneg := DyadicLieSpan.smul (-1) hc
-  have hinv : matSmul (-1) (matSmul (-1) (elemSkew (w5 14) (w5 29))) =
       elemSkew (w5 14) (w5 29) := by
-    funext i j; dsimp only [matSmul]; omega
-  rwa [hinv] at hneg
+    funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, elemSkew, matAdd, elemE,
+      w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
+  rwa [hm] at hc
 
 theorem base5_skew_13_29 :
     DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 13) (w5 29) :=
@@ -1185,3 +1183,4 @@ theorem base5_sym_5_29 :
 -- === [THEOREM-MAXIMUM BLOCK 9D-34B END] ===
 
 end CliffordOdd.TheoremMaximum
+
