@@ -1017,44 +1017,29 @@ theorem base5_sym_21_29 :
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-34B REV-2 END] ===
 
--- === [THEOREM-MAXIMUM BLOCK 9D-35 START: Пробой S_{13,22} и двусторонние мосты звезды 29] ===
+-- === [THEOREM-MAXIMUM BLOCK 9D-35 START: Чисто алгебраические мосты без decide на 30x30] ===
 
-set_option maxHeartbeats 1200000 in
-theorem base5_sym_13_22 :
-    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 13) (w5 22)) := by
-  have hc := DyadicLieSpan.comm (L5_sl_span 3) base5_sym_5_22
-  have h30 : ∀ (i j : Fin 30),
-      matComm (coreL30 ⟨3, by decide⟩) (elemSym ⟨5, by decide⟩ ⟨22, by decide⟩) i j =
-      matSmul (-1) (elemSym ⟨13, by decide⟩ ⟨22, by decide⟩) i j := by decide
-  have hm : matComm (L5_sl 3) (elemSym (w5 5) (w5 22)) =
-      matSmul (-1) (elemSym (w5 13) (w5 22)) := by
-    funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, matSmul, elemSym, elemSkew, matAdd, elemE,
-      w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
-  rw [hm] at hc
-  have hneg := DyadicLieSpan.smul (-1) hc
-  have hinv : matSmul (-1) (matSmul (-1) (elemSym (w5 13) (w5 22))) =
-      elemSym (w5 13) (w5 22) := by
-    funext i j; dsimp only [matSmul]; omega
-  rwa [hinv] at hneg
+theorem base5_sym_5_13 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 13)) :=
+  sym_of_sym_skew (u := w5 5) (v := w5 22) (w := w5 13)
+    (by decide) (by decide) (by decide)
+    base5_sym_5_22 (skew_symm base5_skew_13_22)
+
+theorem base5_skew_5_13 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 5) (w5 13) :=
+  skew_of_sym_sym (u := w5 5) (v := w5 22) (w := w5 13)
+    (by decide) (by decide) (by decide)
+    base5_sym_5_22 (by rw [elemSym_comm]; exact base5_sym_5_13)
 
 theorem base5_skew_13_29 :
     DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 13) (w5 29) :=
-  skew_of_sym_sym (u := w5 13) (v := w5 22) (w := w5 29)
-    (by decide) (by decide) (by decide)
-    base5_sym_13_22 base5_sym_22_29
+  dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5))
+    (skew_symm base5_skew_5_13) base5_skew_5_29
 
 theorem base5_skew_14_29 :
     DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 14) (w5 29) :=
   dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5))
     (skew_symm base5_skew_13_14) base5_skew_13_29
-
-theorem base5_sym_5_13 :
-    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 13)) := by
-  have h1 := sym_of_sym_skew (u := w5 13) (v := w5 29) (w := w5 5)
-    (by decide) (by decide) (by decide)
-    base5_sym_13_29 (skew_symm base5_skew_5_29)
-  rw [elemSym_comm]; exact h1
 
 theorem base5_sym_5_29 :
     DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 29)) :=
@@ -1087,5 +1072,30 @@ theorem base5_skew_22_29 :
     (by rw [elemSym_comm]; exact base5_sym_5_22) base5_sym_5_29
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-35 END] ===
+-- === [SCANNER 9D-36: каналы для закрытия dead-цепочки (3,29), (3,5), (3,6), (4,5), (5,27)] ===
+
+#eval do
+  let inputs : List (String × (Fin 30 → Fin 30 → ℤ)) :=
+    -- косые пары звезды 29 (все теперь доказаны)
+    [("A_5_29",  elemSkew ⟨5, by decide⟩ ⟨29, by decide⟩),
+     ("A_6_29",  elemSkew ⟨6, by decide⟩ ⟨29, by decide⟩),
+     ("A_13_29", elemSkew ⟨13, by decide⟩ ⟨29, by decide⟩),
+     ("A_14_29", elemSkew ⟨14, by decide⟩ ⟨29, by decide⟩),
+     ("A_21_29", elemSkew ⟨21, by decide⟩ ⟨29, by decide⟩),
+     ("A_22_29", elemSkew ⟨22, by decide⟩ ⟨29, by decide⟩),
+     -- симметрические пары звезды 29 и новые пробои
+     ("S_5_29",  elemSym ⟨5, by decide⟩ ⟨29, by decide⟩),
+     ("S_5_13",  elemSym ⟨5, by decide⟩ ⟨13, by decide⟩),
+     ("S_5_14",  elemSym ⟨5, by decide⟩ ⟨14, by decide⟩),
+     ("S_5_21",  elemSym ⟨5, by decide⟩ ⟨21, by decide⟩),
+     ("S_5_22",  elemSym ⟨5, by decide⟩ ⟨22, by decide⟩),
+     ("S_13_22", elemSym ⟨13, by decide⟩ ⟨22, by decide⟩),
+     ("S_14_29", elemSym ⟨14, by decide⟩ ⟨29, by decide⟩),
+     ("S_21_29", elemSym ⟨21, by decide⟩ ⟨29, by decide⟩),
+     ("S_22_29", elemSym ⟨22, by decide⟩ ⟨29, by decide⟩),
+     ("S_6_29",  elemSym ⟨6, by decide⟩ ⟨29, by decide⟩)]
+  for (nm, X) in inputs do
+    for k in List.finRange 5 do
+      scanAll s!"comm(L{k.val}, {nm})" (matComm (coreL30 k) X)
 
 end CliffordOdd.TheoremMaximum
