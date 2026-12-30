@@ -842,4 +842,64 @@ private theorem isolated_lower_skew_of_diag_pair (n : Nat) (_hn : 4 ≤ n)
   exact ⟨hsk_low, hsub⟩
 -- === [THEOREM-MAXIMUM BLOCK 10A END] ===
 -- ---------------------------------------------------------------------------
+-- ---------------------------------------------------------------------------
+-- === [THEOREM-MAXIMUM BLOCK 10B-1 START: Ребро 1~8 и полная связность обеих компонент (7, 7) на базе n = 4] ===
+
+theorem base4_skew_1_8 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 4)) (w4 1) (w4 8) := by
+  have hs10_13 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 10) (w4 13)) := by
+    have hc := DyadicLieSpan.comm (L4_sl_span 0) base4_sym_9_13
+    have h14 : ∀ (i j : Fin 14),
+        matComm (coreL15 14 (by decide) ⟨0, by decide⟩) (elemSym ⟨9, by decide⟩ ⟨13, by decide⟩) i j =
+        elemSym ⟨10, by decide⟩ ⟨13, by decide⟩ i j := by decide
+    have hm : matComm (L4_sl 0) (elemSym (w4 9) (w4 13)) = elemSym (w4 10) (w4 13) := by
+      funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+      dsimp only [matComm, matSub, matMul, elemSym, matAdd, elemE,
+        w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
+    rwa [hm] at hc
+  have hs1_10 : DyadicLieSpan (CompressedGen (slTwistCochain 4)) (elemSym (w4 1) (w4 10)) := by
+    have h1 := sym_of_sym_skew (by decide) (by decide) (by decide) hs10_13 (skew_symm base4_skew_1_13)
+    rw [elemSym_comm]; exact h1
+  have hc := DyadicLieSpan.comm (L4_sl_span 1) hs1_10
+  have h14 : ∀ (i j : Fin 14),
+      matComm (coreL15 14 (by decide) ⟨1, by decide⟩) (elemSym ⟨1, by decide⟩ ⟨10, by decide⟩) i j =
+      matSmul (-1) (elemSkew ⟨1, by decide⟩ ⟨8, by decide⟩) i j := by decide
+  have hm : matComm (L4_sl 1) (elemSym (w4 1) (w4 10)) = matSmul (-1) (elemSkew (w4 1) (w4 8)) := by
+    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, matSmul, elemSym, elemSkew, matAdd, elemE,
+      w4, L4_sl, coreL15, compressedL, basisCubeIdx, workToCubeIdx, slTwistCochain] at hij ⊢; exact hij
+  rw [hm] at hc
+  have hneg := DyadicLieSpan.smul (-1) hc
+  have hinv : matSmul (-1) (matSmul (-1) (elemSkew (w4 1) (w4 8))) = elemSkew (w4 1) (w4 8) := by
+    funext i j; dsimp only [matSmul]; omega
+  dsimp only [DyadicSkewReach]; rwa [hinv] at hneg
+
+theorem base4_split_7_7_connectivity :
+    (∀ u ∈ [w4 0, w4 5, w4 6, w4 9, w4 10, w4 11, w4 12],
+      DyadicSkewReach (CompressedGen (slTwistCochain 4)) u (w4 12)) ∧
+    (∀ u ∈ [w4 1, w4 2, w4 3, w4 4, w4 7, w4 8, w4 13],
+      DyadicSkewReach (CompressedGen (slTwistCochain 4)) u (w4 13)) := by
+  have hne := compressedGen_nonempty (by decide : 1 ≤ 4) (slTwistCochain 4)
+  refine ⟨?_, ?_⟩
+  · intro u hu; simp only [List.mem_cons, List.mem_nil_iff, or_false] at hu
+    rcases hu with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact base4_skew_0_12
+    · exact base4_skew_5_12
+    · exact base4_skew_6_12
+    · exact dyadic_reach_trans hne base4_skew_9_6 base4_skew_6_12
+    · exact dyadic_reach_trans hne base4_skew_10_6 base4_skew_6_12
+    · exact base4_skew_11_12
+    · exact dyadic_reach_refl hne (w4 12)
+  · intro u hu; simp only [List.mem_cons, List.mem_nil_iff, or_false] at hu
+    rcases hu with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact base4_skew_1_13
+    · exact base4_skew_2_13
+    · exact base4_skew_3_13
+    · exact base4_skew_4_13
+    · exact dyadic_reach_trans hne (skew_symm base4_skew_1_7) base4_skew_1_13
+    · exact dyadic_reach_trans hne (skew_symm base4_skew_1_8) base4_skew_1_13
+    · exact dyadic_reach_refl hne (w4 13)
+
+-- === [THEOREM-MAXIMUM BLOCK 10B-1 END] ===
+-- ---------------------------------------------------------------------------
   
