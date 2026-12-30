@@ -956,6 +956,7 @@ theorem base5_skew_5_29 :
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-2 END] ===
 -- ---------------------------------------------------------------------------
+-- ---------------------------------------------------------------------------
 -- === [THEOREM-MAXIMUM BLOCK 9D-34A START: Конверторы и первый мост 1~29 (n = 5)] ===
 
 set_option maxHeartbeats 1200000 in
@@ -971,31 +972,14 @@ theorem base5_skew_13_29 :
       dsimp only [matComm, matSub, matMul, elemSym, matAdd, elemE,
         w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
     rwa [hm] at hc
-  have hA21_29 : DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 21) (w5 29) := by
-    have hd := DyadicLieSpan.comm (L5_sl_span 3) hS21_29
-    have h30d : ∀ i j : Fin 30,
-        matComm (coreL30 ⟨3, by decide⟩) (elemSym ⟨21, by decide⟩ ⟨29, by decide⟩) i j =
-        matSmul 2 (elemDiag ⟨21, by decide⟩ ⟨29, by decide⟩) i j := by decide
-    have hmd : matComm (L5_sl 3) (elemSym (w5 21) (w5 29)) =
-        matSmul 2 (elemDiag (w5 21) (w5 29)) := by
-      funext i j; have hij := h30d ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-      dsimp only [matComm, matSub, matMul, matSmul, elemSym, elemDiag, matAdd, elemE,
-        w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
-    rw [hmd] at hd
-    have hD21_29 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemDiag (w5 21) (w5 29)) :=
-      DyadicLieSpan.div2 hd
-    have hc2 := DyadicLieSpan.comm hS21_29 hD21_29
-    rw [matComm_elemSym_elemDiag_self (w5 21) (w5 29) (by decide)] at hc2
-    have hneg := DyadicLieSpan.smul (-1) hc2
-    have hpos : matSmul (-1) (matSmul (-2) (elemSkew (w5 21) (w5 29))) =
-        matSmul 2 (elemSkew (w5 21) (w5 29)) := by
-      funext i j; dsimp only [matSmul]; omega
-    rw [hpos] at hneg
-    exact DyadicLieSpan.div2 hneg
-  have hS13_21 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 13) (w5 21)) :=
-    sym_of_sym_skew (u := w5 13) (v := w5 29) (w := w5 21)
+  have hS13_22 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 13) (w5 22)) :=
+    sym_of_sym_skew (u := w5 13) (v := w5 29) (w := w5 22)
       (by decide) (by decide) (by decide)
-      base5_sym_13_29 (skew_symm hA21_29)
+      base5_sym_13_29 (skew_symm base5_skew_13_22)
+  have hS13_21 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 13) (w5 21)) :=
+    sym_of_sym_skew (u := w5 13) (v := w5 22) (w := w5 21)
+      (by decide) (by decide) (by decide)
+      hS13_22 (skew_symm base5_skew_21_22)
   exact skew_of_sym_sym (u := w5 13) (v := w5 21) (w := w5 29)
     (by decide) (by decide) (by decide) hS13_21 hS21_29
 
