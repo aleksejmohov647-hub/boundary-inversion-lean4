@@ -956,7 +956,7 @@ theorem base5_skew_5_29 :
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-2 END] ===
  -- ---------------------------------------------------------------------------
--- === [THEOREM-MAXIMUM BLOCK 9D-34A START: Замыкание звезды 29 и диагонали для n = 5] ===
+-- === [THEOREM-MAXIMUM BLOCK 9D-34A START: Диагональ и сканер переходов звезды 29 для n = 5] ===
 
 theorem base5_diag_of_sym_skew (u v : WorkIdx 5) (huv : u ≠ v)
     (hS : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym u v))
@@ -970,45 +970,28 @@ theorem base5_diag_of_sym_skew (u v : WorkIdx 5) (huv : u ≠ v)
   rw [hpos] at hc
   exact DyadicLieSpan.div2 hc
 
-set_option maxHeartbeats 1200000 in
-theorem base5_sym_6_29 :
-    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 6) (w5 29)) := by
-  have hc := DyadicLieSpan.comm (L5_sl_span 0) base5_skew_5_29
-  have h30 : ∀ (i j : Fin 30),
-      matComm (coreL30 ⟨0, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨29, by decide⟩) i j =
-      matSmul (-1) (elemSym ⟨6, by decide⟩ ⟨29, by decide⟩) i j := by decide
-  have hm : matComm (L5_sl 0) (elemSkew (w5 5) (w5 29)) =
-      matSmul (-1) (elemSym (w5 6) (w5 29)) := by
-    funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, matSmul, elemSym, elemSkew, matAdd, elemE,
-      w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
-  rw [hm] at hc
-  have hneg := DyadicLieSpan.smul (-1) hc
-  have hinv : matSmul (-1) (matSmul (-1) (elemSym (w5 6) (w5 29))) = elemSym (w5 6) (w5 29) := by
-    funext i j; dsimp only [matSmul]; omega
-  rwa [hinv] at hneg
-
-theorem base5_skew_22_29 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 22) (w5 29) := by
-  have hA22_6 : DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 22) (w5 6) :=
-    skew_of_sym_sym (by decide) (by decide) (by decide)
-      base5_sym_22_29 (by rw [elemSym_comm]; exact base5_sym_6_29)
-  exact dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5))
-    hA22_6 base5_skew_6_29
-
-theorem base5_skew_13_29 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 13) (w5 29) :=
-  dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5))
-    base5_skew_13_22 base5_skew_22_29
-
-theorem base5_skew_14_29 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 14) (w5 29) :=
-  dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5))
-    (skew_symm base5_skew_13_14) base5_skew_13_29
-
-theorem base5_skew_21_29 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 21) (w5 29) :=
-  dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5))
-    base5_skew_21_22 base5_skew_22_29
+-- Диагностический сканер точных переходов для n = 5 (выводит чистые реберные и диагональные переходы)
+#eval show IO Unit from do
+  let f30 := List.finRange 30
+  let p29 : Fin 30 := ⟨29, by decide⟩
+  let scan (label : String) (M : Mat 30) : IO Unit := do
+    let mut entries : List String := []
+    for i in f30 do
+      for j in f30 do
+        let v := M i j
+        if v != 0 && i.val <= j.val then
+          entries := entries ++ [s!"({i.val},{j.val}):{v}"]
+    if !entries.isEmpty && entries.length <= 2 then
+      IO.println s!"{label} => {entries}"
+  for k in List.finRange 5 do
+    for b in [⟨5, by decide⟩, ⟨6, by decide⟩, ⟨13, by decide⟩, ⟨14, by decide⟩, ⟨21, by decide⟩, ⟨22, by decide⟩] do
+      scan s!"comm(L{k.val}, A_{b.val}_29)" (matComm (coreL30 k) (elemSkew b p29))
+      scan s!"comm(L{k.val}, S_{b.val}_29)" (matComm (coreL30 k) (elemSym b p29))
+  for k in List.finRange 5 do
+    scan s!"comm(L{k.val}, A_5_6)" (matComm (coreL30 k) (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩))
+    scan s!"comm(L{k.val}, A_13_14)" (matComm (coreL30 k) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩))
+    scan s!"comm(L{k.val}, A_13_21)" (matComm (coreL30 k) (elemSkew ⟨13, by decide⟩ ⟨21, by decide⟩))
+    scan s!"comm(L{k.val}, A_21_22)" (matComm (coreL30 k) (elemSkew ⟨21, by decide⟩ ⟨22, by decide⟩))
+    scan s!"comm(L{k.val}, S_6_13)" (matComm (coreL30 k) (elemSym ⟨6, by decide⟩ ⟨13, by decide⟩))
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-34A END] ===
