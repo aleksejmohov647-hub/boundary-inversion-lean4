@@ -1004,10 +1004,31 @@ theorem base5_sym_3_29 :
     rw [matMul_elemE_right _ (w5 5) (w5 29), matMul_elemE_right _ (w5 29) (w5 5),
         matMul_elemE_left (w5 5) (w5 29) _, matMul_elemE_left (w5 29) (w5 5) _]
     rw [hD5 i, hD29 i, h29D j, h5D j]
-    by_cases hi : i = w5 3 <;> by_cases hj : j = w5 29 <;>
-    by_cases hi29 : i = w5 29 <;> by_cases hj3 : j = w5 3 <;>
-    by_cases hi5 : i = w5 5 <;> by_cases hj5 : j = w5 5 <;> simp_all [w5] <;> omega
-
+    have hz1 : (if j = w5 5 then (0 : Int) else 0) = 0 := by split <;> rfl
+    have hz2 : (if i = w5 5 then (0 : Int) else 0) = 0 := by split <;> rfl
+    rw [hz1, hz2]
+    by_cases hi : i = w5 3
+    · have hi29 : i ≠ w5 29 := by subst hi; decide
+      by_cases hj : j = w5 29
+      · have hj3 : j ≠ w5 3 := by subst hj; decide
+        simp only [hi, hj, hi29, hj3, ↓reduceIte]; decide
+      · by_cases hj3 : j = w5 3
+        · simp only [hi, hj, hi29, hj3, ↓reduceIte]; decide
+        · simp only [hi, hj, hi29, hj3, ↓reduceIte]; decide
+    · by_cases hi29 : i = w5 29
+      · by_cases hj : j = w5 29
+        · have hj3 : j ≠ w5 3 := by subst hj; decide
+          simp only [hi, hj, hi29, hj3, ↓reduceIte]; decide
+        · by_cases hj3 : j = w5 3
+          · simp only [hi, hj, hi29, hj3, ↓reduceIte]; decide
+          · simp only [hi, hj, hi29, hj3, ↓reduceIte]; decide
+      · by_cases hj : j = w5 29
+        · have hj3 : j ≠ w5 3 := by subst hj; decide
+          simp only [hi, hj, hi29, hj3, ↓reduceIte]; decide
+        · by_cases hj3 : j = w5 3
+          · simp only [hi, hj, hi29, hj3, ↓reduceIte]; decide
+          · simp only [hi, hj, hi29, hj3, ↓reduceIte]; decide
+ 
   rwa [hm] at hc
 
 theorem base5_sym_3_5 :
