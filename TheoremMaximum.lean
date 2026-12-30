@@ -971,12 +971,12 @@ theorem base5_sym29_step0 (u u' : Fin 30) (sgn : Int)
       rwa [hid] at hneg
   have hu'29 : wu' ≠ w5 29 := fun h => by
     have := congrArg Fin.val h; dsimp only [wu', w5] at this; omega
-  have hS29_14 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 29) (w5 14)) :=
-    sym_of_sym_skew (u := w5 29) (v := w5 13) (w := w5 14) (by decide) (by decide) (by decide)
-      (by rw [elemSym_comm]; exact base5_sym_13_29) base5_skew_13_14
+  have hS14_13 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 14) (w5 13)) :=
+    sym_of_sym_skew (u := w5 14) (v := w5 29) (w := w5 13) (by decide) (by decide) (by decide)
+      base5_sym_14_29 (skew_symm base5_skew_13_14)
   have hA13_29 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSkew (w5 13) (w5 29)) :=
     skew_of_sym_sym (u := w5 13) (v := w5 14) (w := w5 29) (by decide) (by decide) (by decide)
-      (by rw [elemSym_comm]; exact hS29_14) base5_sym_14_29
+      hS14_13 base5_sym_14_29
   by_cases h13 : wu' = w5 13
   · have h13' : (⟨u'.val, u'.isLt⟩ : WorkIdx 5) = w5 13 := h13
     rw [h13']; exact base5_sym_13_29
