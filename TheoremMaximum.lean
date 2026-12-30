@@ -957,28 +957,7 @@ theorem base5_skew_5_29 :
 -- === [THEOREM-MAXIMUM BLOCK 9D-2 END] ===
 -----------------------------------------------------------
  -- ---------------------------------------------------------------------------
--- === [THEOREM-MAXIMUM BLOCK 9D-3 START: Изоляция A_{13,21}, A_{13,29} и конверторы (n = 5)] ===
-
-set_option maxHeartbeats 1200000 in
-theorem base5_skew_13_21 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 13) (w5 21) := by
-  have hc := DyadicLieSpan.comm (L5_sl_span 3) base5_sym_13_29
-  have h30 : ∀ (i j : Fin 30),
-      matComm (coreL30 ⟨3, by decide⟩) (elemSym ⟨13, by decide⟩ ⟨29, by decide⟩) i j =
-      matSub (elemSkew ⟨5, by decide⟩ ⟨29, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨21, by decide⟩) i j := by decide
-  have hm : matComm (L5_sl 3) (elemSym (w5 13) (w5 29)) =
-      matSub (elemSkew (w5 5) (w5 29)) (elemSkew (w5 13) (w5 21)) := by
-    funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
-      w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
-  rw [hm] at hc
-  dsimp only [DyadicSkewReach]
-  have hsub := DyadicLieSpan.add base5_skew_5_29 (DyadicLieSpan.smul (-1) hc)
-  have heq : matAdd (elemSkew (w5 5) (w5 29))
-      (matSmul (-1) (matSub (elemSkew (w5 5) (w5 29)) (elemSkew (w5 13) (w5 21)))) =
-      elemSkew (w5 13) (w5 21) := by
-    funext i j; dsimp only [matAdd, matSmul, matSub]; omega
-  rwa [heq] at hsub
+-- === [THEOREM-MAXIMUM BLOCK 9D-3B START: Изоляция A_{13,29} и конверторы (n = 5)] ===
 
 theorem base5_skew_13_29 :
     DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 13) (w5 29) := by
@@ -1016,7 +995,7 @@ theorem base5_sym29_of_reach29 (u : WorkIdx 5) (hu : u ≠ w5 29)
     exact sym_of_sym_skew (u := u) (v := w5 13) (w := w5 29)
       h13 hu (by decide) (by rw [elemSym_comm]; exact hSu13) base5_skew_13_29
 
--- === [THEOREM-MAXIMUM BLOCK 9D-3 END] ===
+-- === [THEOREM-MAXIMUM BLOCK 9D-3B END] ===
 -- ---------------------------------------------------------------------------
 
 -- ---------------------------------------------------------------------------
@@ -1080,15 +1059,13 @@ theorem base5_reach29_stepL (k : Fin 5) (ua ub uc : WorkIdx 5)
 -- === [THEOREM-MAXIMUM BLOCK 9D-4A END] ===
 -- ---------------------------------------------------------------------------
 
--- Диагностический зонд по опорной вершине 21 (для получения полюсов 25 и 27)
-#eval (List.finRange 5).flatMap fun k =>
-  (List.finRange 30).filterMap fun u =>
-    if u.val == 21 then none else
-    let c : Mat 30 := matComm (coreL30 k) (elemSkew u ⟨21, by decide⟩)
-    let supp := (List.finRange 30).flatMap fun i =>
-      (List.finRange 30).filterMap fun j =>
-        let v := c i j
-        if i.val < j.val && v != 0 then some (i.val, j.val, v) else none
-    if supp.isEmpty then none else some ("L21", k.val, u.val, supp)
+-- Минимальный зонд знаков для [L1, A_{5,6}] и [L2, A_{5,6}] (для получения вершин 1..4)
+#eval [(1, "L1"), (2, "L2")].map fun (k, lbl) =>
+  let c : Mat 30 := matComm (coreL30 ⟨k, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩)
+  let supp := (List.finRange 30).flatMap fun i =>
+    (List.finRange 30).filterMap fun j =>
+      let v := c i j
+      if i.val < j.val && v != 0 then some (i.val, j.val, v) else none
+  (lbl, supp)
 
 end CliffordOdd.TheoremMaximum
