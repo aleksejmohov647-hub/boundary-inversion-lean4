@@ -956,17 +956,62 @@ theorem base5_skew_5_29 :
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-2 END] ===
 -- ---------------------------------------------------------------------------
--- === [THEOREM-MAXIMUM BLOCK 9D-3 START: Тестер L5_sl 0 и конверторы (n = 5)] ===
+-- === [THEOREM-MAXIMUM BLOCK 9D-3 START: Изоляция A_{13,21}, A_{13,29} и конверторы (n = 5)] ===
 
-#eval (List.finRange 30).flatMap fun i =>
-  (List.finRange 30).filterMap fun j =>
-    let val := matComm (coreL30 ⟨0, by decide⟩) (elemSym ⟨14, by decide⟩ ⟨29, by decide⟩) i j
-    if val ≠ 0 then some (i.val, j.val, val) else none
+set_option maxHeartbeats 1200000 in
+theorem base5_skew_13_21 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 13) (w5 21) := by
+  have hc := DyadicLieSpan.comm (L5_sl_span 3) base5_sym_13_29
+  have h30 : ∀ (i j : Fin 30),
+      matComm (coreL30 ⟨3, by decide⟩) (elemSym ⟨13, by decide⟩ ⟨29, by decide⟩) i j =
+      matSub (elemSkew ⟨5, by decide⟩ ⟨29, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨21, by decide⟩) i j := by decide
+  have hm : matComm (L5_sl 3) (elemSym (w5 13) (w5 29)) =
+      matSub (elemSkew (w5 5) (w5 29)) (elemSkew (w5 13) (w5 21)) := by
+    funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
+      w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
+  rw [hm] at hc
+  dsimp only [DyadicSkewReach]
+  have hsub := DyadicLieSpan.add base5_skew_5_29 (DyadicLieSpan.smul (-1) hc)
+  have heq : matAdd (elemSkew (w5 5) (w5 29))
+      (matSmul (-1) (matSub (elemSkew (w5 5) (w5 29)) (elemSkew (w5 13) (w5 21)))) =
+      elemSkew (w5 13) (w5 21) := by
+    funext i j; dsimp only [matAdd, matSmul, matSub]; omega
+  rwa [heq] at hsub
 
-#eval (List.finRange 30).flatMap fun i =>
-  (List.finRange 30).filterMap fun j =>
-    let val := matComm (coreL30 ⟨3, by decide⟩) (elemSym ⟨13, by decide⟩ ⟨29, by decide⟩) i j
-    if val ≠ 0 then some (i.val, j.val, val) else none
+theorem base5_skew_13_29 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 13) (w5 29) := by
+  have hS13_21 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 13) (w5 21)) :=
+    sym_of_sym_skew (u := w5 13) (v := w5 29) (w := w5 21) (by decide) (by decide) (by decide)
+      base5_sym_13_29 (skew_symm base5_skew_13_21)
+  have hS21_29 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 21) (w5 29)) := by
+    have h := sym_of_sym_skew (u := w5 29) (v := w5 22) (w := w5 21) (by decide) (by decide) (by decide)
+      (by rw [elemSym_comm]; exact base5_sym_22_29) (skew_symm base5_skew_21_22)
+    rw [elemSym_comm]; exact h
+  exact skew_of_sym_sym (u := w5 13) (v := w5 21) (w := w5 29) (by decide) (by decide) (by decide)
+    hS13_21 hS21_29
+
+theorem base5_reach29_of_sym29 (u : WorkIdx 5) (hu : u ≠ w5 29)
+    (hS : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym u (w5 29))) :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) u (w5 29) := by
+  by_cases h13 : u = w5 13
+  · rw [h13]; exact base5_skew_13_29
+  · have hSu13 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym u (w5 13)) :=
+      sym_of_sym_skew (u := u) (v := w5 29) (w := w5 13) hu h13 (by decide)
+        hS (skew_symm base5_skew_13_29)
+    exact skew_of_sym_sym (u := u) (v := w5 13) (w := w5 29) h13 hu (by decide)
+      hSu13 base5_sym_13_29
+
+theorem base5_sym29_of_reach29 (u : WorkIdx 5) (hu : u ≠ w5 29)
+    (hA : DyadicSkewReach (CompressedGen (slTwistCochain 5)) u (w5 29)) :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym u (w5 29)) := by
+  by_cases h13 : u = w5 13
+  · rw [h13]; exact base5_sym_13_29
+  · have hSu13 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 13) u) :=
+      sym_of_sym_skew (u := w5 13) (v := w5 29) (w := u) (by decide) (Ne.symm h13) hu.symm
+        base5_sym_13_29 (skew_symm hA)
+    exact sym_of_sym_skew (u := u) (v := w5 13) (w := w5 29) h13 hu (by decide)
+      (by rw [elemSym_comm]; exact hSu13) base5_skew_13_29
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-3 END] ===
 -- ---------------------------------------------------------------------------
