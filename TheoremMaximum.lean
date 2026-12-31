@@ -1259,7 +1259,8 @@ theorem base5_skew_2_13 :
   exact base5_shift2_orbit29_to_13 (w5 6) (w5 2) (by decide) (by decide) (by decide) (by decide) hc
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-38 REV-4 END] ===
--- === [THEOREM-MAXIMUM BLOCK 9D-39A START: закрытие вершин 7, 8, 9, 10, 11, 12] ===
+
+-- === [THEOREM-MAXIMUM BLOCK 9D-39A REV-2 START: закрытие вершин 7, 8, 9, 10, 11, 12] ===
 
 set_option maxHeartbeats 1200000 in
 theorem base5_skew_9_29 :
@@ -1331,9 +1332,12 @@ theorem base5_skew_8_13 :
 set_option maxHeartbeats 1200000 in
 theorem base5_skew_7_13 :
     DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 7) (w5 13) := by
-  have hs8_29 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 8) (w5 29)) :=
-    sym_of_sym_skew (u := w5 8) (v := w5 13) (w := w5 29)
-      (by decide) (by decide) (by decide) base5_skew_8_13 base5_sym_13_29
+  have hs8_29 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 8) (w5 29)) := by
+    rw [elemSym_comm]
+    exact sym_of_sym_skew (u := w5 29) (v := w5 13) (w := w5 8)
+      (by decide) (by decide) (by decide)
+      (by rw [elemSym_comm]; exact base5_sym_13_29)
+      (skew_symm base5_skew_8_13)
   have hc := DyadicLieSpan.comm (L5_sl_span 0) hs8_29
   have hval :
       matComm (coreL30 ⟨0, by decide⟩) (elemSym ⟨8, by decide⟩ ⟨29, by decide⟩) ⟨7, by decide⟩ ⟨29, by decide⟩ = 1 ∨
@@ -1423,5 +1427,6 @@ theorem base5_skew_12_29 :
       funext i j; dsimp only [matSmul]; omega
     rwa [hid] at hflip
 
--- === [THEOREM-MAXIMUM BLOCK 9D-39A END] ===
+-- === [THEOREM-MAXIMUM BLOCK 9D-39A REV-2 END] ===
+
  
