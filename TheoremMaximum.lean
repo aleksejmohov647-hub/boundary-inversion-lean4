@@ -1692,7 +1692,7 @@ theorem base5_split_16_14_connectivity :
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-39B2 REV-2 END] ===
  
--- === [THEOREM-MAXIMUM BLOCK 11 START: Полное двудольное порождение базы n = 5 (30/30) и завершение модуля] ===
+-- === [THEOREM-MAXIMUM BLOCK 11 REV-2 START: Полное двудольное порождение базы n = 5 (30/30) и завершение модуля] ===
 
 private def base5Comp13 : List (WorkIdx 5) :=
   [w5 1, w5 2, w5 3, w5 4, w5 7, w5 8, w5 13, w5 14, w5 15, w5 16, w5 21, w5 22, w5 25, w5 26, w5 27, w5 28]
@@ -1727,16 +1727,15 @@ private theorem base5_sym_cross_13_29 {u v : WorkIdx 5}
     by_cases hu13_eq : u = w5 13
     · rw [hu13_eq]; exact base5_sym_13_29
     · rw [elemSym_comm]
-      exact sym_of_sym_skew (by decide) (Ne.symm hu13_eq) hu13_eq
+      exact sym_of_sym_skew (by decide) hu_ne29.symm (Ne.symm hu13_eq)
         (by rw [elemSym_comm]; exact base5_sym_13_29) (skew_symm hu13)
   by_cases hv29_eq : v = w5 29
   · rw [hv29_eq]; exact hs_u29
-  · exact sym_of_sym_skew hu_ne29 huv hv29_eq hs_u29 (skew_symm hv29)
+  · exact sym_of_sym_skew hu_ne29 huv (Ne.symm hv29_eq) hs_u29 (skew_symm hv29)
 
-theorem base5_full_bipartite_span (u v : WorkIdx 5) (huv : u ≠ v) :
+theorem base5_full_bipartite_span (u v : WorkIdx 5) :
     DyadicSkewReach (CompressedGen (slTwistCochain 5)) u v ∨
     DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym u v) := by
-  have _ := huv
   have hne := compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5)
   obtain ⟨h16, h14⟩ := base5_split_16_14_connectivity
   rcases base5_vertex_in_comp13_or_comp29 u with hu | hu <;>
@@ -1746,6 +1745,6 @@ theorem base5_full_bipartite_span (u v : WorkIdx 5) (huv : u ≠ v) :
   · right; rw [elemSym_comm]; exact base5_sym_cross_13_29 hv hu
   · exact Or.inl (dyadic_reach_trans hne (h14 u hu) (skew_symm (h14 v hv)))
 
--- === [THEOREM-MAXIMUM BLOCK 11 END] ===
+-- === [THEOREM-MAXIMUM BLOCK 11 REV-2 END] ===
 
 end CliffordOdd.TheoremMaximum
