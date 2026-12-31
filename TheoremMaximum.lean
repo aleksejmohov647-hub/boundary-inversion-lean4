@@ -1016,53 +1016,25 @@ theorem base5_sym_21_29 :
   exact hc
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-34B REV-2 END] ===
--- === [THEOREM-MAXIMUM BLOCK 9D-36 START: S_5_21, звезда 29 и пробой вершины 3] ===
+-- === [THEOREM-MAXIMUM BLOCK 9D-36 START: звезда 29 и пробой вершин 3, 4] ===
 
 set_option maxHeartbeats 1200000 in
-theorem base5_sym_5_21 :
-    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 21)) := by
-  have hc := DyadicLieSpan.comm (L5_sl_span 3) base5_skew_5_29
-  -- [L3, A_5_29] = S_13_29 - S_5_21
+theorem base5_sym_13_22 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 13) (w5 22)) := by
+  have hc := DyadicLieSpan.comm (L5_sl_span 3) base5_sym_5_22
   have h30 : ∀ (i j : Fin 30),
-      matComm (coreL30 ⟨3, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨29, by decide⟩) i j =
-      matSub (elemSym ⟨13, by decide⟩ ⟨29, by decide⟩) (elemSym ⟨5, by decide⟩ ⟨21, by decide⟩) i j := by decide
-  have hm : matComm (L5_sl 3) (elemSkew (w5 5) (w5 29)) =
-      matSub (elemSym (w5 13) (w5 29)) (elemSym (w5 5) (w5 21)) := by
-    funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
-      w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
-  rw [hm] at hc
-  have hadd := DyadicLieSpan.add (DyadicLieSpan.smul (-1) hc) base5_sym_13_29
-  have heq : matAdd (matSmul (-1) (matSub (elemSym (w5 13) (w5 29)) (elemSym (w5 5) (w5 21))))
-      (elemSym (w5 13) (w5 29)) = elemSym (w5 5) (w5 21) := by
-    funext i j; dsimp only [matAdd, matSmul, matSub]; omega
-  rwa [heq] at hadd
-
-theorem base5_skew_13_21 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 13) (w5 21) :=
-  skew_of_sym_sym (u := w5 13) (v := w5 5) (w := w5 21)
-    (by decide) (by decide) (by decide)
-    (by rw [elemSym_comm]; exact base5_sym_5_13)
-    base5_sym_5_21
-
-theorem base5_sym_13_21 :
-    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 13) (w5 21)) :=
-  sym_of_sym_skew (u := w5 13) (v := w5 5) (w := w5 21)
-    (by decide) (by decide) (by decide)
-    (by rw [elemSym_comm]; exact base5_sym_5_13)
-    base5_skew_13_21
-
-theorem base5_skew_5_21 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 5) (w5 21) :=
-  skew_of_sym_sym (u := w5 5) (v := w5 13) (w := w5 21)
-    (by decide) (by decide) (by decide)
-    base5_sym_5_13 base5_sym_13_21
+      matComm (coreL30 ⟨3, by decide⟩) (elemSym ⟨5, by decide⟩ ⟨22, by decide⟩) i j =
+      elemSym ⟨13, by decide⟩ ⟨22, by decide⟩ i j := by decide
+  have hm : matComm (L5_sl 3) (elemSym (w5 5) (w5 22)) =
+      elemSym (w5 13) (w5 22) := by
+    funext i j; exact h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+  rwa [hm] at hc
 
 theorem base5_skew_13_29 :
     DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 13) (w5 29) :=
-  skew_of_sym_sym (u := w5 13) (v := w5 21) (w := w5 29)
+  skew_of_sym_sym (u := w5 13) (v := w5 22) (w := w5 29)
     (by decide) (by decide) (by decide)
-    base5_sym_13_21 base5_sym_21_29
+    base5_sym_13_22 base5_sym_22_29
 
 theorem base5_sym_5_29 :
     DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 29)) :=
@@ -1075,40 +1047,38 @@ theorem base5_skew_3_29_couple :
     DyadicLieSpan (CompressedGen (slTwistCochain 5))
       (matSub (elemSkew (w5 3) (w5 29)) (elemSkew (w5 5) (w5 27))) := by
   have hc := DyadicLieSpan.comm (L5_sl_span 1) base5_sym_5_29
-  -- [L1, S_5_29] = A_3_29 - A_5_27
   have h30 : ∀ (i j : Fin 30),
       matComm (coreL30 ⟨1, by decide⟩) (elemSym ⟨5, by decide⟩ ⟨29, by decide⟩) i j =
       matSub (elemSkew ⟨3, by decide⟩ ⟨29, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨27, by decide⟩) i j := by decide
   have hm : matComm (L5_sl 1) (elemSym (w5 5) (w5 29)) =
       matSub (elemSkew (w5 3) (w5 29)) (elemSkew (w5 5) (w5 27)) := by
-    funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, elemSkew, elemSym, matAdd, elemE,
-      w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
+    funext i j; exact h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
   rwa [hm] at hc
 
 set_option maxHeartbeats 1200000 in
-theorem base5_skew_3_13 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 3) (w5 13) := by
-  dsimp only [DyadicSkewReach]
+theorem base5_sym_3_13 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 3) (w5 13)) := by
   have hc := DyadicLieSpan.comm base5_skew_3_29_couple base5_sym_13_29
-  -- [A_3_29 - A_5_27, S_13_29] = A_3_13 (вклад (5,27) гасится)
   have h30 : ∀ (i j : Fin 30),
       matComm (matSub (elemSkew ⟨3, by decide⟩ ⟨29, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨27, by decide⟩))
         (elemSym ⟨13, by decide⟩ ⟨29, by decide⟩) i j =
-      elemSkew ⟨3, by decide⟩ ⟨13, by decide⟩ i j := by decide
+      elemSym ⟨3, by decide⟩ ⟨13, by decide⟩ i j := by decide
   have hm : matComm (matSub (elemSkew (w5 3) (w5 29)) (elemSkew (w5 5) (w5 27)))
-      (elemSym (w5 13) (w5 29)) = elemSkew (w5 3) (w5 13) := by
-    funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, elemSkew, elemSym, matAdd, elemE, w5] at hij ⊢; exact hij
+      (elemSym (w5 13) (w5 29)) = elemSym (w5 3) (w5 13) := by
+    funext i j; exact h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
   rwa [hm] at hc
 
-theorem base5_sym_3_29 :
-    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 3) (w5 29)) := by
-  rw [elemSym_comm]
-  exact sym_of_sym_skew (u := w5 29) (v := w5 13) (w := w5 3)
+theorem base5_skew_3_29 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 3) (w5 29) :=
+  skew_of_sym_sym (u := w5 3) (v := w5 13) (w := w5 29)
     (by decide) (by decide) (by decide)
-    (by rw [elemSym_comm]; exact base5_sym_13_29)
-    (skew_symm base5_skew_3_13)
+    base5_sym_3_13 base5_sym_13_29
+
+theorem base5_sym_3_29 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 3) (w5 29)) :=
+  sym_of_sym_skew (u := w5 3) (v := w5 13) (w := w5 29)
+    (by decide) (by decide) (by decide)
+    base5_sym_3_13 base5_skew_13_29
 
 theorem base5_sym_3_5 :
     DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 3) (w5 5)) :=
@@ -1126,26 +1096,17 @@ set_option maxHeartbeats 1200000 in
 theorem base5_sym_4_5 :
     DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 4) (w5 5)) := by
   have hc := DyadicLieSpan.comm (L5_sl_span 1) base5_skew_5_6
-  -- [L1, A_5_6] = S_3_6 - S_4_5
   have h30 : ∀ (i j : Fin 30),
       matComm (coreL30 ⟨1, by decide⟩) (elemSkew ⟨5, by decide⟩ ⟨6, by decide⟩) i j =
       matSub (elemSym ⟨3, by decide⟩ ⟨6, by decide⟩) (elemSym ⟨4, by decide⟩ ⟨5, by decide⟩) i j := by decide
   have hm : matComm (L5_sl 1) (elemSkew (w5 5) (w5 6)) =
       matSub (elemSym (w5 3) (w5 6)) (elemSym (w5 4) (w5 5)) := by
-    funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
-      w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
+    funext i j; exact h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
   rw [hm] at hc
   have hadd := DyadicLieSpan.add (DyadicLieSpan.smul (-1) hc) base5_sym_3_6
   have heq : matAdd (matSmul (-1) (matSub (elemSym (w5 3) (w5 6)) (elemSym (w5 4) (w5 5))))
       (elemSym (w5 3) (w5 6)) = elemSym (w5 4) (w5 5) := by
     funext i j; dsimp only [matAdd, matSmul, matSub]; omega
   rwa [heq] at hadd
-
-theorem base5_sym_3_13 :
-    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 3) (w5 13)) :=
-  sym_of_sym_skew (u := w5 3) (v := w5 29) (w := w5 13)
-    (by decide) (by decide) (by decide)
-    base5_sym_3_29 (skew_symm base5_skew_13_29)
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-36 END] ===
