@@ -1117,7 +1117,13 @@ theorem base5_sym_4_5 :
   rwa [heq] at hadd
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-36 REV-12 END] ===
--- === [THEOREM-MAXIMUM BLOCK 9D-37 REV-3 START: замыкание звезды 29 и пробой вершин 0, 1, 2] ===
+-- === [THEOREM-MAXIMUM BLOCK 9D-37 REV-5 START: замыкание звезды 29 и пробой вершин 0, 1, 2] ===
+
+theorem base5_sym_5_13 :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 13)) :=
+  sym_of_sym_skew (u := w5 5) (v := w5 3) (w := w5 13)
+    (by decide) (by decide) (by decide)
+    (by rw [elemSym_comm]; exact base5_sym_3_5) base5_skew_3_13
 
 theorem base5_sym_3_13 :
     DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 3) (w5 13)) := by
@@ -1125,31 +1131,30 @@ theorem base5_sym_3_13 :
   exact sym_of_sym_skew (u := w5 13) (v := w5 5) (w := w5 3)
     (by decide) (by decide) (by decide)
     (by rw [elemSym_comm]; exact base5_sym_5_13)
-    (skew_of_sym_sym (u := w5 5) (v := w5 29) (w := w5 3)
+    (skew_of_sym_sym (u := w5 5) (v := w5 13) (w := w5 3)
       (by decide) (by decide) (by decide)
-      (sym_of_sym_skew (u := w5 5) (v := w5 21) (w := w5 29)
+      base5_sym_5_13
+      (sym_of_sym_skew (u := w5 13) (v := w5 29) (w := w5 3)
         (by decide) (by decide) (by decide)
-        base5_sym_5_21
-        (skew_of_sym_sym (u := w5 21) (v := w5 13) (w := w5 29)
-          (by decide) (by decide) (by decide)
-          (sym_of_sym_skew (u := w5 21) (v := w5 5) (w := w5 13)
-            (by decide) (by decide) (by decide)
-            (by rw [elemSym_comm]; exact base5_sym_5_21)
-            (skew_symm base5_skew_13_21))
-          base5_sym_13_29))
-      (by rw [elemSym_comm]; exact base5_sym_3_29))
+        (by rw [elemSym_comm]; exact base5_sym_13_29)
+        (skew_symm base5_skew_3_13)))
 
-theorem base5_skew_3_29 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 3) (w5 29) :=
-  skew_of_sym_sym (u := w5 3) (v := w5 13) (w := w5 29)
+theorem base5_skew_13_29 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 13) (w5 29) :=
+  skew_of_sym_sym (u := w5 13) (v := w5 3) (w := w5 29)
     (by decide) (by decide) (by decide)
-    base5_sym_3_13 base5_sym_13_29
+    (by rw [elemSym_comm]; exact base5_sym_3_13) base5_sym_3_29
 
 theorem base5_sym_5_29 :
     DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 29)) :=
-  sym_of_sym_skew (u := w5 5) (v := w5 3) (w := w5 29)
+  sym_of_sym_skew (u := w5 5) (v := w5 13) (w := w5 29)
     (by decide) (by decide) (by decide)
-    (by rw [elemSym_comm]; exact base5_sym_3_5) base5_skew_3_29
+    base5_sym_5_13 base5_skew_13_29
+
+theorem base5_skew_3_29 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 3) (w5 29) :=
+  dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5))
+    base5_skew_3_13 base5_skew_13_29
 
 theorem base5_sym_5_14 :
     DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 14)) :=
@@ -1162,12 +1167,6 @@ theorem base5_skew_4_29 :
   skew_of_sym_sym (u := w5 4) (v := w5 5) (w := w5 29)
     (by decide) (by decide) (by decide)
     base5_sym_4_5 base5_sym_5_29
-
-theorem base5_skew_13_29 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 13) (w5 29) :=
-  skew_of_sym_sym (u := w5 13) (v := w5 5) (w := w5 29)
-    (by decide) (by decide) (by decide)
-    (by rw [elemSym_comm]; exact base5_sym_5_13) base5_sym_5_29
 
 theorem base5_skew_14_29 :
     DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 14) (w5 29) :=
@@ -1253,4 +1252,4 @@ theorem base5_skew_2_29 :
   rw [hm] at hc
   exact base5_shift2_orbit29 (w5 6) (w5 2) (by decide) (by decide) (by decide) (by decide) (by decide) hc
 
--- === [THEOREM-MAXIMUM BLOCK 9D-37 REV-3 END] ===
+-- === [THEOREM-MAXIMUM BLOCK 9D-37 REV-5 END] ===
