@@ -1692,3 +1692,60 @@ theorem base5_split_16_14_connectivity :
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-39B2 REV-2 END] ===
  
+-- === [THEOREM-MAXIMUM BLOCK 11 START: Полное двудольное порождение базы n = 5 (30/30) и завершение модуля] ===
+
+private def base5Comp13 : List (WorkIdx 5) :=
+  [w5 1, w5 2, w5 3, w5 4, w5 7, w5 8, w5 13, w5 14, w5 15, w5 16, w5 21, w5 22, w5 25, w5 26, w5 27, w5 28]
+
+private def base5Comp29 : List (WorkIdx 5) :=
+  [w5 0, w5 5, w5 6, w5 9, w5 10, w5 11, w5 12, w5 17, w5 18, w5 19, w5 20, w5 23, w5 24, w5 29]
+
+theorem base5_vertex_in_comp13_or_comp29 (u : WorkIdx 5) :
+    u ∈ base5Comp13 ∨ u ∈ base5Comp29 := by
+  rcases u with ⟨k, hk⟩
+  revert k
+  decide
+
+private theorem base5_comp_disjoint (u : WorkIdx 5) :
+    u ∈ base5Comp13 → u ∈ base5Comp29 → False := by
+  rcases u with ⟨k, hk⟩
+  revert k
+  decide
+
+private theorem base5_ne_29_of_comp13 {u : WorkIdx 5} (hu : u ∈ base5Comp13) : u ≠ w5 29 := by
+  intro h; rw [h] at hu; revert hu; decide
+
+private theorem base5_sym_cross_13_29 {u v : WorkIdx 5}
+    (hu : u ∈ base5Comp13) (hv : v ∈ base5Comp29) :
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym u v) := by
+  obtain ⟨h16, h14⟩ := base5_split_16_14_connectivity
+  have hu13 : DyadicSkewReach (CompressedGen (slTwistCochain 5)) u (w5 13) := h16 u hu
+  have hv29 : DyadicSkewReach (CompressedGen (slTwistCochain 5)) v (w5 29) := h14 v hv
+  have hu_ne29 : u ≠ w5 29 := base5_ne_29_of_comp13 hu
+  have huv : u ≠ v := fun h => base5_comp_disjoint v (h ▸ hu) hv
+  have hs_u29 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym u (w5 29)) := by
+    by_cases hu13_eq : u = w5 13
+    · rw [hu13_eq]; exact base5_sym_13_29
+    · rw [elemSym_comm]
+      exact sym_of_sym_skew (by decide) (Ne.symm hu13_eq) hu13_eq
+        (by rw [elemSym_comm]; exact base5_sym_13_29) (skew_symm hu13)
+  by_cases hv29_eq : v = w5 29
+  · rw [hv29_eq]; exact hs_u29
+  · exact sym_of_sym_skew hu_ne29 huv hv29_eq hs_u29 (skew_symm hv29)
+
+theorem base5_full_bipartite_span (u v : WorkIdx 5) (huv : u ≠ v) :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) u v ∨
+    DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym u v) := by
+  have _ := huv
+  have hne := compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5)
+  obtain ⟨h16, h14⟩ := base5_split_16_14_connectivity
+  rcases base5_vertex_in_comp13_or_comp29 u with hu | hu <;>
+  rcases base5_vertex_in_comp13_or_comp29 v with hv | hv
+  · exact Or.inl (dyadic_reach_trans hne (h16 u hu) (skew_symm (h16 v hv)))
+  · exact Or.inr (base5_sym_cross_13_29 hu hv)
+  · right; rw [elemSym_comm]; exact base5_sym_cross_13_29 hv hu
+  · exact Or.inl (dyadic_reach_trans hne (h14 u hu) (skew_symm (h14 v hv)))
+
+-- === [THEOREM-MAXIMUM BLOCK 11 END] ===
+
+end CliffordOdd.TheoremMaximum
