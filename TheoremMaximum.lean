@@ -1747,17 +1747,29 @@ theorem base5_full_bipartite_span (u v : WorkIdx 5) :
 
 -- === [THEOREM-MAXIMUM BLOCK 11 REV-2 END] ===
 
--- === [THEOREM-MAXIMUM BLOCK 12 START: Финальная главная теорема для всех n ≥ 4 и #print axioms] ===
+-- === [THEOREM-MAXIMUM BLOCK 12 REV-2 START: Финальная главная теорема для всех n ≥ 4 и #print axioms] ===
 
 theorem succ_rank_jump_cascade_from_halves (n : Nat) (hn : 4 ≤ n)
     (hlow : ∀ u v : WorkIdx n,
       DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v))
     (hup : ∀ u v : WorkIdx n,
       DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedUpper u) (embedUpper v)) :
-    HasFullRankJumpCascade (CompressedGen (slTwistCochain (n + 1))) :=
-  cohomological_rank_jump_succ_cascade n hn hlow hup
+    HasFullRankJumpCascade (CompressedGen (slTwistCochain (n + 1))) := by
+  have hne := compressedGen_nonempty (by omega : 1 ≤ n + 1) (slTwistCochain (n + 1))
+  have h0_lt : 0 < workDim n := by
+    have : 16 ≤ 2 ^ n := Nat.pow_le_pow_right (by decide : 1 ≤ 2) hn
+    dsimp only [workDim]; omega
+  have htop_lt : 2 ^ n - 3 < workDim n := by
+    have : 16 ≤ 2 ^ n := Nat.pow_le_pow_right (by decide : 1 ≤ 2) hn
+    dsimp only [workDim]; omega
+  have heqHigh : DyadicSkewReach (CompressedGen (slTwistCochain (n + 1)))
+      (eqHighIdx n (by omega)) (embedUpper ⟨2 ^ n - 3, htop_lt⟩) :=
+    dyadic_reach_trans hne
+      (build_eq_high_bridge_succ n hn hlow hup)
+      (hup ⟨0, h0_lt⟩ ⟨2 ^ n - 3, htop_lt⟩)
+  exact cohomological_rank_jump_succ_cascade n hn hlow hup
     (build_eq_low_bridge_succ n hn hlow)
-    (build_eq_high_bridge_succ n hn hlow hup)
+    heqHigh
     (build_interlayer_bridge_succ n hn hlow hup)
     (sym53DefectMat (n + 1) (by omega))
     (sym53DefectMat_in_span (n + 1) (by omega))
@@ -1787,7 +1799,7 @@ theorem theorem_maximum_all_n_ge_4 :
     (∀ u v : WorkIdx 5,
       DyadicSkewReach (CompressedGen (slTwistCochain 5)) u v ∨
       DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym u v)) ∧
-    (∀ (n : Nat) (hn : 4 ≤ n),
+    (∀ (n : Nat) (_hn : 4 ≤ n),
       (∀ u v : WorkIdx n,
         DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v)) →
       (∀ u v : WorkIdx n,
@@ -1801,5 +1813,6 @@ theorem theorem_maximum_all_n_ge_4 :
 
 #print axioms theorem_maximum_all_n_ge_4
 
--- === [THEOREM-MAXIMUM BLOCK 12 END] ===
+-- === [THEOREM-MAXIMUM BLOCK 12 REV-2 END] ===
 
+end CliffordOdd.TheoremMaximum
