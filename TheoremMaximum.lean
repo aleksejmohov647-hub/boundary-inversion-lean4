@@ -1747,7 +1747,7 @@ theorem base5_full_bipartite_span (u v : WorkIdx 5) :
 
 -- === [THEOREM-MAXIMUM BLOCK 11 REV-2 END] ===
 
--- === [THEOREM-MAXIMUM BLOCK 12 REV-2 START: Финальная главная теорема для всех n ≥ 4 и #print axioms] ===
+-- === [THEOREM-MAXIMUM BLOCK 12 REV-3 START: Финальная главная теорема для всех n ≥ 4 и #print axioms] ===
 
 theorem succ_rank_jump_cascade_from_halves (n : Nat) (hn : 4 ≤ n)
     (hlow : ∀ u v : WorkIdx n,
@@ -1762,15 +1762,22 @@ theorem succ_rank_jump_cascade_from_halves (n : Nat) (hn : 4 ≤ n)
   have htop_lt : 2 ^ n - 3 < workDim n := by
     have : 16 ≤ 2 ^ n := Nat.pow_le_pow_right (by decide : 1 ≤ 2) hn
     dsimp only [workDim]; omega
+  let z0 : WorkIdx n := ⟨0, h0_lt⟩
+  let ztop : WorkIdx n := ⟨2 ^ n - 3, htop_lt⟩
   have heqHigh : DyadicSkewReach (CompressedGen (slTwistCochain (n + 1)))
-      (eqHighIdx n (by omega)) (embedUpper ⟨2 ^ n - 3, htop_lt⟩) :=
+      (eqHighIdx n (by omega)) (embedUpper ztop) :=
     dyadic_reach_trans hne
       (build_eq_high_bridge_succ n hn hlow hup)
-      (hup ⟨0, h0_lt⟩ ⟨2 ^ n - 3, htop_lt⟩)
+      (hup z0 ztop)
+  have hbridge : DyadicSkewReach (CompressedGen (slTwistCochain (n + 1)))
+      (embedLower ztop) (embedUpper ztop) :=
+    dyadic_reach_trans hne
+      (dyadic_reach_trans hne (hlow ztop z0) (build_interlayer_bridge_succ n hn hlow hup))
+      (hup z0 ztop)
   exact cohomological_rank_jump_succ_cascade n hn hlow hup
     (build_eq_low_bridge_succ n hn hlow)
     heqHigh
-    (build_interlayer_bridge_succ n hn hlow hup)
+    hbridge
     (sym53DefectMat (n + 1) (by omega))
     (sym53DefectMat_in_span (n + 1) (by omega))
     (defectU5 (n + 1) (by omega))
@@ -1789,7 +1796,7 @@ theorem theorem_maximum_all_n_ge_4 :
       ¬ RankJump.IsSkewMat (RankJump.matComm
         (RankJump.compressedL (RankJump.applyGauge s (RankJump.cubicCochain n)) (RankJump.axis0 hn))
         (RankJump.compressedR (RankJump.applyGauge s (RankJump.cubicCochain n)) (RankJump.axis2 hn)))) ∧
-    (∀ (n : Nat) (hn : 4 ≤ n),
+    (∀ (n : Nat) (_hn : 4 ≤ n),
       ∃ U : Z4Transition.CWorkMat n,
         Z4Transition.IsSkewHermitian U ∧ 0 < (Z4Transition.cworkTrace U).im) ∧
     ((∀ u ∈ [w4 0, w4 5, w4 6, w4 9, w4 10, w4 11, w4 12],
@@ -1813,6 +1820,6 @@ theorem theorem_maximum_all_n_ge_4 :
 
 #print axioms theorem_maximum_all_n_ge_4
 
--- === [THEOREM-MAXIMUM BLOCK 12 REV-2 END] ===
+-- === [THEOREM-MAXIMUM BLOCK 12 REV-3 END] ===
 
 end CliffordOdd.TheoremMaximum
