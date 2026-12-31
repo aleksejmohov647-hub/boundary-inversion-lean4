@@ -1117,7 +1117,7 @@ theorem base5_sym_4_5 :
   rwa [heq] at hadd
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-36 REV-12 END] ===
--- === [THEOREM-MAXIMUM BLOCK 9D-37 REV-10 START: замыкание клики (3,4,13,14,21,22,27) и алгебра диагональных сдвигов] ===
+-- === [THEOREM-MAXIMUM BLOCK 9D-37 REV-11 START: замыкание клики (3,4,13,14,21,22,27) и алгебра диагональных сдвигов] ===
 
 theorem base5_sym_5_13 :
     DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 13)) :=
@@ -1169,7 +1169,7 @@ theorem base5_skew_3_22 :
   dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5))
     base5_skew_3_13 base5_skew_13_22
 
-private theorem matComm_elemDiag_elemSym_work {m : Nat} (u v w : Fin m)
+theorem matComm_elemDiag_elemSym_work {m : Nat} (u v w : Fin m)
     (huv : u ≠ v) (huw : u ≠ w) (hvw : v ≠ w) :
     matComm (elemDiag u v) (elemSym u w) = elemSkew u w := by
   dsimp only [matComm, elemDiag, elemSym, elemSkew]
@@ -1181,12 +1181,12 @@ private theorem matComm_elemDiag_elemSym_work {m : Nat} (u v w : Fin m)
       matMul_sub_right (elemE w u),
       matMul_elemE_eq u u w,
       matMul_elemE_ne u u w u huw,
-      matMul_elemE_ne v v u w hvw,
+      matMul_elemE_ne v v u w huv.symm,
       matMul_elemE_ne v v w u hvw,
       matMul_elemE_ne u w u u huw.symm,
       matMul_elemE_ne u w v v hvw.symm,
       matMul_elemE_eq w u u,
-      matMul_elemE_ne w u v v huv.symm]
+      matMul_elemE_ne w u v v huv]
   funext i j; dsimp only [matAdd, matSub]; omega
 
--- === [THEOREM-MAXIMUM BLOCK 9D-37 REV-10 END] ===
+-- === [THEOREM-MAXIMUM BLOCK 9D-37 REV-11 END] ===
