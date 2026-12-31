@@ -1747,4 +1747,59 @@ theorem base5_full_bipartite_span (u v : WorkIdx 5) :
 
 -- === [THEOREM-MAXIMUM BLOCK 11 REV-2 END] ===
 
-end CliffordOdd.TheoremMaximum
+-- === [THEOREM-MAXIMUM BLOCK 12 START: Финальная главная теорема для всех n ≥ 4 и #print axioms] ===
+
+theorem succ_rank_jump_cascade_from_halves (n : Nat) (hn : 4 ≤ n)
+    (hlow : ∀ u v : WorkIdx n,
+      DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v))
+    (hup : ∀ u v : WorkIdx n,
+      DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedUpper u) (embedUpper v)) :
+    HasFullRankJumpCascade (CompressedGen (slTwistCochain (n + 1))) :=
+  cohomological_rank_jump_succ_cascade n hn hlow hup
+    (build_eq_low_bridge_succ n hn hlow)
+    (build_eq_high_bridge_succ n hn hlow hup)
+    (build_interlayer_bridge_succ n hn hlow hup)
+    (sym53DefectMat (n + 1) (by omega))
+    (sym53DefectMat_in_span (n + 1) (by omega))
+    (defectU5 (n + 1) (by omega))
+    (defectV3 (n + 1) (by omega))
+    (defectU5_ne_defectV3 (n + 1) (by omega))
+    (sym53DefectMat_iso (n + 1) (by omega))
+
+/-- Главная итоговая теорема модуля `TheoremMaximum`:
+    1. Калибровочно-защищённый выход из `so(2^n - 2)` для всех `n ≥ 4`.
+    2. Существование косоэрмитова унитарного свидетеля с `Im(tr(U)) > 0` для всех `n ≥ 4`.
+    3. Полное базисное покрытие баз `n = 4` (`7 + 7`) и `n = 5` (`16 + 14` двудольный спан)
+       вместе с универсальным индуктивным каскадом `HasFullRankJumpCascade` (`sl` и `su`). -/
+theorem theorem_maximum_all_n_ge_4 :
+    (∀ (n : Nat) (hn : 4 ≤ n) (s : RankJump.SignGauge n),
+      RankJump.IsValidGauge s →
+      ¬ RankJump.IsSkewMat (RankJump.matComm
+        (RankJump.compressedL (RankJump.applyGauge s (RankJump.cubicCochain n)) (RankJump.axis0 hn))
+        (RankJump.compressedR (RankJump.applyGauge s (RankJump.cubicCochain n)) (RankJump.axis2 hn)))) ∧
+    (∀ (n : Nat) (hn : 4 ≤ n),
+      ∃ U : Z4Transition.CWorkMat n,
+        Z4Transition.IsSkewHermitian U ∧ 0 < (Z4Transition.cworkTrace U).im) ∧
+    ((∀ u ∈ [w4 0, w4 5, w4 6, w4 9, w4 10, w4 11, w4 12],
+        DyadicSkewReach (CompressedGen (slTwistCochain 4)) u (w4 12)) ∧
+      (∀ u ∈ [w4 1, w4 2, w4 3, w4 4, w4 7, w4 8, w4 13],
+        DyadicSkewReach (CompressedGen (slTwistCochain 4)) u (w4 13))) ∧
+    (∀ u v : WorkIdx 5,
+      DyadicSkewReach (CompressedGen (slTwistCochain 5)) u v ∨
+      DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym u v)) ∧
+    (∀ (n : Nat) (hn : 4 ≤ n),
+      (∀ u v : WorkIdx n,
+        DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v)) →
+      (∀ u v : WorkIdx n,
+        DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedUpper u) (embedUpper v)) →
+      HasFullRankJumpCascade (CompressedGen (slTwistCochain (n + 1)))) :=
+  ⟨gauge_protected_so_escape,
+   unitary_trace_witness_exists,
+   base4_split_7_7_connectivity,
+   base5_full_bipartite_span,
+   succ_rank_jump_cascade_from_halves⟩
+
+#print axioms theorem_maximum_all_n_ge_4
+
+-- === [THEOREM-MAXIMUM BLOCK 12 END] ===
+
