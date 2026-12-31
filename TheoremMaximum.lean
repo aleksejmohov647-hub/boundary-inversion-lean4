@@ -1822,7 +1822,7 @@ theorem theorem_maximum_all_n_ge_4 :
 
 -- === [THEOREM-MAXIMUM BLOCK 12 REV-3 END] ===
 
--- === [THEOREM-MAXIMUM BLOCK 13A-REV8 START: Вложение T_{2,1} в RankJump и дефект -2] ===
+-- === [THEOREM-MAXIMUM BLOCK 13A-REV9 START: Вложение T_{2,1} в RankJump и дефект -2] ===
 
 private theorem sl_two_pow_ge_16 (n : Nat) (hn : 4 ≤ n) : 16 ≤ 2 ^ n :=
   Nat.pow_le_pow_right (by decide : 1 ≤ 2) hn
@@ -1831,6 +1831,17 @@ private theorem sl_inWorkMask_of_val {n : Nat} {x : RankJump.CubeIdx n} {v : Nat
     (hv : x.val = v) (hlo : 0 < v) (hhi : v + 1 < 2 ^ n) :
     RankJump.inWorkMask x = true := by
   dsimp only [RankJump.inWorkMask]; rw [hv]; exact decide_eq_true ⟨hlo, hhi⟩
+
+private theorem sl_defect_const_val :
+    ((if 2 ^ 0 &&& 1 &&& ((2 + 1 ^^^ 2 ^ 2) &&& 1) ^^^
+         2 ^ 0 &&& 1 &&& ((2 + 1 ^^^ 2 ^ 2) >>> 1 &&& 1) &&& ((2 + 1 ^^^ 2 ^ 2) >>> 2 &&& 1) = 1 then -1 else 1) *
+     (if 2 + 1 &&& 1 &&& (2 ^ 2 &&& 1) ^^^
+         2 + 1 &&& 1 &&& (2 ^ 2 >>> 1 &&& 1) &&& (2 ^ 2 >>> 2 &&& 1) = 1 then -1 else 1) -
+     (if (2 ^ 0 ^^^ 2 + 1) &&& 1 &&& (2 ^ 2 &&& 1) ^^^
+         (2 ^ 0 ^^^ 2 + 1) &&& 1 &&& (2 ^ 2 >>> 1 &&& 1) &&& (2 ^ 2 >>> 2 &&& 1) = 1 then -1 else 1) *
+     (if 2 ^ 0 &&& 1 &&& (2 + 1 &&& 1) ^^^
+         2 ^ 0 &&& 1 &&& ((2 + 1) >>> 1 &&& 1) &&& ((2 + 1) >>> 2 &&& 1) = 1 then -1 else 1) : Int) = -2 := by
+  decide
 
 def slTwistSignCochain (n : Nat) : RankJump.SignCochain n :=
   fun x y => slTwistCochain n x y
@@ -1851,16 +1862,14 @@ theorem slTwist_comm_L0_R2_entry_ji (n : Nat) (hn : 4 ≤ n) :
   have hc : RankJump.xorIdx
       (RankJump.xorIdx (RankJump.genIdx (RankJump.axis0 hn)) (RankJump.embedWork (slWork2 n hn)))
       (RankJump.genIdx (RankJump.axis2 hn)) = RankJump.embedWork (slWork5 n hn) := by
-    apply Fin.ext; change (2 ^ 0 ^^^ (2 + 1)) ^^^ 2 ^ 2 = 5 + 1; decide +revert
+    apply Fin.ext; exact (by decide : (2 ^ 0 ^^^ (2 + 1)) ^^^ 2 ^ 2 = 5 + 1)
   have hR := sl_inWorkMask_of_val
     (show (RankJump.xorIdx (RankJump.embedWork (slWork2 n hn)) (RankJump.genIdx (RankJump.axis2 hn))).val = 7 by
-      change (2 + 1) ^^^ 2 ^ 2 = 7; decide +revert) (by decide +revert) (by omega)
+      exact (by decide : (2 + 1) ^^^ 2 ^ 2 = 7)) (by decide) (by omega)
   have hL := sl_inWorkMask_of_val
     (show (RankJump.xorIdx (RankJump.genIdx (RankJump.axis0 hn)) (RankJump.embedWork (slWork2 n hn))).val = 2 by
-      change 2 ^ 0 ^^^ (2 + 1) = 2; decide +revert) (by decide +revert) (by omega)
+      exact (by decide : 2 ^ 0 ^^^ (2 + 1) = 2)) (by decide) (by omega)
   rw [ite_eq_left hc, ite_eq_left hR, ite_eq_left hL]
-  dsimp only [slTwistSignCochain, slTwistCochain, RankJump.xorIdx, RankJump.genIdx,
-    RankJump.embedWork, RankJump.axis0, RankJump.axis2, slWork2]
-  decide +revert
+  exact sl_defect_const_val
 
--- === [THEOREM-MAXIMUM BLOCK 13A-REV8 END] ===
+-- === [THEOREM-MAXIMUM BLOCK 13A-REV9 END] ===
