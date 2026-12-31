@@ -1429,12 +1429,11 @@ theorem base5_skew_12_29 :
 
 -- === [THEOREM-MAXIMUM BLOCK 9D-39A REV-2 END] ===
 
--- === [THEOREM-MAXIMUM BLOCK 9D-39B1 START: закрытие вершин 17, 18, 19, 20, 23, 24] ===
+-- === [THEOREM-MAXIMUM BLOCK 9D-39B1 REV-2 START: закрытие вершин 17, 18, 19, 20, 23, 24] ===
 
 private theorem base5_shift4_bridge5 (u u' : WorkIdx 5)
     (hu'5 : u' ≠ w5 5) (hu'13 : u' ≠ w5 13)
     (hu5 : u ≠ w5 5) (hu13 : u ≠ w5 13)
-    (hu29 : u ≠ w5 29)
     (hcouple : DyadicLieSpan (CompressedGen (slTwistCochain 5))
       (matSub (elemSym u' (w5 13)) (elemSym u (w5 29)))) :
     DyadicSkewReach (CompressedGen (slTwistCochain 5)) u' (w5 29) := by
@@ -1447,7 +1446,7 @@ private theorem base5_shift4_bridge5 (u u' : WorkIdx 5)
           elemSym_comm (w5 5) (w5 13),
           comm_elemSym_chain_work u' (w5 13) (w5 5) hu'13 hu'5 (by decide),
           matComm_elemSym_disjoint_work u (w5 29) (w5 13) (w5 5)
-            hu29 hu5 (by decide) (by decide)]
+            hu13 hu5 (by decide) (by decide)]
       funext i j; dsimp only [matSub]; omega
     rwa [hm] at hc
   exact dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5))
@@ -1464,7 +1463,7 @@ theorem base5_skew_17_29 :
       matSub (elemSym (w5 17) (w5 13)) (elemSym (w5 1) (w5 29)) := by
     funext i j; exact h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
   rw [hm] at hc
-  exact base5_shift4_bridge5 (w5 1) (w5 17) (by decide) (by decide) (by decide) (by decide) (by decide) hc
+  exact base5_shift4_bridge5 (w5 1) (w5 17) (by decide) (by decide) (by decide) (by decide) hc
 
 set_option maxHeartbeats 1200000 in
 theorem base5_skew_18_29 :
@@ -1477,7 +1476,7 @@ theorem base5_skew_18_29 :
       matSub (elemSym (w5 18) (w5 13)) (elemSym (w5 2) (w5 29)) := by
     funext i j; exact h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
   rw [hm] at hc
-  exact base5_shift4_bridge5 (w5 2) (w5 18) (by decide) (by decide) (by decide) (by decide) (by decide) hc
+  exact base5_shift4_bridge5 (w5 2) (w5 18) (by decide) (by decide) (by decide) (by decide) hc
 
 set_option maxHeartbeats 1200000 in
 theorem base5_skew_19_29 :
@@ -1490,7 +1489,7 @@ theorem base5_skew_19_29 :
       matSub (elemSym (w5 19) (w5 13)) (elemSym (w5 3) (w5 29)) := by
     funext i j; exact h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
   rw [hm] at hc
-  exact base5_shift4_bridge5 (w5 3) (w5 19) (by decide) (by decide) (by decide) (by decide) (by decide) hc
+  exact base5_shift4_bridge5 (w5 3) (w5 19) (by decide) (by decide) (by decide) (by decide) hc
 
 set_option maxHeartbeats 1200000 in
 theorem base5_skew_20_29 :
@@ -1503,7 +1502,7 @@ theorem base5_skew_20_29 :
       matSub (elemSym (w5 20) (w5 13)) (elemSym (w5 4) (w5 29)) := by
     funext i j; exact h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
   rw [hm] at hc
-  exact base5_shift4_bridge5 (w5 4) (w5 20) (by decide) (by decide) (by decide) (by decide) (by decide) hc
+  exact base5_shift4_bridge5 (w5 4) (w5 20) (by decide) (by decide) (by decide) (by decide) hc
 
 set_option maxHeartbeats 1200000 in
 theorem base5_skew_23_29 :
@@ -1516,7 +1515,7 @@ theorem base5_skew_23_29 :
       matSub (elemSym (w5 23) (w5 13)) (elemSym (w5 7) (w5 29)) := by
     funext i j; exact h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
   rw [hm] at hc
-  exact base5_shift4_bridge5 (w5 7) (w5 23) (by decide) (by decide) (by decide) (by decide) (by decide) hc
+  exact base5_shift4_bridge5 (w5 7) (w5 23) (by decide) (by decide) (by decide) (by decide) hc
 
 set_option maxHeartbeats 1200000 in
 theorem base5_skew_24_29 :
@@ -1529,7 +1528,7 @@ theorem base5_skew_24_29 :
       matSub (elemSym (w5 24) (w5 13)) (elemSym (w5 8) (w5 29)) := by
     funext i j; exact h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
   rw [hm] at hc
-  exact base5_shift4_bridge5 (w5 8) (w5 24) (by decide) (by decide) (by decide) (by decide) (by decide) hc
+  exact base5_shift4_bridge5 (w5 8) (w5 24) (by decide) (by decide) (by decide) (by decide) hc
 
--- === [THEOREM-MAXIMUM BLOCK 9D-39B1 END] ===
- 
+-- === [THEOREM-MAXIMUM BLOCK 9D-39B1 REV-2 END] ===
+
