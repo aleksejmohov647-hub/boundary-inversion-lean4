@@ -1822,7 +1822,7 @@ theorem theorem_maximum_all_n_ge_4 :
 
 -- === [THEOREM-MAXIMUM BLOCK 12 REV-3 END] ===
 
--- === [THEOREM-MAXIMUM BLOCK 13A-REV9 START: Вложение T_{2,1} в RankJump и дефект -2] ===
+-- === [THEOREM-MAXIMUM BLOCK 13A-FINAL START: Калибровочно-защищённый пробой so(2^n - 2) для T_{2,1}] ===
 
 private theorem sl_two_pow_ge_16 (n : Nat) (hn : 4 ≤ n) : 16 ≤ 2 ^ n :=
   Nat.pow_le_pow_right (by decide : 1 ≤ 2) hn
@@ -1831,17 +1831,6 @@ private theorem sl_inWorkMask_of_val {n : Nat} {x : RankJump.CubeIdx n} {v : Nat
     (hv : x.val = v) (hlo : 0 < v) (hhi : v + 1 < 2 ^ n) :
     RankJump.inWorkMask x = true := by
   dsimp only [RankJump.inWorkMask]; rw [hv]; exact decide_eq_true ⟨hlo, hhi⟩
-
-private theorem sl_defect_const_val :
-    ((if 2 ^ 0 &&& 1 &&& ((2 + 1 ^^^ 2 ^ 2) &&& 1) ^^^
-         2 ^ 0 &&& 1 &&& ((2 + 1 ^^^ 2 ^ 2) >>> 1 &&& 1) &&& ((2 + 1 ^^^ 2 ^ 2) >>> 2 &&& 1) = 1 then -1 else 1) *
-     (if 2 + 1 &&& 1 &&& (2 ^ 2 &&& 1) ^^^
-         2 + 1 &&& 1 &&& (2 ^ 2 >>> 1 &&& 1) &&& (2 ^ 2 >>> 2 &&& 1) = 1 then -1 else 1) -
-     (if (2 ^ 0 ^^^ 2 + 1) &&& 1 &&& (2 ^ 2 &&& 1) ^^^
-         (2 ^ 0 ^^^ 2 + 1) &&& 1 &&& (2 ^ 2 >>> 1 &&& 1) &&& (2 ^ 2 >>> 2 &&& 1) = 1 then -1 else 1) *
-     (if 2 ^ 0 &&& 1 &&& (2 + 1 &&& 1) ^^^
-         2 ^ 0 &&& 1 &&& ((2 + 1) >>> 1 &&& 1) &&& ((2 + 1) >>> 2 &&& 1) = 1 then -1 else 1) : Int) = -2 := by
-  decide
 
 def slTwistSignCochain (n : Nat) : RankJump.SignCochain n :=
   fun x y => slTwistCochain n x y
@@ -1856,7 +1845,7 @@ theorem slTwist_comm_L0_R2_entry_ji (n : Nat) (hn : 4 ≤ n) :
     RankJump.matComm
       (RankJump.compressedL (slTwistSignCochain n) (RankJump.axis0 hn))
       (RankJump.compressedR (slTwistSignCochain n) (RankJump.axis2 hn))
-      (slWork5 n hn) (slWork2 n hn) = -2 := by
+      (slWork5 n hn) (slWork2 n hn) = 2 := by
   have h16 := sl_two_pow_ge_16 n hn
   rw [RankJump.matComm_LR_entry]
   have hc : RankJump.xorIdx
@@ -1870,6 +1859,40 @@ theorem slTwist_comm_L0_R2_entry_ji (n : Nat) (hn : 4 ≤ n) :
     (show (RankJump.xorIdx (RankJump.genIdx (RankJump.axis0 hn)) (RankJump.embedWork (slWork2 n hn))).val = 2 by
       exact (by decide : 2 ^ 0 ^^^ (2 + 1) = 2)) (by decide) (by omega)
   rw [ite_eq_left hc, ite_eq_left hR, ite_eq_left hL]
-  exact sl_defect_const_val
+  dsimp only [slTwistSignCochain, slTwistCochain, RankJump.xorIdx, RankJump.genIdx,
+    RankJump.embedWork, RankJump.axis0, RankJump.axis2, slWork2]
+  exact (by decide)
 
--- === [THEOREM-MAXIMUM BLOCK 13A-REV9 END] ===
+theorem slTwist_comm_L0_R2_entry_ij (n : Nat) (hn : 4 ≤ n) :
+    RankJump.matComm
+      (RankJump.compressedL (slTwistSignCochain n) (RankJump.axis0 hn))
+      (RankJump.compressedR (slTwistSignCochain n) (RankJump.axis2 hn))
+      (slWork2 n hn) (slWork5 n hn) = 0 := by
+  have h16 := sl_two_pow_ge_16 n hn
+  rw [RankJump.matComm_LR_entry]
+  have hc : RankJump.xorIdx
+      (RankJump.xorIdx (RankJump.genIdx (RankJump.axis0 hn)) (RankJump.embedWork (slWork5 n hn)))
+      (RankJump.genIdx (RankJump.axis2 hn)) = RankJump.embedWork (slWork2 n hn) := by
+    apply Fin.ext; exact (by decide : (2 ^ 0 ^^^ (5 + 1)) ^^^ 2 ^ 2 = 2 + 1)
+  have hR := sl_inWorkMask_of_val
+    (show (RankJump.xorIdx (RankJump.embedWork (slWork5 n hn)) (RankJump.genIdx (RankJump.axis2 hn))).val = 2 by
+      exact (by decide : (5 + 1) ^^^ 2 ^ 2 = 2)) (by decide) (by omega)
+  have hL := sl_inWorkMask_of_val
+    (show (RankJump.xorIdx (RankJump.genIdx (RankJump.axis0 hn)) (RankJump.embedWork (slWork5 n hn))).val = 7 by
+      exact (by decide : 2 ^ 0 ^^^ (5 + 1) = 7)) (by decide) (by omega)
+  rw [ite_eq_left hc, ite_eq_left hR, ite_eq_left hL]
+  dsimp only [slTwistSignCochain, slTwistCochain, RankJump.xorIdx, RankJump.genIdx,
+    RankJump.embedWork, RankJump.axis0, RankJump.axis2, slWork5]
+  exact (by decide)
+
+theorem slTwist_escapes_so_for_all_n_ge_4 (n : Nat) (hn : 4 ≤ n)
+    (s : RankJump.SignGauge n) (hs : RankJump.IsValidGauge s) :
+    ¬ RankJump.IsSkewMat (RankJump.matComm
+      (RankJump.compressedL (RankJump.applyGauge s (slTwistSignCochain n)) (RankJump.axis0 hn))
+      (RankJump.compressedR (RankJump.applyGauge s (slTwistSignCochain n)) (RankJump.axis2 hn))) :=
+  RankJump.applyGauge_preserves_escape_so s hs (slTwistSignCochain n)
+    (RankJump.axis0 hn) (RankJump.axis2 hn) (slWork5 n hn) (slWork2 n hn)
+    (Or.inl (slTwist_comm_L0_R2_entry_ji n hn))
+    (slTwist_comm_L0_R2_entry_ij n hn)
+
+-- === [THEOREM-MAXIMUM BLOCK 13A-FINAL END] ===
