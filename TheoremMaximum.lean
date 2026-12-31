@@ -1861,7 +1861,8 @@ theorem slTwist_comm_L0_R2_entry_ji (n : Nat) (hn : 4 ≤ n) :
   rw [ite_eq_left hc, ite_eq_left hR, ite_eq_left hL]
   dsimp only [slTwistSignCochain, slTwistCochain, RankJump.xorIdx, RankJump.genIdx,
     RankJump.embedWork, RankJump.axis0, RankJump.axis2, slWork2]
-  exact (by decide)
+  clear h16 hn n
+  decide
 
 theorem slTwist_comm_L0_R2_entry_ij (n : Nat) (hn : 4 ≤ n) :
     RankJump.matComm
@@ -1883,7 +1884,8 @@ theorem slTwist_comm_L0_R2_entry_ij (n : Nat) (hn : 4 ≤ n) :
   rw [ite_eq_left hc, ite_eq_left hR, ite_eq_left hL]
   dsimp only [slTwistSignCochain, slTwistCochain, RankJump.xorIdx, RankJump.genIdx,
     RankJump.embedWork, RankJump.axis0, RankJump.axis2, slWork5]
-  exact (by decide)
+  clear h16 hn n
+  decide
 
 theorem slTwist_escapes_so_for_all_n_ge_4 (n : Nat) (hn : 4 ≤ n)
     (s : RankJump.SignGauge n) (hs : RankJump.IsValidGauge s) :
