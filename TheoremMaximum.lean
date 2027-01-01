@@ -2766,3 +2766,39 @@ private theorem cubicCochainMat_mod8 {n : Nat} (x y : CubeIdx n) :
   rw [(cub_mod8_eq x.val).1, (cub_mod8_eq y.val).1, (cub_mod8_eq y.val).2]
 
 -- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B4 END] ===
+-- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B5 START] ===
+
+private def cubL0Model7 : Mat 7 := fun i j =>
+  if ((1 <<< 0) ^^^ (j.val + 1)) = i.val + 1 then
+    if (((1 <<< 0) &&& 7) % 2) * (((j.val + 1) &&& 7) % 2) * ((((j.val + 1) &&& 7) / 4) % 2) = 1 then -1 else 1
+  else 0
+
+private def cubR0Model7 : Mat 7 := fun i j =>
+  if ((j.val + 1) ^^^ (1 <<< 0)) = i.val + 1 then
+    if (((j.val + 1) &&& 7) % 2) * (((1 <<< 0) &&& 7) % 2) * ((((1 <<< 0) &&& 7) / 4) % 2) = 1 then -1 else 1
+  else 0
+
+private def cubR2Model7 : Mat 7 := fun i j =>
+  if ((j.val + 1) ^^^ (1 <<< 2)) = i.val + 1 then
+    if (((j.val + 1) &&& 7) % 2) * (((1 <<< 2) &&& 7) % 2) * ((((1 <<< 2) &&& 7) / 4) % 2) = 1 then -1 else 1
+  else 0
+
+private def cubSym52Model7 : Mat 7 :=
+  matComm cubR0Model7 (matComm cubL0Model7 cubR2Model7)
+
+private theorem cubSym52Model7_cross_spec (i j : Fin 7)
+    (h : i = ⟨5, by decide⟩ ∨ i = ⟨2, by decide⟩ ∨ j = ⟨5, by decide⟩ ∨ j = ⟨2, by decide⟩) :
+    cubSym52Model7 i j = matSmul 2 (elemSym ⟨5, by decide⟩ ⟨2, by decide⟩) i j := by
+  rcases h with rfl | rfl | rfl | rfl <;> (first | revert j; decide | revert i; decide)
+
+private theorem cub_xor_lt8 {a x : Nat} (ha : a < 3) (hx : x < 8) : ((1 <<< a) ^^^ x) < 8 := by
+  have h1 : 1 <<< a < 2 ^ 3 := by
+    rw [Nat.shiftLeft_eq, Nat.one_mul]; exact Nat.pow_lt_pow_right (by decide : 1 < 2) ha
+  have h2 : ((1 <<< a) ^^^ x) < 2 ^ 3 := Nat.xor_lt_two_pow h1 (by omega : x < 2 ^ 3)
+  omega
+
+private theorem cub_lt8_of_xor {a x : Nat} (ha : a < 3) (hxor : ((1 <<< a) ^^^ x) < 8) : x < 8 := by
+  have hinv : (1 <<< a) ^^^ ((1 <<< a) ^^^ x) = x := by rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
+  rw [← hinv]; exact cub_xor_lt8 ha hxor
+
+-- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B5 END] ===
