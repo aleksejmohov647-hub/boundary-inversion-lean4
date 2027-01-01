@@ -2545,3 +2545,40 @@ private theorem cub4_skew_0_12 :
         (-1) (Or.inr rfl) (by decide) cub4_E_13_11 cub4_E_11_12))
 
 -- === [THEOREM-MAXIMUM BLOCK 14-CUBIC-BASE4-A2-4 END] ===
+-- === [THEOREM-MAXIMUM BLOCK 14-CUBIC-BASE4-A3 START] ===
+
+theorem cub4_reach_to_12 (u : WorkIdx 4) :
+    DyadicSkewReach (CompressedGen (cubicCochainMat 4)) u (w4 12) := by
+  have hne := compressedGen_nonempty (by decide : 1 ≤ 4) (cubicCochainMat 4)
+  rcases u with ⟨k, hk⟩
+  match k, hk with
+  | 0, _ => exact cub4_skew_0_12
+  | 1, _ => exact dyadic_reach_trans hne cub4_skew_1_13 (skew_symm cub4_skew_12_13)
+  | 2, _ => exact cub4_skew_2_12
+  | 3, _ => exact cub4_skew_3_12
+  | 4, _ => exact dyadic_reach_trans hne cub4_skew_4_13 (skew_symm cub4_skew_12_13)
+  | 5, _ => exact cub4_skew_5_12
+  | 6, _ => exact dyadic_reach_trans hne cub4_skew_6_13 (skew_symm cub4_skew_12_13)
+  | 7, _ => exact cub4_skew_7_12
+  | 8, _ => exact dyadic_reach_trans hne cub4_skew_8_13 (skew_symm cub4_skew_12_13)
+  | 9, _ => exact cub4_skew_9_12
+  | 10, _ => exact dyadic_reach_trans hne cub4_skew_10_13 (skew_symm cub4_skew_12_13)
+  | 11, _ => exact cub4_skew_11_12
+  | 12, _ => exact dyadic_reach_refl hne (w4 12)
+  | 13, _ => exact skew_symm cub4_skew_12_13
+
+theorem cub4_full_skew_reach (u v : WorkIdx 4) :
+    DyadicSkewReach (CompressedGen (cubicCochainMat 4)) u v :=
+  dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 4) (cubicCochainMat 4))
+    (cub4_reach_to_12 u) (skew_symm (cub4_reach_to_12 v))
+
+theorem cub4_full_cascade :
+    HasFullRankJumpCascade (CompressedGen (cubicCochainMat 4)) := by
+  obtain ⟨hE, hH⟩ := cartan_full_expansion cub4_full_skew_reach (w4 11) (w4 12) (by decide) cub4_sym_11_12
+  have hchev : HasFullChevalleySpan (CompressedGen (cubicCochainMat 4)) :=
+    ⟨hE, hH, fun _ hX => trace_zero_of_compressed_span (cubicCochainMat 4) hX⟩
+  exact ⟨hchev, unitary_cascade_of_chevalley hchev⟩
+
+#print axioms cub4_full_cascade
+
+-- === [THEOREM-MAXIMUM BLOCK 14-CUBIC-BASE4-A3 END] ===
