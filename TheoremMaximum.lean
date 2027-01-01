@@ -2247,19 +2247,3 @@ theorem base5_skew_5_3 :
   exact dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5))
     h5_13 (skew_symm base5_skew_3_13)
 
-theorem base5_full_skew_reach (u v : WorkIdx 5) :
-    DyadicSkewReach (CompressedGen (slTwistCochain 5)) u v := by
-  have hne := compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5)
-  obtain ⟨h16, h14⟩ := base5_split_16_14_connectivity
-  have h13_29 : DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 13) (w5 29) :=
-    dyadic_reach_trans hne (skew_symm base5_skew_3_13)
-      (dyadic_reach_trans hne (skew_symm base5_skew_5_3) base5_skew_5_29)
-  have hto29 : ∀ x : WorkIdx 5, DyadicSkewReach (CompressedGen (slTwistCochain 5)) x (w5 29) := by
-    intro x; rcases base5_vertex_in_comp13_or_comp29 x with hx | hx
-    · exact dyadic_reach_trans hne (h16 x hx) h13_29
-    · exact h14 x hx
-  exact dyadic_reach_trans hne (hto29 u) (skew_symm (hto29 v))
-
-theorem base5_full_cascade :
-    HasFullRankJumpCascade (CompressedGen (slTwistCochain 5)) :=
-  rank_jump_cascade_of_skew_reach 5 (by decide) base5_full_skew_reach
