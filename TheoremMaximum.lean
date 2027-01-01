@@ -2773,9 +2773,9 @@ private def cubL0Model7 : Mat 7 := fun i j =>
     if (((1 <<< 0) &&& 7) % 2) * (((j.val + 1) &&& 7) % 2) * ((((j.val + 1) &&& 7) / 4) % 2) = 1 then -1 else 1
   else 0
 
-private def cubR0Model7 : Mat 7 := fun i j =>
-  if ((j.val + 1) ^^^ (1 <<< 0)) = i.val + 1 then
-    if (((j.val + 1) &&& 7) % 2) * (((1 <<< 0) &&& 7) % 2) * ((((1 <<< 0) &&& 7) / 4) % 2) = 1 then -1 else 1
+private def cubR1Model7 : Mat 7 := fun i j =>
+  if ((j.val + 1) ^^^ (1 <<< 1)) = i.val + 1 then
+    if (((j.val + 1) &&& 7) % 2) * (((1 <<< 1) &&& 7) % 2) * ((((1 <<< 1) &&& 7) / 4) % 2) = 1 then -1 else 1
   else 0
 
 private def cubR2Model7 : Mat 7 := fun i j =>
@@ -2784,12 +2784,16 @@ private def cubR2Model7 : Mat 7 := fun i j =>
   else 0
 
 private def cubSym52Model7 : Mat 7 :=
-  matComm cubR0Model7 (matComm cubL0Model7 cubR2Model7)
+  matComm cubR1Model7 (matComm cubR1Model7 (matComm cubL0Model7 cubR2Model7))
 
 private theorem cubSym52Model7_cross_spec (i j : Fin 7)
     (h : i = ⟨5, by decide⟩ ∨ i = ⟨2, by decide⟩ ∨ j = ⟨5, by decide⟩ ∨ j = ⟨2, by decide⟩) :
     cubSym52Model7 i j = matSmul 2 (elemSym ⟨5, by decide⟩ ⟨2, by decide⟩) i j := by
-  rcases h with rfl | rfl | rfl | rfl <;> (first | revert j; decide | revert i; decide)
+  rcases h with rfl | rfl | rfl | rfl
+  · revert j; decide
+  · revert j; decide
+  · revert i; decide
+  · revert i; decide
 
 private theorem cub_xor_lt8 {a x : Nat} (ha : a < 3) (hx : x < 8) : ((1 <<< a) ^^^ x) < 8 := by
   have h1 : 1 <<< a < 2 ^ 3 := by
