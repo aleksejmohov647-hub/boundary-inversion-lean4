@@ -2853,37 +2853,35 @@ private theorem cub_R_block7_col_zero {n : Nat} (b : Fin n) (hb : b.val < 3)
 private def cubSym26Raw7 : Mat 7 :=
   matComm cubR1Model7 (matComm cubR1Model7 (matComm cubL0Model7 cubSym52Raw7))
 
-#eval IO.println s!"TEST_CUB_SYM26_MODEL7: {showMat7 cubSym26Raw7}"
+private theorem cubSym26Raw7_cross_spec (i j : Fin 7)
+    (h : i = ⟨2, by decide⟩ ∨ i = ⟨6, by decide⟩ ∨ j = ⟨2, by decide⟩ ∨ j = ⟨6, by decide⟩) :
+    matSub cubSym26Raw7 (matSmul 10 (elemSkew ⟨2, by decide⟩ ⟨6, by decide⟩)) i j =
+      matSmul 2 (elemSym ⟨2, by decide⟩ ⟨6, by decide⟩) i j := by
+  rcases h with rfl | rfl | rfl | rfl
+  · revert j; decide
+  · revert j; decide
+  · revert i; decide
+  · revert i; decide
 
 private theorem cub_foldl_trunc_seven {m : Nat} (hm : 7 ≤ m) (f : Fin m → Int)
     (hz : ∀ k : Fin m, 7 ≤ k.val → f k = 0) :
     Fin.foldl m (fun acc k => acc + f k) 0 =
       f ⟨0, by omega⟩ + f ⟨1, by omega⟩ + f ⟨2, by omega⟩ +
       f ⟨3, by omega⟩ + f ⟨4, by omega⟩ + f ⟨5, by omega⟩ + f ⟨6, by omega⟩ := by
-  let g : Nat → Int := fun t => if ht : t < m then f ⟨t, ht⟩ else 0
-  have h1 : Fin.foldl m (fun acc k => acc + f k) 0 =
-      Fin.foldl m (fun acc (k : Fin m) => acc + g k.val) 0 := by
-    congr 1; funext acc k; dsimp only [g]; rw [dite_eq_left k.isLt]
-  have h7 : Fin.foldl 7 (fun acc (k : Fin 7) => acc + g k.val) 0 =
-      f ⟨0, by omega⟩ + f ⟨1, by omega⟩ + f ⟨2, by omega⟩ +
-      f ⟨3, by omega⟩ + f ⟨4, by omega⟩ + f ⟨5, by omega⟩ + f ⟨6, by omega⟩ := by
-    rw [Fin.foldl_succ_last, Fin.foldl_succ_last, Fin.foldl_succ_last,
-        Fin.foldl_succ_last, Fin.foldl_succ_last, Fin.foldl_succ_last, Fin.foldl_succ_last]
-    dsimp only [Fin.val_castSucc, Fin.val_last, g]
-    rw [dite_eq_left (by omega : 0 < m), dite_eq_left (by omega : 1 < m),
-        dite_eq_left (by omega : 2 < m), dite_eq_left (by omega : 3 < m),
-        dite_eq_left (by omega : 4 < m), dite_eq_left (by omega : 5 < m),
-        dite_eq_left (by omega : 6 < m)]
-    omega
-  rw [h1, ← h7]
-  induction m with
+  induction m generalizing f with
   | zero => omega
   | succ d ih =>
     by_cases hd7 : 7 ≤ d
-    · rw [Fin.foldl_succ_last]; dsimp only [Fin.val_castSucc, Fin.val_last, g]
-      rw [dite_eq_left (Nat.lt_succ_self d), hz ⟨d, Nat.lt_succ_self d⟩ hd7, Int.add_zero]
-      exact ih hd7 (fun k hk => hz ⟨k.val, Nat.lt_succ_of_lt k.isLt⟩ hk)
+    · rw [Fin.foldl_succ_last]; dsimp only [Fin.val_castSucc, Fin.val_last]
+      rw [hz ⟨d, Nat.lt_succ_self d⟩ hd7, Int.add_zero]
+      exact ih hd7 (fun k => f ⟨k.val, Nat.lt_succ_of_lt k.isLt⟩)
+        (fun k hk => hz ⟨k.val, Nat.lt_succ_of_lt k.isLt⟩ hk)
     · have hdeq : d = 6 := by omega
-      subst hdeq; rfl
+      subst hdeq
+      rw [Fin.foldl_succ_last, Fin.foldl_succ_last, Fin.foldl_succ_last,
+          Fin.foldl_succ_last, Fin.foldl_succ_last, Fin.foldl_succ_last, Fin.foldl_succ_last]
+      dsimp only [Fin.val_castSucc, Fin.val_last]
+      change (0 : Int) + _ = _
+      omega
 
 -- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B7 END] ===
