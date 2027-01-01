@@ -2171,15 +2171,16 @@ private theorem cub4_E_11_12 :
 
 theorem base5_skew_5_3 :
     DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 5) (w5 3) := by
-  have hS53 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 3)) := by
-    have heq : sym53DefectMat 5 (by decide) = elemSym (w5 5) (w5 3) := by
-      funext i j; revert i j; decide
-    rw [← heq]; exact sym53DefectMat_in_span 5 (by decide)
+  have hS5_3 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 3)) :=
+    sym_of_sym_skew (by decide) (by decide) (by decide)
+      base5_sym_5_13 (skew_symm base5_skew_3_13)
   have hS3_13 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 3) (w5 13)) := by
     rw [elemSym_comm]
     exact sym_of_sym_skew (by decide) (by decide) (by decide)
       (by rw [elemSym_comm]; exact base5_sym_13_29) (skew_symm base5_skew_3_13)
-  have h5_13 := skew_of_sym_sym (by decide) (by decide) (by decide) hS53 hS3_13
+  have h5_13 : DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 5) (w5 13) :=
+    skew_of_sym_sym (by decide) (by decide) (by decide)
+      hS5_3 hS3_13
   exact dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5))
     h5_13 (skew_symm base5_skew_3_13)
 
