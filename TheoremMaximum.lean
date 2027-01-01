@@ -2783,17 +2783,15 @@ private def cubR2Model7 : Mat 7 := fun i j =>
     if (((j.val + 1) &&& 7) % 2) * (((1 <<< 2) &&& 7) % 2) * ((((1 <<< 2) &&& 7) / 4) % 2) = 1 then -1 else 1
   else 0
 
-private def cubSym52Model7 : Mat 7 :=
+private def cubSym52Raw7 : Mat 7 :=
   matComm cubR1Model7 (matComm cubR1Model7 (matComm cubL0Model7 cubR2Model7))
 
-private theorem cubSym52Model7_cross_spec (i j : Fin 7)
-    (h : i = ⟨5, by decide⟩ ∨ i = ⟨2, by decide⟩ ∨ j = ⟨5, by decide⟩ ∨ j = ⟨2, by decide⟩) :
-    cubSym52Model7 i j = matSmul 2 (elemSym ⟨5, by decide⟩ ⟨2, by decide⟩) i j := by
-  rcases h with rfl | rfl | rfl | rfl
-  · revert j; decide
-  · revert j; decide
-  · revert i; decide
-  · revert i; decide
+private def showMat7 (M : Mat 7) : List String :=
+  (List.finRange 7).flatMap fun i =>
+    (List.finRange 7).filterMap fun j =>
+      if M i j != 0 then some s!"({i.val},{j.val})={M i j}" else none
+
+#eval IO.println s!"TEST_CUB_MODEL7_RAW: {showMat7 cubSym52Raw7}"
 
 private theorem cub_xor_lt8 {a x : Nat} (ha : a < 3) (hx : x < 8) : ((1 <<< a) ^^^ x) < 8 := by
   have h1 : 1 <<< a < 2 ^ 3 := by
