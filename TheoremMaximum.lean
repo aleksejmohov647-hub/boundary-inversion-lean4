@@ -1839,12 +1839,12 @@ private theorem sl13_eval_of_vals {n : Nat} (hn : 4 ≤ n)
 
 private theorem sl13_c4_1_7 : slTwistCochain 4 ⟨1, by decide⟩ ⟨7, by decide⟩ = 1 := by decide
 private theorem sl13_c4_3_4 : slTwistCochain 4 ⟨3, by decide⟩ ⟨4, by decide⟩ = 1 := by decide
-private theorem sl13_c4_2_4 : slTwistCochain 4 ⟨2, by decide⟩ ⟨4, by decide⟩ = -1 := by decide
-private theorem sl13_c4_1_3 : slTwistCochain 4 ⟨1, by decide⟩ ⟨3, by decide⟩ = 1 := by decide
+private theorem sl13_c4_2_4 : slTwistCochain 4 ⟨2, by decide⟩ ⟨4, by decide⟩ = 1 := by decide
+private theorem sl13_c4_1_3 : slTwistCochain 4 ⟨1, by decide⟩ ⟨3, by decide⟩ = -1 := by decide
 private theorem sl13_c4_1_2 : slTwistCochain 4 ⟨1, by decide⟩ ⟨2, by decide⟩ = 1 := by decide
 private theorem sl13_c4_6_4 : slTwistCochain 4 ⟨6, by decide⟩ ⟨4, by decide⟩ = 1 := by decide
-private theorem sl13_c4_7_4 : slTwistCochain 4 ⟨7, by decide⟩ ⟨4, by decide⟩ = -1 := by decide
-private theorem sl13_c4_1_6 : slTwistCochain 4 ⟨1, by decide⟩ ⟨6, by decide⟩ = 1 := by decide
+private theorem sl13_c4_7_4 : slTwistCochain 4 ⟨7, by decide⟩ ⟨4, by decide⟩ = 1 := by decide
+private theorem sl13_c4_1_6 : slTwistCochain 4 ⟨1, by decide⟩ ⟨6, by decide⟩ = -1 := by decide
 
 abbrev slTwistSignCochain (n : Nat) : RankJump.SignCochain n :=
   fun x y => slTwistCochain n x y
@@ -1968,3 +1968,4 @@ end CliffordOdd.TheoremMaximum
 #print axioms CliffordOdd.TheoremMaximum.slTwist_escapes_so_for_all_n_ge_4
 
 -- === [THEOREM-MAXIMUM PART 1/2 + TESTER END] ===
+ 
