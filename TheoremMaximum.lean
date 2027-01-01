@@ -2804,3 +2804,47 @@ private theorem cub_lt8_of_xor {a x : Nat} (ha : a < 3) (hxor : ((1 <<< a) ^^^ x
   rw [← hinv]; exact cub_xor_lt8 ha hxor
 
 -- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B5 END] ===
+-- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B6 START] ===
+
+private theorem cubSym52Raw7_cross_spec (i j : Fin 7)
+    (h : i = ⟨2, by decide⟩ ∨ i = ⟨5, by decide⟩ ∨ j = ⟨2, by decide⟩ ∨ j = ⟨5, by decide⟩) :
+    cubSym52Raw7 i j = matSmul 2 (elemSkew ⟨2, by decide⟩ ⟨5, by decide⟩) i j := by
+  rcases h with rfl | rfl | rfl | rfl
+  · revert j; decide
+  · revert j; decide
+  · revert i; decide
+  · revert i; decide
+
+private theorem cub_L_block7_row_zero {n : Nat} (a : Fin n) (ha : a.val < 3)
+    (i k : WorkIdx n) (hi : i.val < 7) (hk : 7 ≤ k.val) :
+    compressedL (cubicCochainMat n) a i k = 0 := by
+  dsimp only [compressedL]; apply ite_eq_right; intro hxor
+  have hlt8 : (1 <<< a.val) ^^^ (k.val + 1) < 8 := by rw [hxor]; omega
+  have hk8 : k.val + 1 < 8 := cub_lt8_of_xor ha hlt8
+  omega
+
+private theorem cub_R_block7_row_zero {n : Nat} (b : Fin n) (hb : b.val < 3)
+    (i k : WorkIdx n) (hi : i.val < 7) (hk : 7 ≤ k.val) :
+    compressedR (cubicCochainMat n) b i k = 0 := by
+  dsimp only [compressedR]; apply ite_eq_right; intro hxor
+  rw [Nat.xor_comm] at hxor
+  have hlt8 : (1 <<< b.val) ^^^ (k.val + 1) < 8 := by rw [hxor]; omega
+  have hk8 : k.val + 1 < 8 := cub_lt8_of_xor hb hlt8
+  omega
+
+private theorem cub_L_block7_col_zero {n : Nat} (a : Fin n) (ha : a.val < 3)
+    (k j : WorkIdx n) (hk : 7 ≤ k.val) (hj : j.val < 7) :
+    compressedL (cubicCochainMat n) a k j = 0 := by
+  dsimp only [compressedL]; apply ite_eq_right; intro hxor
+  have hlt8 : (1 <<< a.val) ^^^ (j.val + 1) < 8 := cub_xor_lt8 ha (by omega : j.val + 1 < 8)
+  rw [hxor] at hlt8; omega
+
+private theorem cub_R_block7_col_zero {n : Nat} (b : Fin n) (hb : b.val < 3)
+    (k j : WorkIdx n) (hk : 7 ≤ k.val) (hj : j.val < 7) :
+    compressedR (cubicCochainMat n) b k j = 0 := by
+  dsimp only [compressedR]; apply ite_eq_right; intro hxor
+  rw [Nat.xor_comm] at hxor
+  have hlt8 : (1 <<< b.val) ^^^ (j.val + 1) < 8 := cub_xor_lt8 hb (by omega : j.val + 1 < 8)
+  rw [hxor] at hlt8; omega
+
+-- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B6 END] ===
