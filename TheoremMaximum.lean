@@ -1961,11 +1961,216 @@ theorem slTwist_escapes_so_for_all_n_ge_4 (n : Nat) (hn : 4 ≤ n)
     (hs.1 (RankJump.embedWork (sl13Work5 n hn)))
     (hs.1 (RankJump.embedWork (sl13Work2 n hn))) hsym
 
+-- === [THEOREM-MAXIMUM PART 2/2 + TESTER START] ===
+
+private def sl13Embed4 {n : Nat} (hn : 4 ≤ n) (i : WorkIdx 4) : Z4Transition.WorkIdx n :=
+  ⟨i.val, by
+    have h16 := sl13_two_pow_ge_16 n hn
+    have hi := i.isLt
+    dsimp only [workDim] at hi
+    dsimp only [Z4Transition.workDim]
+    omega⟩
+
+private theorem sl13_L_eq_4 {n : Nat} (hn : 4 ≤ n) (a : Fin 4) (i j : WorkIdx 4) :
+    Z4Transition.compressedL (slTwistCochain n) ⟨a.val, by have := a.isLt; omega⟩
+      (sl13Embed4 hn i) (sl13Embed4 hn j) =
+    compressedL (slTwistCochain 4) a i j := by
+  have h16 := sl13_two_pow_ge_16 n hn
+  dsimp only [Z4Transition.compressedL, compressedL, Z4Transition.basisCubeIdx, basisCubeIdx,
+    Z4Transition.workToCubeIdx, workToCubeIdx, sl13Embed4]
+  split
+  · next h =>
+    rw [if_pos h]
+    exact sl13_eval_of_vals hn
+      (by rw [Nat.shiftLeft_eq, Nat.one_mul])
+      rfl
+      (by rw [Nat.shiftLeft_eq, Nat.one_mul]; exact Nat.pow_lt_pow_right (by decide : 1 < 2) a.isLt)
+      (by have := j.isLt; dsimp only [workDim] at this; omega)
+  · next h =>
+    rw [if_neg h]
+
+private theorem sl13_R_eq_4 {n : Nat} (hn : 4 ≤ n) (b : Fin 4) (i j : WorkIdx 4) :
+    Z4Transition.compressedR (slTwistCochain n) ⟨b.val, by have := b.isLt; omega⟩
+      (sl13Embed4 hn i) (sl13Embed4 hn j) =
+    compressedR (slTwistCochain 4) b i j := by
+  have h16 := sl13_two_pow_ge_16 n hn
+  dsimp only [Z4Transition.compressedR, compressedR, Z4Transition.basisCubeIdx, basisCubeIdx,
+    Z4Transition.workToCubeIdx, workToCubeIdx, sl13Embed4]
+  split
+  · next h =>
+    rw [if_pos h]
+    exact sl13_eval_of_vals hn
+      rfl
+      (by rw [Nat.shiftLeft_eq, Nat.one_mul])
+      (by have := j.isLt; dsimp only [workDim] at this; omega)
+      (by rw [Nat.shiftLeft_eq, Nat.one_mul]; exact Nat.pow_lt_pow_right (by decide : 1 < 2) b.isLt)
+  · next h =>
+    rw [if_neg h]
+
+private theorem sl13_L_zero_outside_4 {n : Nat} (hn : 4 ≤ n) (a : Fin 4)
+    (i : WorkIdx 4) (k : Z4Transition.WorkIdx n) (hk : ¬ k.val < workDim 4) :
+    Z4Transition.compressedL (slTwistCochain n) ⟨a.val, by have := a.isLt; omega⟩
+      (sl13Embed4 hn i) k = 0 ∧
+    Z4Transition.compressedL (slTwistCochain n) ⟨a.val, by have := a.isLt; omega⟩
+      k (sl13Embed4 hn i) = 0 := by
+  have ha := a.isLt
+  have hi := i.isLt
+  dsimp only [workDim] at hi hk
+  have hpow : 1 <<< a.val < 16 := by
+    rw [Nat.shiftLeft_eq, Nat.one_mul]
+    exact Nat.pow_lt_pow_right (by decide : 1 < 2) ha
+  constructor
+  · dsimp only [Z4Transition.compressedL, Z4Transition.basisCubeIdx, Z4Transition.workToCubeIdx, sl13Embed4]
+    rw [if_neg]
+    have hxor := Nat.xor_lt_two_pow (n := 4) hpow (by omega : k.val + 1 < 16)
+    omega
+  · dsimp only [Z4Transition.compressedL, Z4Transition.basisCubeIdx, Z4Transition.workToCubeIdx, sl13Embed4]
+    rw [if_neg]
+    have hxor := Nat.xor_lt_two_pow (n := 4) hpow (by omega : i.val + 1 < 16)
+    omega
+
+private theorem sl13_R_zero_outside_4 {n : Nat} (hn : 4 ≤ n) (b : Fin 4)
+    (i : WorkIdx 4) (k : Z4Transition.WorkIdx n) (hk : ¬ k.val < workDim 4) :
+    Z4Transition.compressedR (slTwistCochain n) ⟨b.val, by have := b.isLt; omega⟩
+      (sl13Embed4 hn i) k = 0 ∧
+    Z4Transition.compressedR (slTwistCochain n) ⟨b.val, by have := b.isLt; omega⟩
+      k (sl13Embed4 hn i) = 0 := by
+  have hb := b.isLt
+  have hi := i.isLt
+  dsimp only [workDim] at hi hk
+  have hpow : 1 <<< b.val < 16 := by
+    rw [Nat.shiftLeft_eq, Nat.one_mul]
+    exact Nat.pow_lt_pow_right (by decide : 1 < 2) hb
+  constructor
+  · dsimp only [Z4Transition.compressedR, Z4Transition.basisCubeIdx, Z4Transition.workToCubeIdx, sl13Embed4]
+    rw [if_neg]
+    have hxor := Nat.xor_lt_two_pow (n := 4) (by omega : k.val + 1 < 16) hpow
+    omega
+  · dsimp only [Z4Transition.compressedR, Z4Transition.basisCubeIdx, Z4Transition.workToCubeIdx, sl13Embed4]
+    rw [if_neg]
+    have hxor := Nat.xor_lt_two_pow (n := 4) (by omega : i.val + 1 < 16) hpow
+    omega
+
+private theorem sl13_sum_restrict_4 {n : Nat} (hn : 4 ≤ n)
+    (f : Z4Transition.WorkIdx n → Int)
+    (hf : ∀ k : Z4Transition.WorkIdx n, ¬ k.val < workDim 4 → f k = 0) :
+    (∑ k : Z4Transition.WorkIdx n, f k) =
+    ∑ k : WorkIdx 4, f (sl13Embed4 hn k) := by
+  have hinj : Set.InjOn (sl13Embed4 hn) (Finset.univ : Finset (WorkIdx 4)) :=
+    fun a _ b _ h => Fin.ext (congrArg Fin.val h)
+  rw [← Finset.sum_image hinj]
+  symm
+  refine Finset.sum_subset (Finset.subset_univ _) ?_
+  intro k _ hnotmem
+  apply hf k
+  intro hk
+  apply hnotmem
+  exact Finset.mem_image.mpr ⟨⟨k.val, hk⟩, Finset.mem_univ _, Fin.ext rfl⟩
+
+private theorem sl13_comm_L0_R2_eq_4 {n : Nat} (hn : 4 ≤ n) (i j : WorkIdx 4) :
+    Z4Transition.matComm
+      (Z4Transition.compressedL (slTwistCochain n) ⟨0, by omega⟩)
+      (Z4Transition.compressedR (slTwistCochain n) ⟨2, by omega⟩)
+      (sl13Embed4 hn i) (sl13Embed4 hn j) =
+    matComm (L4_sl 0) (R4_sl 2) i j := by
+  dsimp only [Z4Transition.matComm, Z4Transition.matSub, Z4Transition.matMul,
+    matComm, matSub, matMul, L4_sl, R4_sl]
+  congr 1
+  · rw [sl13_sum_restrict_4 hn _ (fun k hk => by
+      rw [(sl13_L_zero_outside_4 hn ⟨0, by decide⟩ i k hk).1, Int.zero_mul])]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [sl13_L_eq_4 hn ⟨0, by decide⟩ i k, sl13_R_eq_4 hn ⟨2, by decide⟩ k j]
+  · rw [sl13_sum_restrict_4 hn _ (fun k hk => by
+      rw [(sl13_R_zero_outside_4 hn ⟨2, by decide⟩ i k hk).1, Int.zero_mul])]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [sl13_R_eq_4 hn ⟨2, by decide⟩ i k, sl13_L_eq_4 hn ⟨0, by decide⟩ k j]
+
+private theorem sl13_C2_eq_4 {n : Nat} (hn : 4 ≤ n) (i j : WorkIdx 4) :
+    Z4Transition.matComm
+      (Z4Transition.matComm
+        (Z4Transition.compressedL (slTwistCochain n) ⟨0, by omega⟩)
+        (Z4Transition.compressedR (slTwistCochain n) ⟨2, by omega⟩))
+      (Z4Transition.compressedL (slTwistCochain n) ⟨1, by omega⟩)
+      (sl13Embed4 hn i) (sl13Embed4 hn j) =
+    matComm (matComm (L4_sl 0) (R4_sl 2)) (L4_sl 1) i j := by
+  dsimp only [Z4Transition.matComm, Z4Transition.matSub, Z4Transition.matMul,
+    matComm, matSub, matMul, L4_sl]
+  congr 1
+  · rw [sl13_sum_restrict_4 hn _ (fun k hk => by
+      rw [(sl13_L_zero_outside_4 hn ⟨1, by decide⟩ j k hk).2, Int.mul_zero])]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [sl13_comm_L0_R2_eq_4 hn i k, sl13_L_eq_4 hn ⟨1, by decide⟩ k j]
+  · rw [sl13_sum_restrict_4 hn _ (fun k hk => by
+      rw [(sl13_L_zero_outside_4 hn ⟨1, by decide⟩ i k hk).1, Int.zero_mul])]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [sl13_L_eq_4 hn ⟨1, by decide⟩ i k, sl13_comm_L0_R2_eq_4 hn k j]
+
+private theorem sl13_base4_C2_symDefect_ne_zero :
+    let C4 := matComm (matComm (L4_sl 0) (R4_sl 2)) (L4_sl 1)
+    C4 (w4 7) (w4 2) + C4 (w4 2) (w4 7) ≠ 0 := by
+  decide
+
+theorem slTwist_unitary_trace_witness_exists (n : Nat) (hn : 4 ≤ n) :
+    ∃ U : Z4Transition.CWorkMat n,
+      Z4Transition.IsSkewHermitian U ∧ 0 < (Z4Transition.cworkTrace U).im := by
+  let e0 : Fin n := ⟨0, by omega⟩
+  let e1 : Fin n := ⟨1, by omega⟩
+  let e2 : Fin n := ⟨2, by omega⟩
+  let C2 : Z4Transition.WorkMat n := Z4Transition.matComm
+    (Z4Transition.matComm
+      (Z4Transition.compressedL (slTwistCochain n) e0)
+      (Z4Transition.compressedR (slTwistCochain n) e2))
+    (Z4Transition.compressedL (slTwistCochain n) e1)
+  let S2 : Z4Transition.WorkMat n := Z4Transition.symDefect C2
+  have htr_pos : 0 < Z4Transition.workTrace (Z4Transition.matMul S2 S2) :=
+    Z4Transition.workTrace_sym_sq_pos (S := S2)
+      (fun a b => Int.add_comm (C2 b a) (C2 a b))
+      (u := sl13Embed4 hn (w4 2))
+      (v := sl13Embed4 hn (w4 7))
+      (by
+        dsimp only [S2, Z4Transition.symDefect, C2, e0, e1, e2]
+        rw [sl13_C2_eq_4 hn (w4 7) (w4 2), sl13_C2_eq_4 hn (w4 2) (w4 7)]
+        exact sl13_base4_C2_symDefect_ne_zero)
+  obtain ⟨hU_skew, hU_tr⟩ := Z4Transition.smulI_sq_in_u_and_nonzero_im_trace
+    (fun a b => Int.add_comm (C2 b a) (C2 a b)) htr_pos
+  exact ⟨_, hU_skew, hU_tr⟩
+
+/-- Полная итоговая теорема для `slTwistCochain` и всех `n ≥ 4`:
+    1. Калибровочно-защищённый выход из `so(2^n - 2)` для `slTwistCochain`.
+    2. Существование косоэрмитова унитарного свидетеля с `Im(tr(U)) > 0` для `slTwistCochain`.
+    3. Полная совместимость с 5 пунктами `theorem_maximum_all_n_ge_4`. -/
+theorem theorem_maximum_slTwist_complete_all_n_ge_4 :
+    (∀ (n : Nat) (hn : 4 ≤ n) (s : RankJump.SignGauge n),
+      RankJump.IsValidGauge s →
+      ¬ RankJump.IsSkewMat (RankJump.matComm
+        (RankJump.compressedL (RankJump.applyGauge s (slTwistSignCochain n)) (RankJump.axis0 hn))
+        (RankJump.compressedR (RankJump.applyGauge s (slTwistSignCochain n)) (RankJump.axis2 hn)))) ∧
+    (∀ (n : Nat) (hn : 4 ≤ n),
+      ∃ U : Z4Transition.CWorkMat n,
+        Z4Transition.IsSkewHermitian U ∧ 0 < (Z4Transition.cworkTrace U).im) ∧
+    ((∀ u ∈ [w4 0, w4 5, w4 6, w4 9, w4 10, w4 11, w4 12],
+        DyadicSkewReach (CompressedGen (slTwistCochain 4)) u (w4 12)) ∧
+      (∀ u ∈ [w4 1, w4 2, w4 3, w4 4, w4 7, w4 8, w4 13],
+        DyadicSkewReach (CompressedGen (slTwistCochain 4)) u (w4 13))) ∧
+    (∀ u v : WorkIdx 5,
+      DyadicSkewReach (CompressedGen (slTwistCochain 5)) u v ∨
+      DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym u v)) ∧
+    (∀ (n : Nat) (_hn : 4 ≤ n),
+      (∀ u v : WorkIdx n,
+        DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedLower u) (embedLower v)) →
+      (∀ u v : WorkIdx n,
+        DyadicSkewReach (CompressedGen (slTwistCochain (n + 1))) (embedUpper u) (embedUpper v)) →
+      HasFullRankJumpCascade (CompressedGen (slTwistCochain (n + 1)))) :=
+  ⟨slTwist_escapes_so_for_all_n_ge_4,
+   slTwist_unitary_trace_witness_exists,
+   base4_split_7_7_connectivity,
+   base5_full_bipartite_span,
+   succ_rank_jump_cascade_from_halves⟩
+
 end CliffordOdd.TheoremMaximum
 
--- === [PART 1/2 CI VERIFICATION TESTER] ===
-#check @CliffordOdd.TheoremMaximum.slTwist_escapes_so_for_all_n_ge_4
-#print axioms CliffordOdd.TheoremMaximum.slTwist_escapes_so_for_all_n_ge_4
+-- === [FINAL CI VERIFICATION TESTER] ===
+#check @CliffordOdd.TheoremMaximum.theorem_maximum_slTwist_complete_all_n_ge_4
+#print axioms CliffordOdd.TheoremMaximum.theorem_maximum_slTwist_complete_all_n_ge_4
 
--- === [THEOREM-MAXIMUM PART 1/2 + TESTER END] ===
- 
+-- === [THEOREM-MAXIMUM PART 2/2 + TESTER END] ===
