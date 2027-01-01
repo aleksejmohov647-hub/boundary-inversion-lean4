@@ -1977,19 +1977,19 @@ private def sl13Z4Work5 (n : Nat) (hn : 4 ≤ n) : Z4Transition.WorkIdx n :=
 
 private theorem sl13_z4_val_axis0 (n : Nat) (hn : 4 ≤ n) :
     (Z4Transition.genIdx (sl13Z4Axis0 hn)).val = 1 := by
-  dsimp only [Z4Transition.genIdx, sl13Z4Axis0]; rfl
+  dsimp only [Z4Transition.genIdx, sl13Z4Axis0]
 
 private theorem sl13_z4_val_axis2 (n : Nat) (hn : 4 ≤ n) :
     (Z4Transition.genIdx (sl13Z4Axis2 hn)).val = 4 := by
-  dsimp only [Z4Transition.genIdx, sl13Z4Axis2]; rfl
+  dsimp only [Z4Transition.genIdx, sl13Z4Axis2]
 
 private theorem sl13_z4_val_work2 (n : Nat) (hn : 4 ≤ n) :
     (Z4Transition.embedWork (sl13Z4Work2 n hn)).val = 3 := by
-  dsimp only [Z4Transition.embedWork, sl13Z4Work2]; rfl
+  dsimp only [Z4Transition.embedWork, sl13Z4Work2]
 
 private theorem sl13_z4_val_work5 (n : Nat) (hn : 4 ≤ n) :
     (Z4Transition.embedWork (sl13Z4Work5 n hn)).val = 6 := by
-  dsimp only [Z4Transition.embedWork, sl13Z4Work5]; rfl
+  dsimp only [Z4Transition.embedWork, sl13Z4Work5]
 
 private theorem sl13_z4_val_w2_xor_a2 (n : Nat) (hn : 4 ≤ n) :
     (Z4Transition.xorIdx (Z4Transition.embedWork (sl13Z4Work2 n hn)) (Z4Transition.genIdx (sl13Z4Axis2 hn))).val = 7 := by
@@ -2080,7 +2080,7 @@ theorem theorem_maximum_slTwist_complete_all_n_ge_4 :
       ¬ RankJump.IsSkewMat (RankJump.matComm
         (RankJump.compressedL (RankJump.applyGauge s (slTwistSignCochain n)) (RankJump.axis0 hn))
         (RankJump.compressedR (RankJump.applyGauge s (slTwistSignCochain n)) (RankJump.axis2 hn)))) ∧
-    (∀ (n : Nat) (hn : 4 ≤ n),
+    (∀ (n : Nat) (_hn : 4 ≤ n),
       ∃ U : Z4Transition.CWorkMat n,
         Z4Transition.IsSkewHermitian U ∧ 0 < (Z4Transition.cworkTrace U).im) ∧
     ((∀ u ∈ [w4 0, w4 5, w4 6, w4 9, w4 10, w4 11, w4 12],
