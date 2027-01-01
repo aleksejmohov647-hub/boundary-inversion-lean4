@@ -2848,3 +2848,42 @@ private theorem cub_R_block7_col_zero {n : Nat} (b : Fin n) (hb : b.val < 3)
   rw [hxor] at hlt8; omega
 
 -- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B6 END] ===
+-- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B7 START] ===
+
+private def cubSym26Raw7 : Mat 7 :=
+  matComm cubR1Model7 (matComm cubR1Model7 (matComm cubL0Model7 cubSym52Raw7))
+
+#eval IO.println s!"TEST_CUB_SYM26_MODEL7: {showMat7 cubSym26Raw7}"
+
+private theorem cub_foldl_trunc_seven {m : Nat} (hm : 7 ≤ m) (f : Fin m → Int)
+    (hz : ∀ k : Fin m, 7 ≤ k.val → f k = 0) :
+    Fin.foldl m (fun acc k => acc + f k) 0 =
+      f ⟨0, by omega⟩ + f ⟨1, by omega⟩ + f ⟨2, by omega⟩ +
+      f ⟨3, by omega⟩ + f ⟨4, by omega⟩ + f ⟨5, by omega⟩ + f ⟨6, by omega⟩ := by
+  let g : Nat → Int := fun t => if ht : t < m then f ⟨t, ht⟩ else 0
+  have h1 : Fin.foldl m (fun acc k => acc + f k) 0 =
+      Fin.foldl m (fun acc (k : Fin m) => acc + g k.val) 0 := by
+    congr 1; funext acc k; dsimp only [g]; rw [dite_eq_left k.isLt]
+  have h7 : Fin.foldl 7 (fun acc (k : Fin 7) => acc + g k.val) 0 =
+      f ⟨0, by omega⟩ + f ⟨1, by omega⟩ + f ⟨2, by omega⟩ +
+      f ⟨3, by omega⟩ + f ⟨4, by omega⟩ + f ⟨5, by omega⟩ + f ⟨6, by omega⟩ := by
+    rw [Fin.foldl_succ_last, Fin.foldl_succ_last, Fin.foldl_succ_last,
+        Fin.foldl_succ_last, Fin.foldl_succ_last, Fin.foldl_succ_last, Fin.foldl_succ_last]
+    dsimp only [Fin.val_castSucc, Fin.val_last, g]
+    rw [dite_eq_left (by omega : 0 < m), dite_eq_left (by omega : 1 < m),
+        dite_eq_left (by omega : 2 < m), dite_eq_left (by omega : 3 < m),
+        dite_eq_left (by omega : 4 < m), dite_eq_left (by omega : 5 < m),
+        dite_eq_left (by omega : 6 < m)]
+    omega
+  rw [h1, ← h7]
+  induction m with
+  | zero => omega
+  | succ d ih =>
+    by_cases hd7 : 7 ≤ d
+    · rw [Fin.foldl_succ_last]; dsimp only [Fin.val_castSucc, Fin.val_last, g]
+      rw [dite_eq_left (Nat.lt_succ_self d), hz ⟨d, Nat.lt_succ_self d⟩ hd7, Int.add_zero]
+      exact ih hd7 (fun k hk => hz ⟨k.val, Nat.lt_succ_of_lt k.isLt⟩ hk)
+    · have hdeq : d = 6 := by omega
+      subst hdeq; rfl
+
+-- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B7 END] ===
