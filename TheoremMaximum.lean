@@ -2100,6 +2100,62 @@ theorem theorem_maximum_slTwist_complete_all_n_ge_4 :
    base5_full_bipartite_span,
    succ_rank_jump_cascade_from_halves⟩
 
+-- === [THEOREM-MAXIMUM BLOCK 13B START: Мост 13~29, связность 30/30 и каскад для базы n = 5] ===
+
+set_option maxHeartbeats 1200000 in
+theorem base5_skew_14_29 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 14) (w5 29) := by
+  dsimp only [DyadicSkewReach]
+  have hc := DyadicLieSpan.comm (L5_sl_span 4) base5_skew_13_14
+  have hval :
+      matComm (coreL30 ⟨4, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩) ⟨14, by decide⟩ ⟨29, by decide⟩ = 1 ∨
+      matComm (coreL30 ⟨4, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩) ⟨14, by decide⟩ ⟨29, by decide⟩ = -1 := by
+    decide
+  have hpos :
+      matComm (coreL30 ⟨4, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩) ⟨14, by decide⟩ ⟨29, by decide⟩ = 1 →
+      ∀ (i j : Fin 30),
+        matComm (coreL30 ⟨4, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩) i j =
+        elemSkew ⟨14, by decide⟩ ⟨29, by decide⟩ i j := by decide
+  have hneg :
+      matComm (coreL30 ⟨4, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩) ⟨14, by decide⟩ ⟨29, by decide⟩ = -1 →
+      ∀ (i j : Fin 30),
+        matComm (coreL30 ⟨4, by decide⟩) (elemSkew ⟨13, by decide⟩ ⟨14, by decide⟩) i j =
+        matSmul (-1) (elemSkew ⟨14, by decide⟩ ⟨29, by decide⟩) i j := by decide
+  rcases hval with h1 | hm1
+  · have hm : matComm (L5_sl 4) (elemSkew (w5 13) (w5 14)) = elemSkew (w5 14) (w5 29) := by
+      funext i j; exact hpos h1 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    rwa [hm] at hc
+  · have hm : matComm (L5_sl 4) (elemSkew (w5 13) (w5 14)) =
+        matSmul (-1) (elemSkew (w5 14) (w5 29)) := by
+      funext i j; exact hneg hm1 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    rw [hm] at hc
+    have hflip := DyadicLieSpan.smul (-1) hc
+    have hid : matSmul (-1) (matSmul (-1) (elemSkew (w5 14) (w5 29))) = elemSkew (w5 14) (w5 29) := by
+      funext i j; dsimp only [matSmul]; omega
+    rwa [hid] at hflip
+
+theorem base5_skew_13_29 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 13) (w5 29) :=
+  dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5))
+    base5_skew_13_14 base5_skew_14_29
+
+theorem base5_full_skew_reach (u v : WorkIdx 5) :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) u v := by
+  have hne := compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5)
+  obtain ⟨h16, h14⟩ := base5_split_16_14_connectivity
+  have hto13 : ∀ x : WorkIdx 5, DyadicSkewReach (CompressedGen (slTwistCochain 5)) x (w5 13) := by
+    intro x
+    rcases base5_vertex_in_comp13_or_comp29 x with hx13 | hx29
+    · exact h16 x hx13
+    · exact dyadic_reach_trans hne (h14 x hx29) (skew_symm base5_skew_13_29)
+  exact dyadic_reach_trans hne (hto13 u) (skew_symm (hto13 v))
+
+theorem base5_full_cascade :
+    HasFullRankJumpCascade (CompressedGen (slTwistCochain 5)) :=
+  rank_jump_cascade_of_skew_reach 5 (by decide) base5_full_skew_reach
+
+-- === [THEOREM-MAXIMUM BLOCK 13B END] ===
+
 end CliffordOdd.TheoremMaximum
 
 -- === [FINAL CI VERIFICATION TESTER] ===
