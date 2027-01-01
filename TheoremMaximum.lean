@@ -2582,3 +2582,44 @@ theorem cub4_full_cascade :
 #print axioms cub4_full_cascade
 
 -- === [THEOREM-MAXIMUM BLOCK 14-CUBIC-BASE4-A3 END] ===
+-- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B1 START] ===
+
+private theorem cub_sixteen_le_two_pow {n : Nat} (hn : 4 ≤ n) : 16 ≤ 2 ^ n :=
+  Nat.pow_le_pow_right (by decide : 1 ≤ 2) hn
+
+private theorem cub_two_pow_mod_two {n : Nat} (hn : 1 ≤ n) : (2 ^ n) % 2 = 0 := by
+  have hsub : n = (n - 1) + 1 := by omega
+  rw [hsub, Nat.pow_succ, Nat.mul_comm]; exact Nat.mul_mod_right 2 (2 ^ (n - 1))
+
+private theorem cub_two_pow_div4_mod_two {n : Nat} (hn : 3 ≤ n) : ((2 ^ n) / 4) % 2 = 0 := by
+  have hsub : n = (n - 3) + 3 := by omega
+  have h8 : 2 ^ n = 8 * 2 ^ (n - 3) := by
+    rw [hsub, Nat.pow_add, (by decide : 2 ^ 3 = 8), Nat.mul_comm]
+  rw [h8]; omega
+
+private theorem cubicCochainMat_upper_right {n : Nat} (hn : 4 ≤ n) (x y : Nat)
+    (hx : x < 2 ^ n) (hy : y < 2 ^ n) :
+    cubicCochainMat (n + 1) ⟨x, by have := Nat.two_pow_pos n; rw [Nat.pow_succ]; omega⟩
+      ⟨y + 2 ^ n, by have := Nat.two_pow_pos n; rw [Nat.pow_succ]; omega⟩ =
+    cubicCochainMat n ⟨x, hx⟩ ⟨y, hy⟩ := by
+  dsimp only [cubicCochainMat, RankJump.cubicCochain]
+  have h8 : 2 ^ n = 8 * 2 ^ (n - 3) := by
+    have hsub : n = (n - 3) + 3 := by omega
+    rw [hsub, Nat.pow_add, (by decide : 2 ^ 3 = 8), Nat.mul_comm]
+  have hm1 : (y + 2 ^ n) % 2 = y % 2 := by rw [h8]; omega
+  have hm2 : ((y + 2 ^ n) / 4) % 2 = (y / 4) % 2 := by rw [h8]; omega
+  rw [hm1, hm2]
+
+private theorem cubicCochainMat_upper_left {n : Nat} (hn : 4 ≤ n) (x y : Nat)
+    (hx : x < 2 ^ n) (hy : y < 2 ^ n) :
+    cubicCochainMat (n + 1) ⟨x + 2 ^ n, by have := Nat.two_pow_pos n; rw [Nat.pow_succ]; omega⟩
+      ⟨y, by have := Nat.two_pow_pos n; rw [Nat.pow_succ]; omega⟩ =
+    cubicCochainMat n ⟨x, hx⟩ ⟨y, hy⟩ := by
+  dsimp only [cubicCochainMat, RankJump.cubicCochain]
+  have h8 : 2 ^ n = 8 * 2 ^ (n - 3) := by
+    have hsub : n = (n - 3) + 3 := by omega
+    rw [hsub, Nat.pow_add, (by decide : 2 ^ 3 = 8), Nat.mul_comm]
+  have hm1 : (x + 2 ^ n) % 2 = x % 2 := by rw [h8]; omega
+  rw [hm1]
+
+-- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B1 END] ===
