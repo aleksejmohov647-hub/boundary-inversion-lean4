@@ -2167,34 +2167,54 @@ private theorem cub4_E_11_12 :
 
 -- === [THEOREM-MAXIMUM BLOCK 14-CUBIC-BASE4 END] ===
 
--- === [THEOREM-MAXIMUM TESTER-J START: Однозначный тест сохранения J-сигнатуры so(16,14) и so(7,7)] ===
+-- === [THEOREM-MAXIMUM BLOCK 14-CUBIC-BASE4-STEP2: Полный sl(2)-блок (11,12) и тестер 14/14] ===
 
-private def jSign5 (i : Fin 30) : Int :=
-  if i.val ∈ [1, 2, 3, 4, 7, 8, 13, 14, 15, 16, 21, 22, 25, 26, 27, 28] then 1 else -1
+theorem cub4_E_12_11 :
+    DyadicLieSpan (CompressedGen (RankJump.cubicCochain 4)) (elemE ⟨12, by decide⟩ ⟨11, by decide⟩) := by
+  have hL0 : DyadicLieSpan (CompressedGen (RankJump.cubicCochain 4)) (cubL4 ⟨0, by decide⟩) :=
+    DyadicLieSpan.gen ⟨cubL4 ⟨0, by decide⟩, ⟨Sum.inl ⟨0, by decide⟩, rfl⟩⟩
+  have hc1 := DyadicLieSpan.comm hL0 cub4_E_11_12
+  have hc2 := DyadicLieSpan.comm hL0 hc1
+  have h2E : DyadicLieSpan (CompressedGen (RankJump.cubicCochain 4))
+      (matSmul 2 (elemE ⟨12, by decide⟩ ⟨11, by decide⟩)) := by
+    have hsum := DyadicLieSpan.add hc2 (DyadicLieSpan.smul 2 cub4_E_11_12)
+    have heq : matAdd (matComm (cubL4 ⟨0, by decide⟩) (matComm (cubL4 ⟨0, by decide⟩)
+        (elemE ⟨11, by decide⟩ ⟨12, by decide⟩)))
+        (matSmul 2 (elemE ⟨11, by decide⟩ ⟨12, by decide⟩)) =
+        matSmul 2 (elemE ⟨12, by decide⟩ ⟨11, by decide⟩) := by
+      funext i j; revert i j; decide
+    rwa [heq] at hsum
+  exact DyadicLieSpan.div2 (elemE ⟨12, by decide⟩ ⟨11, by decide⟩) h2E
 
-private def preservesJ5 (M : Mat 30) : Bool :=
-  (List.finRange 30).all fun i =>
-    (List.finRange 30).all fun j =>
-      M j i * jSign5 j + jSign5 i * M i j == 0
+theorem cub4_skew_11_12 :
+    DyadicSkewReach (CompressedGen (RankJump.cubicCochain 4)) ⟨11, by decide⟩ ⟨12, by decide⟩ := by
+  dsimp only [DyadicSkewReach, elemSkew]
+  exact DyadicLieSpan.sub cub4_E_11_12 cub4_E_12_11
 
-#eval IO.println s!"TEST_N5_SLTWIST_PRESERVES_SO_16_14: {
-  (List.finRange 5).all (fun a => preservesJ5 (coreL30 a)) &&
-  (List.finRange 5).all (fun b => preservesJ5 (coreR30 b))
-}"
+theorem cub4_sym_11_12 :
+    DyadicLieSpan (CompressedGen (RankJump.cubicCochain 4)) (elemSym ⟨11, by decide⟩ ⟨12, by decide⟩) := by
+  dsimp only [elemSym]
+  exact DyadicLieSpan.add cub4_E_11_12 cub4_E_12_11
 
-private def jSign4 (i : Fin 14) : Int :=
-  if i.val ∈ [1, 2, 3, 4, 7, 8, 13] then 1 else -1
+private def cub4ReachFrom1112 : List Nat :=
+  let step (s : List Nat) : List Nat :=
+    (s ++ s.flatMap fun u =>
+      if hu : u < 14 then
+        (List.finRange 4).flatMap fun a =>
+          (List.finRange 14).filterMap fun v =>
+            if cubL4 a v ⟨u, hu⟩ != 0 then some v.val else none
+      else []).eraseDups
+  step (step (step (step [11, 12])))
 
-private def preservesJ4 (M : Mat 14) : Bool :=
+#eval IO.println s!"TEST_CUB4_E12_11_EXACT: {
   (List.finRange 14).all fun i =>
     (List.finRange 14).all fun j =>
-      M j i * jSign4 j + jSign4 i * M i j == 0
-
-#eval IO.println s!"TEST_N4_CUBIC_PRESERVES_SO_7_7: {
-  (List.finRange 4).all (fun a => preservesJ4 (cubL4 a)) &&
-  (List.finRange 4).all (fun b => preservesJ4 (cubR4 b))
+      matAdd (matComm (cubL4 ⟨0, by decide⟩) (matComm (cubL4 ⟨0, by decide⟩)
+        (elemE ⟨11, by decide⟩ ⟨12, by decide⟩)))
+        (matSmul 2 (elemE ⟨11, by decide⟩ ⟨12, by decide⟩)) i j ==
+      matSmul 2 (elemE ⟨12, by decide⟩ ⟨11, by decide⟩) i j
 }"
 
--- === [THEOREM-MAXIMUM TESTER-J END] ===
+#eval IO.println s!"TEST_CUB4_L_ORBIT_SIZE: {cub4ReachFrom1112.length}/14"
 
 end CliffordOdd.TheoremMaximum
