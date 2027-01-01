@@ -2678,3 +2678,53 @@ private theorem cub_compressedR_upper_eq {n : Nat} (hn : 4 ≤ n) (b : Fin n) (i
     rw [ite_eq_right hcond', ite_eq_right hcond]
 
 -- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B2 END] ===
+-- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B3 START] ===
+
+private theorem cub_compressedL_top_eq_sl (n : Nat) (hn : 4 ≤ n) :
+    let top : Fin (n + 1) := ⟨n, Nat.lt_succ_self n⟩
+    compressedL (cubicCochainMat (n + 1)) top = compressedL (slTwistCochain (n + 1)) top := by
+  intro top; funext i j
+  rw [sl_compressedL_top_apply (by omega : 1 ≤ n)]
+  dsimp only [compressedL, top, basisCubeIdx, workToCubeIdx]
+  have hsh : 1 <<< n = 2 ^ n := by rw [Nat.shiftLeft_eq, Nat.one_mul]
+  by_cases hcond : ((1 <<< n) ^^^ (j.val + 1)) = i.val + 1
+  · have hcond' : ((2 ^ n) ^^^ (j.val + 1)) = i.val + 1 := by rwa [← hsh]
+    rw [ite_eq_left hcond, ite_eq_left hcond']
+    dsimp only [cubicCochainMat, RankJump.cubicCochain]
+    rw [hsh, cub_two_pow_mod_two (by omega : 1 ≤ n), Nat.zero_mul, Nat.zero_mul]
+    decide
+  · have hcond' : ((2 ^ n) ^^^ (j.val + 1)) ≠ i.val + 1 := by rwa [← hsh]
+    rw [ite_eq_right hcond, ite_eq_right hcond']
+
+private theorem cubicCochainMat_one_sub_one {n : Nat} (hn : 4 ≤ n) :
+    cubicCochainMat (n + 1) ⟨1, by have := cub_sixteen_le_two_pow hn; rw [Nat.pow_succ]; omega⟩
+      ⟨2 ^ n - 1, by have := cub_sixteen_le_two_pow hn; rw [Nat.pow_succ]; omega⟩ = -1 := by
+  dsimp only [cubicCochainMat, RankJump.cubicCochain]
+  have h8 := cub_two_pow_eq_eight_mul (by omega : 3 ≤ n)
+  have hm1 : (2 ^ n - 1) % 2 = 1 := by rw [h8]; omega
+  have hm2 : ((2 ^ n - 1) / 4) % 2 = 1 := by rw [h8]; omega
+  rw [hm1, hm2]; decide
+
+private theorem cubicCochainMat_one_sub_two {n : Nat} (hn : 4 ≤ n) :
+    cubicCochainMat (n + 1) ⟨1, by have := cub_sixteen_le_two_pow hn; rw [Nat.pow_succ]; omega⟩
+      ⟨2 ^ n - 2, by have := cub_sixteen_le_two_pow hn; rw [Nat.pow_succ]; omega⟩ = 1 := by
+  dsimp only [cubicCochainMat, RankJump.cubicCochain]
+  have h8 := cub_two_pow_eq_eight_mul (by omega : 3 ≤ n)
+  have hm1 : (2 ^ n - 2) % 2 = 0 := by rw [h8]; omega
+  rw [hm1]; decide
+
+private theorem cubicCochainMat_one_two_pow {n : Nat} (hn : 4 ≤ n) :
+    cubicCochainMat (n + 1) ⟨1, by have := cub_sixteen_le_two_pow hn; rw [Nat.pow_succ]; omega⟩
+      ⟨2 ^ n, two_pow_lt_two_pow_succ n⟩ = 1 := by
+  dsimp only [cubicCochainMat, RankJump.cubicCochain]
+  rw [cub_two_pow_mod_two (by omega : 1 ≤ n)]; decide
+
+private theorem cubicCochainMat_one_two_pow_add_one {n : Nat} (hn : 4 ≤ n) :
+    cubicCochainMat (n + 1) ⟨1, by have := cub_sixteen_le_two_pow hn; rw [Nat.pow_succ]; omega⟩
+      ⟨2 ^ n + 1, by have := cub_sixteen_le_two_pow hn; rw [Nat.pow_succ]; omega⟩ = 1 := by
+  dsimp only [cubicCochainMat, RankJump.cubicCochain]
+  have h8 := cub_two_pow_eq_eight_mul (by omega : 3 ≤ n)
+  have hm2 : ((2 ^ n + 1) / 4) % 2 = 0 := by rw [h8]; omega
+  rw [hm2]; decide
+
+-- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B3 END] ===
