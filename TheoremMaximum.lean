@@ -2484,3 +2484,64 @@ private theorem cub4_skew_5_12 :
 
 -- === [THEOREM-MAXIMUM BLOCK 14-CUBIC-BASE4-A2-3 END] ===
 
+-- === [THEOREM-MAXIMUM BLOCK 14-CUBIC-BASE4-A2-4 START] ===
+
+private theorem cub4_E_1_13 :
+    DyadicLieSpan (CompressedGen (cubicCochainMat 4)) (elemE (w4 1) (w4 13)) :=
+  cub4_attach_fwd ⟨3, by decide⟩ ⟨9, by decide⟩ ⟨12, by decide⟩ ⟨13, by decide⟩ ⟨1, by decide⟩
+    1 (Or.inl rfl) (by decide) cub4_E_9_12 cub4_E_12_13
+
+private theorem cub4_E_13_1 :
+    DyadicLieSpan (CompressedGen (cubicCochainMat 4)) (elemE (w4 13) (w4 1)) :=
+  cub4_attach_rev ⟨3, by decide⟩ ⟨9, by decide⟩ ⟨12, by decide⟩ ⟨13, by decide⟩ ⟨1, by decide⟩
+    (-1) (Or.inr rfl) (by decide) cub4_E_13_12 cub4_E_12_9
+
+private theorem cub4_skew_1_13 :
+    DyadicSkewReach (CompressedGen (cubicCochainMat 4)) (w4 1) (w4 13) :=
+  cub4_skew_of_E_pair (u := ⟨1, by decide⟩) (v := ⟨13, by decide⟩) cub4_E_1_13 cub4_E_13_1
+
+private theorem cub4_skew_6_13 :
+    DyadicSkewReach (CompressedGen (cubicCochainMat 4)) (w4 6) (w4 13) :=
+  cub4_skew_of_E_pair (u := ⟨6, by decide⟩) (v := ⟨13, by decide⟩)
+    (cub4_attach_fwd ⟨0, by decide⟩ ⟨5, by decide⟩ ⟨12, by decide⟩ ⟨13, by decide⟩ ⟨6, by decide⟩
+      1 (Or.inl rfl) (by decide) cub4_E_5_12 cub4_E_12_13)
+    (cub4_attach_rev ⟨0, by decide⟩ ⟨5, by decide⟩ ⟨12, by decide⟩ ⟨13, by decide⟩ ⟨6, by decide⟩
+      1 (Or.inl rfl) (by decide) cub4_E_13_12 cub4_E_12_5)
+
+private theorem cub4_E_10_13 :
+    DyadicLieSpan (CompressedGen (cubicCochainMat 4)) (elemE (w4 10) (w4 13)) :=
+  cub4_attach_fwd ⟨0, by decide⟩ ⟨9, by decide⟩ ⟨12, by decide⟩ ⟨13, by decide⟩ ⟨10, by decide⟩
+    1 (Or.inl rfl) (by decide) cub4_E_9_12 cub4_E_12_13
+
+private theorem cub4_E_13_10 :
+    DyadicLieSpan (CompressedGen (cubicCochainMat 4)) (elemE (w4 13) (w4 10)) :=
+  cub4_attach_rev ⟨0, by decide⟩ ⟨9, by decide⟩ ⟨12, by decide⟩ ⟨13, by decide⟩ ⟨10, by decide⟩
+    (-1) (Or.inr rfl) (by decide) cub4_E_13_12 cub4_E_12_9
+
+private theorem cub4_skew_10_13 :
+    DyadicSkewReach (CompressedGen (cubicCochainMat 4)) (w4 10) (w4 13) :=
+  cub4_skew_of_E_pair (u := ⟨10, by decide⟩) (v := ⟨13, by decide⟩) cub4_E_10_13 cub4_E_13_10
+
+private theorem cub4_skew_2_12 :
+    DyadicSkewReach (CompressedGen (cubicCochainMat 4)) (w4 2) (w4 12) :=
+  cub4_skew_of_E_pair (u := ⟨2, by decide⟩) (v := ⟨12, by decide⟩)
+    (cub4_attach_fwd ⟨3, by decide⟩ ⟨10, by decide⟩ ⟨13, by decide⟩ ⟨12, by decide⟩ ⟨2, by decide⟩
+      1 (Or.inl rfl) (by decide) cub4_E_10_13 cub4_E_13_12)
+    (cub4_attach_rev ⟨3, by decide⟩ ⟨10, by decide⟩ ⟨13, by decide⟩ ⟨12, by decide⟩ ⟨2, by decide⟩
+      (-1) (Or.inr rfl) (by decide) cub4_E_12_13 cub4_E_13_10)
+
+private theorem cub4_skew_0_12 :
+    DyadicSkewReach (CompressedGen (cubicCochainMat 4)) (w4 0) (w4 12) :=
+  cub4_skew_of_E_pair (u := ⟨0, by decide⟩) (v := ⟨12, by decide⟩)
+    (cub4_attach_fwd ⟨3, by decide⟩ ⟨8, by decide⟩ ⟨13, by decide⟩ ⟨12, by decide⟩ ⟨0, by decide⟩
+      1 (Or.inl rfl) (by decide)
+      (cub4_attach_fwd ⟨2, by decide⟩ ⟨12, by decide⟩ ⟨11, by decide⟩ ⟨13, by decide⟩ ⟨8, by decide⟩
+        1 (Or.inl rfl) (by decide) cub4_E_12_11 cub4_E_11_13)
+      cub4_E_13_12)
+    (cub4_attach_rev ⟨3, by decide⟩ ⟨8, by decide⟩ ⟨13, by decide⟩ ⟨12, by decide⟩ ⟨0, by decide⟩
+      (-1) (Or.inr rfl) (by decide)
+      cub4_E_12_13
+      (cub4_attach_rev ⟨2, by decide⟩ ⟨12, by decide⟩ ⟨11, by decide⟩ ⟨13, by decide⟩ ⟨8, by decide⟩
+        (-1) (Or.inr rfl) (by decide) cub4_E_13_11 cub4_E_11_12))
+
+-- === [THEOREM-MAXIMUM BLOCK 14-CUBIC-BASE4-A2-4 END] ===
