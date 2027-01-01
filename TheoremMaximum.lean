@@ -2446,7 +2446,7 @@ private theorem cub4_E_12_9 :
 
 private theorem cub4_skew_9_12 :
     DyadicSkewReach (CompressedGen (cubicCochainMat 4)) (w4 9) (w4 12) :=
-  cub4_skew_of_E_pair cub4_E_9_12 cub4_E_12_9
+    cub4_skew_of_E_pair (u := ⟨9, by decide⟩) (v := ⟨12, by decide⟩) cub4_E_9_12 cub4_E_12_9
 
 -- === [THEOREM-MAXIMUM BLOCK 14-CUBIC-BASE4-A2-2 END] ===
 
