@@ -2729,3 +2729,40 @@ private theorem cubicCochainMat_one_two_pow_add_one {n : Nat} (hn : 4 ≤ n) :
   rw [hm2, Nat.mul_zero]; rfl
 
 -- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B3 END] ===
+-- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B4 START] ===
+
+private def cubDefU5 (n : Nat) (hn : 4 ≤ n) : WorkIdx n :=
+  ⟨5, by have := cub_sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+
+private def cubDefV2 (n : Nat) (hn : 4 ≤ n) : WorkIdx n :=
+  ⟨2, by have := cub_sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+
+private theorem cubDefU5_ne_V2 (n : Nat) (hn : 4 ≤ n) : cubDefU5 n hn ≠ cubDefV2 n hn := by
+  intro h; have hv := congrArg Fin.val h; dsimp only [cubDefU5, cubDefV2] at hv; omega
+
+private def cubSym52Raw (n : Nat) (hn : 4 ≤ n) : Mat (workDim n) :=
+  let L0 := compressedL (cubicCochainMat n) ⟨0, by omega⟩
+  let R0 := compressedR (cubicCochainMat n) ⟨0, by omega⟩
+  let R2 := compressedR (cubicCochainMat n) ⟨2, by omega⟩
+  matComm R0 (matComm L0 R2)
+
+private theorem cubSym52Raw_in_span (n : Nat) (hn : 4 ≤ n) :
+    DyadicLieSpan (CompressedGen (cubicCochainMat n)) (cubSym52Raw n hn) :=
+  DyadicLieSpan.comm (DyadicLieSpan.of_gen (CompressedGen.right ⟨0, by omega⟩))
+    (DyadicLieSpan.comm (DyadicLieSpan.of_gen (CompressedGen.left ⟨0, by omega⟩))
+                        (DyadicLieSpan.of_gen (CompressedGen.right ⟨2, by omega⟩)))
+
+private theorem cub_mod8_eq (z : Nat) :
+    z % 2 = (z &&& 7) % 2 ∧ (z / 4) % 2 = ((z &&& 7) / 4) % 2 := by
+  have h7 : z &&& 7 = z % 8 := by
+    have h1 : (7 : Nat) = 2 ^ 3 - 1 := rfl
+    rw [h1, Nat.and_two_pow_sub_one_eq_mod]; rfl
+  rw [h7]; omega
+
+private theorem cubicCochainMat_mod8 {n : Nat} (x y : CubeIdx n) :
+    cubicCochainMat n x y =
+      if ((x.val &&& 7) % 2) * ((y.val &&& 7) % 2) * (((y.val &&& 7) / 4) % 2) = 1 then -1 else 1 := by
+  dsimp only [cubicCochainMat, RankJump.cubicCochain]
+  rw [(cub_mod8_eq x.val).1, (cub_mod8_eq y.val).1, (cub_mod8_eq y.val).2]
+
+-- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B4 END] ===
