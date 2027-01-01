@@ -2316,5 +2316,61 @@ private def scanCub4Pairs : List String :=
 #eval IO.println s!"TEST_CUB4_STEP3_READY_TRANSITIONS: {scanCub4Pairs}"
 #print axioms theorem_maximum_slTwist_complete_all_n_ge_4
 
-end CliffordOdd.TheoremMaximum
+-- === [THEOREM-MAXIMUM BLOCK 14-CUBIC-BASE4-A1 START] ===
+
+private theorem cub4_E_trans {u v w : Fin 14} (huw : u ≠ w)
+    (h1 : DyadicLieSpan (CompressedGen (cubicCochainMat 4)) (elemE (w4 u.val u.isLt) (w4 v.val v.isLt)))
+    (h2 : DyadicLieSpan (CompressedGen (cubicCochainMat 4)) (elemE (w4 v.val v.isLt) (w4 w.val w.isLt))) :
+    DyadicLieSpan (CompressedGen (cubicCochainMat 4)) (elemE (w4 u.val u.isLt) (w4 w.val w.isLt)) := by
+  have hc := DyadicLieSpan.comm h1 h2
+  have hm : matComm (elemE (w4 u.val u.isLt) (w4 v.val v.isLt))
+      (elemE (w4 v.val v.isLt) (w4 w.val w.isLt)) =
+      elemE (w4 u.val u.isLt) (w4 w.val w.isLt) := by
+    dsimp only [matComm]
+    rw [matMul_elemE_eq (w4 u.val u.isLt) (w4 v.val v.isLt) (w4 w.val w.isLt),
+        matMul_elemE_ne (w4 v.val v.isLt) (w4 w.val w.isLt) (w4 u.val u.isLt) (w4 v.val v.isLt) huw.symm]
+    funext i j; dsimp only [matSub]; omega
+  rwa [hm] at hc
+
+private theorem cub4_E_11_13 :
+    DyadicLieSpan (CompressedGen (cubicCochainMat 4)) (elemE (w4 11) (w4 13)) :=
+  cub4_E_trans (u := ⟨11, by decide⟩) (v := ⟨12, by decide⟩) (w := ⟨13, by decide⟩)
+    (by decide) cub4_E_11_12 cub4_E_12_13
+
+private theorem cub4_E_13_11 :
+    DyadicLieSpan (CompressedGen (cubicCochainMat 4)) (elemE (w4 13) (w4 11)) :=
+  cub4_E_trans (u := ⟨13, by decide⟩) (v := ⟨12, by decide⟩) (w := ⟨11, by decide⟩)
+    (by decide) cub4_E_13_12 cub4_E_12_11
+
+private theorem cub4_attach_fwd (a : Fin 4) (u v w u' : Fin 14) (sgn : Int)
+    (hsgn : sgn = 1 ∨ sgn = -1)
+    (h14 : ∀ (i j : Fin 14),
+      matComm (matComm (cubL4 a) (elemE u v)) (elemE v w) i j = matSmul sgn (elemE u' w) i j)
+    (huv : DyadicLieSpan (CompressedGen (cubicCochainMat 4)) (elemE (w4 u.val u.isLt) (w4 v.val v.isLt)))
+    (hvw : DyadicLieSpan (CompressedGen (cubicCochainMat 4)) (elemE (w4 v.val v.isLt) (w4 w.val w.isLt))) :
+    DyadicLieSpan (CompressedGen (cubicCochainMat 4)) (elemE (w4 u'.val u'.isLt) (w4 w.val w.isLt)) := by
+  have hc := DyadicLieSpan.comm (DyadicLieSpan.comm (cubL4_span a) huv) hvw
+  have hm : matComm (matComm (compressedL (cubicCochainMat 4) a)
+      (elemE (w4 u.val u.isLt) (w4 v.val v.isLt)))
+      (elemE (w4 v.val v.isLt) (w4 w.val w.isLt)) =
+      matSmul sgn (elemE (w4 u'.val u'.isLt) (w4 w.val w.isLt)) := by
+    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, matSmul, elemE, w4, cubL4,
+      compressedL, basisCubeIdx, workToCubeIdx, cubicCochainMat, RankJump.cubicCochain] at hij ⊢
+    exact hij
+  rw [hm] at hc
+  rcases hsgn with rfl | rfl
+  · have hid : matSmul 1 (elemE (w4 u'.val u'.isLt) (w4 w.val w.isLt)) =
+        elemE (w4 u'.val u'.isLt) (w4 w.val w.isLt) := by
+      funext i j; dsimp only [matSmul]; exact Int.one_mul _
+    rwa [hid] at hc
+  · have hneg := DyadicLieSpan.smul (-1) hc
+    have hid : matSmul (-1) (matSmul (-1) (elemE (w4 u'.val u'.isLt) (w4 w.val w.isLt))) =
+        elemE (w4 u'.val u'.isLt) (w4 w.val w.isLt) := by
+      funext i j; dsimp only [matSmul]
+      rw [← Int.mul_assoc]; change (1 : Int) * _ = _; exact Int.one_mul _
+    rwa [hid] at hneg
+
+-- === [THEOREM-MAXIMUM BLOCK 14-CUBIC-BASE4-A1 END] ===
+
 
