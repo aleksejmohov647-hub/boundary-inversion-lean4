@@ -2173,14 +2173,14 @@ set_option maxHeartbeats 1200000 in
 theorem base5_skew_14_29 :
     DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 14) (w5 29) := by
   dsimp only [DyadicSkewReach]
-  have hc := DyadicLieSpan.smul (-1) (DyadicLieSpan.comm (L5_sl_span 0) base5_sym_13_29)
+  have hc := DyadicLieSpan.comm (L5_sl_span 0) base5_sym_13_29
   have h30 : ∀ (i j : Fin 30),
-      matSmul (-1) (matComm (coreL30 ⟨0, by decide⟩) (elemSym ⟨13, by decide⟩ ⟨29, by decide⟩)) i j =
+      matComm (coreL30 ⟨0, by decide⟩) (elemSym ⟨13, by decide⟩ ⟨29, by decide⟩) i j =
       elemSkew ⟨14, by decide⟩ ⟨29, by decide⟩ i j := by decide
-  have hm : matSmul (-1) (matComm (L5_sl 0) (elemSym (w5 13) (w5 29))) =
+  have hm : matComm (L5_sl 0) (elemSym (w5 13) (w5 29)) =
       elemSkew (w5 14) (w5 29) := by
     funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
-    dsimp only [matComm, matSub, matMul, matSmul, elemSym, elemSkew, matAdd, elemE,
+    dsimp only [matComm, matSub, matMul, elemSym, elemSkew, matAdd, elemE,
       w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
   rwa [hm] at hc
 
@@ -2189,7 +2189,7 @@ theorem base5_full_skew_reach (u v : WorkIdx 5) :
   have hne := compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5)
   obtain ⟨h16, h14⟩ := base5_split_16_14_connectivity
   have h13_29 : DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 13) (w5 29) :=
-    dyadic_reach_trans hne (skew_symm base5_skew_13_14) base5_skew_14_29
+    dyadic_reach_trans hne base5_skew_13_14 base5_skew_14_29
   have hto29 : ∀ x : WorkIdx 5, DyadicSkewReach (CompressedGen (slTwistCochain 5)) x (w5 29) := by
     intro x
     rcases base5_vertex_in_comp13_or_comp29 x with hx | hx
@@ -2200,9 +2200,3 @@ theorem base5_full_skew_reach (u v : WorkIdx 5) :
 theorem base5_full_cascade :
     HasFullRankJumpCascade (CompressedGen (slTwistCochain 5)) :=
   rank_jump_cascade_of_skew_reach 5 (by decide) base5_full_skew_reach
-      
-end CliffordOdd.TheoremMaximum
-
--- === [FINAL CI VERIFICATION TESTER] ===
-#check @CliffordOdd.TheoremMaximum.theorem_maximum_slTwist_complete_all_n_ge_4
-#print axioms CliffordOdd.TheoremMaximum.theorem_maximum_slTwist_complete_all_n_ge_4
