@@ -1863,16 +1863,30 @@ theorem slTwist_comm_L0_R2_entry_ji (n : Nat) (hn : 4 ≤ n) :
     Fin.ext (by decide : (2 ^ 0 ^^^ (2 + 1)) ^^^ 2 ^ 2 = 5 + 1)
   have hR := sl13_inWorkMask_of_val
     (show (RankJump.xorIdx (RankJump.embedWork (sl13Work2 n hn)) (RankJump.genIdx (RankJump.axis2 hn))).val = 7 by
-      decide) (by decide) (by omega)
+      dsimp only [RankJump.xorIdx, RankJump.embedWork, RankJump.genIdx, RankJump.axis2, sl13Work2]; decide)
+    (by decide) (by omega)
   have hL := sl13_inWorkMask_of_val
     (show (RankJump.xorIdx (RankJump.genIdx (RankJump.axis0 hn)) (RankJump.embedWork (sl13Work2 n hn))).val = 2 by
-      decide) (by decide) (by omega)
+      dsimp only [RankJump.xorIdx, RankJump.genIdx, RankJump.embedWork, RankJump.axis0, sl13Work2]; decide)
+    (by decide) (by omega)
   rw [ite_eq_left hc, ite_eq_left hR, ite_eq_left hL]
   dsimp only [slTwistSignCochain]
-  rw [sl13_eval_of_vals hn (by decide) (by decide) (by decide : 1 < 16) (by decide : 7 < 16),
-      sl13_eval_of_vals hn (by decide) (by decide) (by decide : 3 < 16) (by decide : 4 < 16),
-      sl13_eval_of_vals hn (by decide) (by decide) (by decide : 2 < 16) (by decide : 4 < 16),
-      sl13_eval_of_vals hn (by decide) (by decide) (by decide : 1 < 16) (by decide : 3 < 16)]
+  rw [sl13_eval_of_vals hn
+        (by dsimp only [RankJump.genIdx, RankJump.axis0]; decide)
+        (by dsimp only [RankJump.xorIdx, RankJump.embedWork, RankJump.genIdx, RankJump.axis2, sl13Work2]; decide)
+        (by decide : 1 < 16) (by decide : 7 < 16),
+      sl13_eval_of_vals hn
+        (by dsimp only [RankJump.embedWork, sl13Work2]; decide)
+        (by dsimp only [RankJump.genIdx, RankJump.axis2]; decide)
+        (by decide : 3 < 16) (by decide : 4 < 16),
+      sl13_eval_of_vals hn
+        (by dsimp only [RankJump.xorIdx, RankJump.genIdx, RankJump.embedWork, RankJump.axis0, sl13Work2]; decide)
+        (by dsimp only [RankJump.genIdx, RankJump.axis2]; decide)
+        (by decide : 2 < 16) (by decide : 4 < 16),
+      sl13_eval_of_vals hn
+        (by dsimp only [RankJump.genIdx, RankJump.axis0]; decide)
+        (by dsimp only [RankJump.embedWork, sl13Work2]; decide)
+        (by decide : 1 < 16) (by decide : 3 < 16)]
   decide
 
 theorem slTwist_comm_L0_R2_entry_ij (n : Nat) (hn : 4 ≤ n) :
@@ -1888,16 +1902,30 @@ theorem slTwist_comm_L0_R2_entry_ij (n : Nat) (hn : 4 ≤ n) :
     Fin.ext (by decide : (2 ^ 0 ^^^ (5 + 1)) ^^^ 2 ^ 2 = 2 + 1)
   have hR := sl13_inWorkMask_of_val
     (show (RankJump.xorIdx (RankJump.embedWork (sl13Work5 n hn)) (RankJump.genIdx (RankJump.axis2 hn))).val = 2 by
-      decide) (by decide) (by omega)
+      dsimp only [RankJump.xorIdx, RankJump.embedWork, RankJump.genIdx, RankJump.axis2, sl13Work5]; decide)
+    (by decide) (by omega)
   have hL := sl13_inWorkMask_of_val
     (show (RankJump.xorIdx (RankJump.genIdx (RankJump.axis0 hn)) (RankJump.embedWork (sl13Work5 n hn))).val = 7 by
-      decide) (by decide) (by omega)
+      dsimp only [RankJump.xorIdx, RankJump.genIdx, RankJump.embedWork, RankJump.axis0, sl13Work5]; decide)
+    (by decide) (by omega)
   rw [ite_eq_left hc, ite_eq_left hR, ite_eq_left hL]
   dsimp only [slTwistSignCochain]
-  rw [sl13_eval_of_vals hn (by decide) (by decide) (by decide : 1 < 16) (by decide : 2 < 16),
-      sl13_eval_of_vals hn (by decide) (by decide) (by decide : 6 < 16) (by decide : 4 < 16),
-      sl13_eval_of_vals hn (by decide) (by decide) (by decide : 7 < 16) (by decide : 4 < 16),
-      sl13_eval_of_vals hn (by decide) (by decide) (by decide : 1 < 16) (by decide : 6 < 16)]
+  rw [sl13_eval_of_vals hn
+        (by dsimp only [RankJump.genIdx, RankJump.axis0]; decide)
+        (by dsimp only [RankJump.xorIdx, RankJump.embedWork, RankJump.genIdx, RankJump.axis2, sl13Work5]; decide)
+        (by decide : 1 < 16) (by decide : 2 < 16),
+      sl13_eval_of_vals hn
+        (by dsimp only [RankJump.embedWork, sl13Work5]; decide)
+        (by dsimp only [RankJump.genIdx, RankJump.axis2]; decide)
+        (by decide : 6 < 16) (by decide : 4 < 16),
+      sl13_eval_of_vals hn
+        (by dsimp only [RankJump.xorIdx, RankJump.genIdx, RankJump.embedWork, RankJump.axis0, sl13Work5]; decide)
+        (by dsimp only [RankJump.genIdx, RankJump.axis2]; decide)
+        (by decide : 7 < 16) (by decide : 4 < 16),
+      sl13_eval_of_vals hn
+        (by dsimp only [RankJump.genIdx, RankJump.axis0]; decide)
+        (by dsimp only [RankJump.embedWork, sl13Work5]; decide)
+        (by decide : 1 < 16) (by decide : 6 < 16)]
   decide
 
 private theorem sl13_pm_four_prod_twice_ne_neg {a b c d : Int}
@@ -1922,8 +1950,8 @@ theorem slTwist_escapes_so_for_all_n_ge_4 (n : Nat) (hn : 4 ≤ n)
   exact sl13_pm_four_prod_twice_ne_neg
     (hs.1 (RankJump.genIdx (RankJump.axis0 hn)))
     (hs.1 (RankJump.genIdx (RankJump.axis2 hn)))
-    (hs.1 (RankJump.embedWork (sl13Work2 n hn)))
-    (hs.1 (RankJump.embedWork (sl13Work5 n hn))) hsym
+    (hs.1 (RankJump.embedWork (sl13Work5 n hn)))
+    (hs.1 (RankJump.embedWork (sl13Work2 n hn))) hsym
 
 end CliffordOdd.TheoremMaximum
 
