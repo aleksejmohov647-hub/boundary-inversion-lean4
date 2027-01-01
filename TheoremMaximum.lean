@@ -2372,5 +2372,48 @@ private theorem cub4_attach_fwd (a : Fin 4) (u v w u' : Fin 14) (sgn : Int)
     rwa [hid] at hneg
 
 -- === [THEOREM-MAXIMUM BLOCK 14-CUBIC-BASE4-A1 END] ===
+-- === [THEOREM-MAXIMUM BLOCK 14-CUBIC-BASE4-A2-1 START] ===
+
+private theorem cub4_attach_rev (a : Fin 4) (u v w u' : Fin 14) (sgn : Int)
+    (hsgn : sgn = 1 ∨ sgn = -1)
+    (h14 : ∀ (i j : Fin 14),
+      matComm (elemE w v) (matComm (cubL4 a) (elemE v u)) i j = matSmul sgn (elemE w u') i j)
+    (hwv : DyadicLieSpan (CompressedGen (cubicCochainMat 4)) (elemE (w4 w.val w.isLt) (w4 v.val v.isLt)))
+    (hvu : DyadicLieSpan (CompressedGen (cubicCochainMat 4)) (elemE (w4 v.val v.isLt) (w4 u.val u.isLt))) :
+    DyadicLieSpan (CompressedGen (cubicCochainMat 4)) (elemE (w4 w.val w.isLt) (w4 u'.val u'.isLt)) := by
+  have hc := DyadicLieSpan.comm hwv (DyadicLieSpan.comm (cubL4_span a) hvu)
+  have hm : matComm (elemE (w4 w.val w.isLt) (w4 v.val v.isLt))
+      (matComm (compressedL (cubicCochainMat 4) a)
+        (elemE (w4 v.val v.isLt) (w4 u.val u.isLt))) =
+      matSmul sgn (elemE (w4 w.val w.isLt) (w4 u'.val u'.isLt)) := by
+    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, matSmul, elemE, w4, cubL4,
+      compressedL, basisCubeIdx, workToCubeIdx, cubicCochainMat, RankJump.cubicCochain] at hij ⊢
+    exact hij
+  rw [hm] at hc
+  rcases hsgn with rfl | rfl
+  · have hid : matSmul 1 (elemE (w4 w.val w.isLt) (w4 u'.val u'.isLt)) =
+        elemE (w4 w.val w.isLt) (w4 u'.val u'.isLt) := by
+      funext i j; dsimp only [matSmul]; exact Int.one_mul _
+    rwa [hid] at hc
+  · have hneg := DyadicLieSpan.smul (-1) hc
+    have hid : matSmul (-1) (matSmul (-1) (elemE (w4 w.val w.isLt) (w4 u'.val u'.isLt))) =
+        elemE (w4 w.val w.isLt) (w4 u'.val u'.isLt) := by
+      funext i j; dsimp only [matSmul]
+      rw [← Int.mul_assoc]; change (1 : Int) * _ = _; exact Int.one_mul _
+    rwa [hid] at hneg
+
+private theorem cub4_skew_of_E_pair {u v : Fin 14}
+    (huv : DyadicLieSpan (CompressedGen (cubicCochainMat 4)) (elemE (w4 u.val u.isLt) (w4 v.val v.isLt)))
+    (hvu : DyadicLieSpan (CompressedGen (cubicCochainMat 4)) (elemE (w4 v.val v.isLt) (w4 u.val u.isLt))) :
+    DyadicSkewReach (CompressedGen (cubicCochainMat 4)) (w4 u.val u.isLt) (w4 v.val v.isLt) := by
+  have hsub := DyadicLieSpan.add huv (DyadicLieSpan.smul (-1) hvu)
+  have heq : matAdd (elemE (w4 u.val u.isLt) (w4 v.val v.isLt))
+      (matSmul (-1) (elemE (w4 v.val v.isLt) (w4 u.val u.isLt))) =
+      elemSkew (w4 u.val u.isLt) (w4 v.val v.isLt) := by
+    funext i j; dsimp only [matAdd, matSmul, elemSkew, matSub]; omega
+  dsimp only [DyadicSkewReach]; rwa [heq] at hsub
+
+-- === [THEOREM-MAXIMUM BLOCK 14-CUBIC-BASE4-A2-1 END] ===
 
 
