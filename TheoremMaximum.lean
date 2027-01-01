@@ -2167,58 +2167,46 @@ private theorem cub4_E_11_12 :
 
 -- === [THEOREM-MAXIMUM BLOCK 14-CUBIC-BASE4 END] ===
 
--- === [THEOREM-MAXIMUM BLOCK 14-CUBIC-BASE4-STEP2: Полный sl(2)-блок (11,12) для cubicCochain] ===
+-- === [THEOREM-MAXIMUM BLOCK 14-CUBIC-BASE4-STEP2: Полный sl(2)-блок (11,12) для cubicCochainMat 4] ===
 
-theorem cub4_E_12_11 :
-    DyadicLieSpan (CompressedGen (RankJump.cubicCochain 4)) (elemE (w4 12) (w4 11)) := by
-  have hL0 : DyadicLieSpan (CompressedGen (RankJump.cubicCochain 4)) (cubL4 ⟨0, by decide⟩) := by
-    apply DyadicLieSpan.of_mem
-    refine ⟨Sum.inl ⟨0, by decide⟩, ?_⟩
-    dsimp only [cubL4]; rfl
-  have hc1 := DyadicLieSpan.comm hL0 cub4_E_11_12
-  have hc2 := DyadicLieSpan.comm hL0 hc1
-  have hm2E : DyadicLieSpan (CompressedGen (RankJump.cubicCochain 4))
+private theorem cub4_E_12_11 :
+    DyadicLieSpan (CompressedGen (cubicCochainMat 4)) (elemE (w4 12) (w4 11)) := by
+  have hc1 := DyadicLieSpan.comm (cubL4_span 0) cub4_E_11_12
+  have hc2 := DyadicLieSpan.comm (cubL4_span 0) hc1
+  have hm2E : DyadicLieSpan (CompressedGen (cubicCochainMat 4))
       (matSmul 2 (matSmul (-1) (elemE (w4 12) (w4 11)))) := by
     have hsum := DyadicLieSpan.add hc2 (DyadicLieSpan.smul 2 cub4_E_11_12)
-    have heq : matAdd (matComm (cubL4 ⟨0, by decide⟩) (matComm (cubL4 ⟨0, by decide⟩)
-        (elemE (w4 11) (w4 12))))
+    have h14 : ∀ (i j : Fin 14),
+        matAdd (matComm (cubL4 0) (matComm (cubL4 0) (elemE ⟨11, by decide⟩ ⟨12, by decide⟩)))
+          (matSmul 2 (elemE ⟨11, by decide⟩ ⟨12, by decide⟩)) i j =
+        matSmul 2 (matSmul (-1) (elemE ⟨12, by decide⟩ ⟨11, by decide⟩)) i j := by
+      decide
+    have hm : matAdd (matComm (compressedL (cubicCochainMat 4) 0)
+          (matComm (compressedL (cubicCochainMat 4) 0) (elemE (w4 11) (w4 12))))
         (matSmul 2 (elemE (w4 11) (w4 12))) =
         matSmul 2 (matSmul (-1) (elemE (w4 12) (w4 11))) := by
-      funext i j; revert i j; decide
-    rwa [heq] at hsum
+      funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+      dsimp only [matAdd, matComm, matSub, matMul, matSmul, elemE, w4, cubL4,
+        compressedL, basisCubeIdx, workToCubeIdx, cubicCochainMat, RankJump.cubicCochain] at hij ⊢
+      exact hij
+    rwa [hm] at hsum
   have hneg := DyadicLieSpan.div2 hm2E
   have hflip := DyadicLieSpan.smul (-1) hneg
   have hid : matSmul (-1) (matSmul (-1) (elemE (w4 12) (w4 11))) = elemE (w4 12) (w4 11) := by
     funext i j; dsimp only [matSmul]; omega
   rwa [hid] at hflip
 
-theorem cub4_skew_11_12 :
-    DyadicSkewReach (CompressedGen (RankJump.cubicCochain 4)) (w4 11) (w4 12) := by
+private theorem cub4_skew_11_12 :
+    DyadicSkewReach (CompressedGen (cubicCochainMat 4)) (w4 11) (w4 12) := by
   have hsub := DyadicLieSpan.add cub4_E_11_12 (DyadicLieSpan.smul (-1) cub4_E_12_11)
   have heq : matAdd (elemE (w4 11) (w4 12)) (matSmul (-1) (elemE (w4 12) (w4 11))) =
       elemSkew (w4 11) (w4 12) := by
     funext i j; dsimp only [matAdd, matSmul, elemSkew, matSub]; omega
   dsimp only [DyadicSkewReach]; rwa [heq] at hsub
 
-theorem cub4_sym_11_12 :
-    DyadicLieSpan (CompressedGen (RankJump.cubicCochain 4)) (elemSym (w4 11) (w4 12)) := by
+private theorem cub4_sym_11_12 :
+    DyadicLieSpan (CompressedGen (cubicCochainMat 4)) (elemSym (w4 11) (w4 12)) := by
   dsimp only [elemSym]
   exact DyadicLieSpan.add cub4_E_11_12 cub4_E_12_11
-
--- Диагностический тестер для STEP3: выводит чистые переходы [L a, E_{u,v}] = ±E_{u',v} и [E_{u,v}, L a] = ±E_{u,v'}
-private def scanCleanShifts4 : List String :=
-  (List.finRange 4).flatMap fun a =>
-    let M := cubL4 a
-    let leftShifts := (List.finRange 14).filterMap fun u =>
-      if u.val != 11 && u.val != 12 && M u ⟨11, by decide⟩ != 0 && M ⟨12, by decide⟩ ⟨11, by decide⟩ == 0 then
-        some s!"L{a.val}:(11->{u.val},sgn={M u ⟨11, by decide⟩})"
-      else none
-    let rightShifts := (List.finRange 14).filterMap fun v =>
-      if v.val != 11 && v.val != 12 && M ⟨12, by decide⟩ v != 0 && M ⟨12, by decide⟩ ⟨11, by decide⟩ == 0 then
-        some s!"R_side_L{a.val}:(12->{v.val},sgn={M ⟨12, by decide⟩ v})"
-      else none
-    leftShifts ++ rightShifts
-
-#eval IO.println s!"TEST_CUB4_CLEAN_SHIFTS_FROM_11_12: {scanCleanShifts4}"
 
 end CliffordOdd.TheoremMaximum
