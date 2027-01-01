@@ -2868,20 +2868,45 @@ private theorem cub_foldl_trunc_seven {m : Nat} (hm : 7 ≤ m) (f : Fin m → In
     Fin.foldl m (fun acc k => acc + f k) 0 =
       f ⟨0, by omega⟩ + f ⟨1, by omega⟩ + f ⟨2, by omega⟩ +
       f ⟨3, by omega⟩ + f ⟨4, by omega⟩ + f ⟨5, by omega⟩ + f ⟨6, by omega⟩ := by
-  induction m generalizing f with
-  | zero => omega
-  | succ d ih =>
-    by_cases hd7 : 7 ≤ d
-    · rw [Fin.foldl_succ_last]; dsimp only [Fin.val_castSucc, Fin.val_last]
-      rw [hz ⟨d, Nat.lt_succ_self d⟩ hd7, Int.add_zero]
-      exact ih hd7 (fun k => f ⟨k.val, Nat.lt_succ_of_lt k.isLt⟩)
-        (fun k hk => hz ⟨k.val, Nat.lt_succ_of_lt k.isLt⟩ hk)
-    · have hdeq : d = 6 := by omega
-      subst hdeq
-      rw [Fin.foldl_succ_last, Fin.foldl_succ_last, Fin.foldl_succ_last,
-          Fin.foldl_succ_last, Fin.foldl_succ_last, Fin.foldl_succ_last, Fin.foldl_succ_last]
-      dsimp only [Fin.val_castSucc, Fin.val_last]
-      change (0 : Int) + _ = _
-      omega
+  let spec : Nat → Int
+    | 0 => 0
+    | 1 => f ⟨0, by omega⟩
+    | 2 => f ⟨0, by omega⟩ + f ⟨1, by omega⟩
+    | 3 => f ⟨0, by omega⟩ + f ⟨1, by omega⟩ + f ⟨2, by omega⟩
+    | 4 => f ⟨0, by omega⟩ + f ⟨1, by omega⟩ + f ⟨2, by omega⟩ + f ⟨3, by omega⟩
+    | 5 => f ⟨0, by omega⟩ + f ⟨1, by omega⟩ + f ⟨2, by omega⟩ + f ⟨3, by omega⟩ + f ⟨4, by omega⟩
+    | 6 => f ⟨0, by omega⟩ + f ⟨1, by omega⟩ + f ⟨2, by omega⟩ + f ⟨3, by omega⟩ + f ⟨4, by omega⟩ + f ⟨5, by omega⟩
+    | _ + 7 => f ⟨0, by omega⟩ + f ⟨1, by omega⟩ + f ⟨2, by omega⟩ + f ⟨3, by omega⟩ + f ⟨4, by omega⟩ + f ⟨5, by omega⟩ + f ⟨6, by omega⟩
+  have gen : ∀ (lim : Nat) (hl : lim ≤ m),
+      Fin.foldl lim (fun acc (k : Fin lim) => acc + f ⟨k.val, Nat.lt_of_lt_of_le k.isLt hl⟩) 0 = spec lim := by
+    intro lim; induction lim with
+    | zero => intro _; rfl
+    | succ d ih =>
+      intro hl; rw [Fin.foldl_succ_last]; dsimp only [Fin.val_castSucc, Fin.val_last]
+      rw [ih (Nat.le_of_succ_le hl)]
+      cases d with
+      | zero => exact Int.zero_add _
+      | succ d1 =>
+        cases d1 with
+        | zero => rfl
+        | succ d2 =>
+          cases d2 with
+          | zero => rfl
+          | succ d3 =>
+            cases d3 with
+            | zero => rfl
+            | succ d4 =>
+              cases d4 with
+              | zero => rfl
+              | succ d5 =>
+                cases d5 with
+                | zero => rfl
+                | succ d6 =>
+                  cases d6 with
+                  | zero => rfl
+                  | succ d7 =>
+                    rw [hz ⟨d7 + 7, hl⟩ (Nat.le_add_left 7 d7), Int.add_zero]
+  have hm7 : m = (m - 7) + 7 := by omega
+  exact (gen m (Nat.le_refl m)).trans (congrArg spec hm7)
 
 -- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B7 END] ===
