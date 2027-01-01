@@ -2167,3 +2167,8 @@ private theorem cub4_E_11_12 :
 
 -- === [THEOREM-MAXIMUM BLOCK 14-CUBIC-BASE4 END] ===
  
+end CliffordOdd.TheoremMaximum
+
+-- === [FINAL CI VERIFICATION TESTER] ===
+#check @CliffordOdd.TheoremMaximum.theorem_maximum_slTwist_complete_all_n_ge_4
+#print axioms CliffordOdd.TheoremMaximum.theorem_maximum_slTwist_complete_all_n_ge_4
