@@ -2209,4 +2209,112 @@ private theorem cub4_sym_11_12 :
   dsimp only [elemSym]
   exact DyadicLieSpan.add cub4_E_11_12 cub4_E_12_11
 
+-- === [THEOREM-MAXIMUM BLOCK 14-CUBIC-BASE4-STEP3: Пробойный мост 12~13 и сканер оставшихся вершин] ===
+
+private theorem cub4_transport_left (a : Fin 4) (u u' v : Fin 14) (sgn : Int)
+    (hsgn : sgn = 1 ∨ sgn = -1)
+    (h14 : ∀ (i j : Fin 14),
+      matComm (cubL4 a) (elemE u v) i j = matSmul sgn (elemE u' v) i j)
+    (hE : DyadicLieSpan (CompressedGen (cubicCochainMat 4)) (elemE (w4 u.val u.isLt) (w4 v.val v.isLt))) :
+    DyadicLieSpan (CompressedGen (cubicCochainMat 4)) (elemE (w4 u'.val u'.isLt) (w4 v.val v.isLt)) := by
+  have hc := DyadicLieSpan.comm (cubL4_span a) hE
+  have hm : matComm (compressedL (cubicCochainMat 4) a)
+      (elemE (w4 u.val u.isLt) (w4 v.val v.isLt)) =
+      matSmul sgn (elemE (w4 u'.val u'.isLt) (w4 v.val v.isLt)) := by
+    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, matSmul, elemE, w4, cubL4,
+      compressedL, basisCubeIdx, workToCubeIdx, cubicCochainMat, RankJump.cubicCochain] at hij ⊢
+    exact hij
+  rw [hm] at hc
+  rcases hsgn with rfl | rfl
+  · have hid : matSmul 1 (elemE (w4 u'.val u'.isLt) (w4 v.val v.isLt)) =
+        elemE (w4 u'.val u'.isLt) (w4 v.val v.isLt) := by
+      funext i j; dsimp only [matSmul]; exact Int.one_mul _
+    rwa [hid] at hc
+  · have hneg := DyadicLieSpan.smul (-1) hc
+    have hid : matSmul (-1) (matSmul (-1) (elemE (w4 u'.val u'.isLt) (w4 v.val v.isLt))) =
+        elemE (w4 u'.val u'.isLt) (w4 v.val v.isLt) := by
+      funext i j; dsimp only [matSmul]
+      rw [← Int.mul_assoc]; change (1 : Int) * _ = _; exact Int.one_mul _
+    rwa [hid] at hneg
+
+private theorem cub4_transport_right (a : Fin 4) (u v v' : Fin 14) (sgn : Int)
+    (hsgn : sgn = 1 ∨ sgn = -1)
+    (h14 : ∀ (i j : Fin 14),
+      matComm (cubL4 a) (elemE u v) i j = matSmul sgn (elemE u v') i j)
+    (hE : DyadicLieSpan (CompressedGen (cubicCochainMat 4)) (elemE (w4 u.val u.isLt) (w4 v.val v.isLt))) :
+    DyadicLieSpan (CompressedGen (cubicCochainMat 4)) (elemE (w4 u.val u.isLt) (w4 v'.val v'.isLt)) := by
+  have hc := DyadicLieSpan.comm (cubL4_span a) hE
+  have hm : matComm (compressedL (cubicCochainMat 4) a)
+      (elemE (w4 u.val u.isLt) (w4 v.val v.isLt)) =
+      matSmul sgn (elemE (w4 u.val u.isLt) (w4 v'.val v'.isLt)) := by
+    funext i j; have hij := h14 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, matSmul, elemE, w4, cubL4,
+      compressedL, basisCubeIdx, workToCubeIdx, cubicCochainMat, RankJump.cubicCochain] at hij ⊢
+    exact hij
+  rw [hm] at hc
+  rcases hsgn with rfl | rfl
+  · have hid : matSmul 1 (elemE (w4 u.val u.isLt) (w4 v'.val v'.isLt)) =
+        elemE (w4 u.val u.isLt) (w4 v'.val v'.isLt) := by
+      funext i j; dsimp only [matSmul]; exact Int.one_mul _
+    rwa [hid] at hc
+  · have hneg := DyadicLieSpan.smul (-1) hc
+    have hid : matSmul (-1) (matSmul (-1) (elemE (w4 u.val u.isLt) (w4 v'.val v'.isLt))) =
+        elemE (w4 u.val u.isLt) (w4 v'.val v'.isLt) := by
+      funext i j; dsimp only [matSmul]
+      rw [← Int.mul_assoc]; change (1 : Int) * _ = _; exact Int.one_mul _
+    rwa [hid] at hneg
+
+private theorem cub4_E_13_12 :
+    DyadicLieSpan (CompressedGen (cubicCochainMat 4)) (elemE (w4 13) (w4 12)) :=
+  cub4_transport_left ⟨1, by decide⟩ ⟨11, by decide⟩ ⟨13, by decide⟩ ⟨12, by decide⟩ 1
+    (Or.inl rfl) (by decide) cub4_E_11_12
+
+private theorem cub4_E_12_13 :
+    DyadicLieSpan (CompressedGen (cubicCochainMat 4)) (elemE (w4 12) (w4 13)) :=
+  cub4_transport_right ⟨1, by decide⟩ ⟨12, by decide⟩ ⟨11, by decide⟩ ⟨13, by decide⟩ (-1)
+    (Or.inr rfl) (by decide) cub4_E_12_11
+
+private theorem cub4_skew_12_13 :
+    DyadicSkewReach (CompressedGen (cubicCochainMat 4)) (w4 12) (w4 13) := by
+  have hsub := DyadicLieSpan.add cub4_E_12_13 (DyadicLieSpan.smul (-1) cub4_E_13_12)
+  have heq : matAdd (elemE (w4 12) (w4 13)) (matSmul (-1) (elemE (w4 13) (w4 12))) =
+      elemSkew (w4 12) (w4 13) := by
+    funext i j; dsimp only [matAdd, matSmul, elemSkew, matSub]; omega
+  dsimp only [DyadicSkewReach]; rwa [heq] at hsub
+
+private def matEq14 (A B : Mat 14) : Bool :=
+  (List.finRange 14).all fun i => (List.finRange 14).all fun j => A i j == B i j
+
+private def scanCub4Pairs : List String :=
+  (List.finRange 4).flatMap fun a =>
+    [("L", cubL4 a), ("R", cubR4 a)].flatMap fun (tag, M) =>
+      [11, 12, 13].flatMap fun u0 =>
+        [11, 12, 13].flatMap fun v0 =>
+          if hu : u0 < 14 then
+            if hv : v0 < 14 then
+              if u0 != v0 then
+                let u : Fin 14 := ⟨u0, hu⟩
+                let v : Fin 14 := ⟨v0, hv⟩
+                let lefts := (List.finRange 14).filterMap fun u' =>
+                  if u' != u && u' != v && matEq14 (matComm M (elemE u v)) (matSmul 1 (elemE u' v)) then
+                    some s!"{tag}{a.val}:E({u0},{v0})->+E({u'.val},{v0})"
+                  else if u' != u && u' != v && matEq14 (matComm M (elemE u v)) (matSmul (-1) (elemE u' v)) then
+                    some s!"{tag}{a.val}:E({u0},{v0})->-E({u'.val},{v0})"
+                  else none
+                let rights := (List.finRange 14).filterMap fun v' =>
+                  if v' != u && v' != v && matEq14 (matComm M (elemE u v)) (matSmul 1 (elemE u v')) then
+                    some s!"{tag}{a.val}:E({u0},{v0})->+E({u0},{v'.val})"
+                  else if v' != u && v' != v && matEq14 (matComm M (elemE u v)) (matSmul (-1) (elemE u v')) then
+                    some s!"{tag}{a.val}:E({u0},{v0})->-E({u0},{v'.val})"
+                  else none
+                lefts ++ rights
+              else []
+            else []
+          else []
+
+#eval IO.println s!"TEST_CUB4_STEP3_READY_TRANSITIONS: {scanCub4Pairs}"
+#print axioms theorem_maximum_slTwist_complete_all_n_ge_4
+
 end CliffordOdd.TheoremMaximum
+
