@@ -2756,7 +2756,7 @@ private theorem cub_mod8_eq (z : Nat) :
     z % 2 = (z &&& 7) % 2 ∧ (z / 4) % 2 = ((z &&& 7) / 4) % 2 := by
   have h7 : z &&& 7 = z % 8 := by
     have h1 : (7 : Nat) = 2 ^ 3 - 1 := rfl
-    rw [h1, Nat.and_two_pow_sub_one_eq_mod]; rfl
+    rw [h1, Nat.and_two_pow_sub_one_eq_mod]
   rw [h7]; omega
 
 private theorem cubicCochainMat_mod8 {n : Nat} (x y : CubeIdx n) :
