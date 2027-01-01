@@ -2167,145 +2167,40 @@ private theorem cub4_E_11_12 :
 
 -- === [THEOREM-MAXIMUM BLOCK 14-CUBIC-BASE4 END] ===
 
--- === [THEOREM-MAXIMUM PART 1/2 + TESTER START] ===
+-- === [THEOREM-MAXIMUM STEP 1: Полный каскад базы n = 5 (30/30)] ===
 
-private theorem sl13_two_pow_ge_16 (n : Nat) (hn : 4 ≤ n) : 16 ≤ 2 ^ n :=
-  Nat.pow_le_pow_right (by decide : 1 ≤ 2) hn
+set_option maxHeartbeats 1200000 in
+theorem base5_skew_14_29 :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 14) (w5 29) := by
+  dsimp only [DyadicSkewReach]
+  have hc := DyadicLieSpan.smul (-1) (DyadicLieSpan.comm (L5_sl_span 0) base5_sym_13_29)
+  have h30 : ∀ (i j : Fin 30),
+      matSmul (-1) (matComm (coreL30 ⟨0, by decide⟩) (elemSym ⟨13, by decide⟩ ⟨29, by decide⟩)) i j =
+      elemSkew ⟨14, by decide⟩ ⟨29, by decide⟩ i j := by decide
+  have hm : matSmul (-1) (matComm (L5_sl 0) (elemSym (w5 13) (w5 29))) =
+      elemSkew (w5 14) (w5 29) := by
+    funext i j; have hij := h30 ⟨i.val, i.isLt⟩ ⟨j.val, j.isLt⟩
+    dsimp only [matComm, matSub, matMul, matSmul, elemSym, elemSkew, matAdd, elemE,
+      w5, L5_sl, coreL30, compressedL, basisCubeIdx, workToCubeIdx] at hij ⊢; exact hij
+  rwa [hm] at hc
 
-private theorem sl13_eval_of_vals {n : Nat} (hn : 4 ≤ n)
-    {x y : Fin (2 ^ n)} {vx vy : Nat}
-    (hx : x.val = vx) (hy : y.val = vy) (hvx : vx < 16) (hvy : vy < 16) :
-    slTwistCochain n x y = slTwistCochain 4 ⟨vx, hvx⟩ ⟨vy, hvy⟩ := by
-  have hx' : x = ⟨vx, Nat.lt_of_lt_of_le hvx (sl13_two_pow_ge_16 n hn)⟩ := Fin.ext hx
-  have hy' : y = ⟨vy, Nat.lt_of_lt_of_le hvy (sl13_two_pow_ge_16 n hn)⟩ := Fin.ext hy
-  rw [hx', hy']
-  dsimp only [slTwistCochain]
-  rfl
+theorem base5_full_skew_reach (u v : WorkIdx 5) :
+    DyadicSkewReach (CompressedGen (slTwistCochain 5)) u v := by
+  have hne := compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5)
+  obtain ⟨h16, h14⟩ := base5_split_16_14_connectivity
+  have h13_29 : DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 13) (w5 29) :=
+    dyadic_reach_trans hne (skew_symm base5_skew_13_14) base5_skew_14_29
+  have hto29 : ∀ x : WorkIdx 5, DyadicSkewReach (CompressedGen (slTwistCochain 5)) x (w5 29) := by
+    intro x
+    rcases base5_vertex_in_comp13_or_comp29 x with hx | hx
+    · exact dyadic_reach_trans hne (h16 x hx) h13_29
+    · exact h14 x hx
+  exact dyadic_reach_trans hne (hto29 u) (skew_symm (hto29 v))
 
-private theorem sl13_c4_1_7 : slTwistCochain 4 ⟨1, by decide⟩ ⟨7, by decide⟩ = 1 := by decide
-private theorem sl13_c4_3_4 : slTwistCochain 4 ⟨3, by decide⟩ ⟨4, by decide⟩ = 1 := by decide
-private theorem sl13_c4_2_4 : slTwistCochain 4 ⟨2, by decide⟩ ⟨4, by decide⟩ = 1 := by decide
-private theorem sl13_c4_1_3 : slTwistCochain 4 ⟨1, by decide⟩ ⟨3, by decide⟩ = -1 := by decide
-private theorem sl13_c4_1_2 : slTwistCochain 4 ⟨1, by decide⟩ ⟨2, by decide⟩ = 1 := by decide
-private theorem sl13_c4_6_4 : slTwistCochain 4 ⟨6, by decide⟩ ⟨4, by decide⟩ = 1 := by decide
-private theorem sl13_c4_7_4 : slTwistCochain 4 ⟨7, by decide⟩ ⟨4, by decide⟩ = 1 := by decide
-private theorem sl13_c4_1_6 : slTwistCochain 4 ⟨1, by decide⟩ ⟨6, by decide⟩ = -1 := by decide
-
-abbrev slTwistSignCochain (n : Nat) : RankJump.SignCochain n :=
-  fun x y => slTwistCochain n x y
-
-private def sl13Work2 (n : Nat) (hn : 4 ≤ n) : RankJump.WorkIdx n :=
-  ⟨2, by have := sl13_two_pow_ge_16 n hn; dsimp only [RankJump.workDim]; omega⟩
-
-private def sl13Work5 (n : Nat) (hn : 4 ≤ n) : RankJump.WorkIdx n :=
-  ⟨5, by have := sl13_two_pow_ge_16 n hn; dsimp only [RankJump.workDim]; omega⟩
-
-private theorem sl13_val_axis0 (n : Nat) (hn : 4 ≤ n) :
-    (RankJump.genIdx (RankJump.axis0 hn)).val = 1 := by
-  dsimp only [RankJump.genIdx, RankJump.axis0]; rfl
-
-private theorem sl13_val_axis2 (n : Nat) (hn : 4 ≤ n) :
-    (RankJump.genIdx (RankJump.axis2 hn)).val = 4 := by
-  dsimp only [RankJump.genIdx, RankJump.axis2]; rfl
-
-private theorem sl13_val_work2 (n : Nat) (hn : 4 ≤ n) :
-    (RankJump.embedWork (sl13Work2 n hn)).val = 3 := by
-  dsimp only [RankJump.embedWork, sl13Work2]; rfl
-
-private theorem sl13_val_work5 (n : Nat) (hn : 4 ≤ n) :
-    (RankJump.embedWork (sl13Work5 n hn)).val = 6 := by
-  dsimp only [RankJump.embedWork, sl13Work5]; rfl
-
-private theorem sl13_val_w2_xor_a2 (n : Nat) (hn : 4 ≤ n) :
-    (RankJump.xorIdx (RankJump.embedWork (sl13Work2 n hn)) (RankJump.genIdx (RankJump.axis2 hn))).val = 7 := by
-  dsimp only [RankJump.xorIdx, RankJump.embedWork, RankJump.genIdx, RankJump.axis2, sl13Work2]; decide
-
-private theorem sl13_val_a0_xor_w2 (n : Nat) (hn : 4 ≤ n) :
-    (RankJump.xorIdx (RankJump.genIdx (RankJump.axis0 hn)) (RankJump.embedWork (sl13Work2 n hn))).val = 2 := by
-  dsimp only [RankJump.xorIdx, RankJump.genIdx, RankJump.embedWork, RankJump.axis0, sl13Work2]; decide
-
-private theorem sl13_val_w5_xor_a2 (n : Nat) (hn : 4 ≤ n) :
-    (RankJump.xorIdx (RankJump.embedWork (sl13Work5 n hn)) (RankJump.genIdx (RankJump.axis2 hn))).val = 2 := by
-  dsimp only [RankJump.xorIdx, RankJump.embedWork, RankJump.genIdx, RankJump.axis2, sl13Work5]; decide
-
-private theorem sl13_val_a0_xor_w5 (n : Nat) (hn : 4 ≤ n) :
-    (RankJump.xorIdx (RankJump.genIdx (RankJump.axis0 hn)) (RankJump.embedWork (sl13Work5 n hn))).val = 7 := by
-  dsimp only [RankJump.xorIdx, RankJump.genIdx, RankJump.embedWork, RankJump.axis0, sl13Work5]; decide
-
-private theorem sl13_inWorkMask_of_val {n : Nat} {x : RankJump.CubeIdx n} {v : Nat}
-    (hv : x.val = v) (hlo : 0 < v) (hhi : v + 1 < 2 ^ n) :
-    RankJump.inWorkMask x = true := by
-  dsimp only [RankJump.inWorkMask]; rw [hv]; exact decide_eq_true ⟨hlo, hhi⟩
-
-theorem slTwist_comm_L0_R2_entry_ji (n : Nat) (hn : 4 ≤ n) :
-    RankJump.matComm
-      (RankJump.compressedL (slTwistSignCochain n) (RankJump.axis0 hn))
-      (RankJump.compressedR (slTwistSignCochain n) (RankJump.axis2 hn))
-      (sl13Work5 n hn) (sl13Work2 n hn) = 2 := by
-  have h16 := sl13_two_pow_ge_16 n hn
-  rw [RankJump.matComm_LR_entry]
-  have hc : RankJump.xorIdx
-      (RankJump.xorIdx (RankJump.genIdx (RankJump.axis0 hn)) (RankJump.embedWork (sl13Work2 n hn)))
-      (RankJump.genIdx (RankJump.axis2 hn)) = RankJump.embedWork (sl13Work5 n hn) :=
-    Fin.ext (by decide : (2 ^ 0 ^^^ (2 + 1)) ^^^ 2 ^ 2 = 5 + 1)
-  have hR := sl13_inWorkMask_of_val (sl13_val_w2_xor_a2 n hn) (by decide) (by omega)
-  have hL := sl13_inWorkMask_of_val (sl13_val_a0_xor_w2 n hn) (by decide) (by omega)
-  rw [ite_eq_left hc, ite_eq_left hR, ite_eq_left hL]
-  dsimp only [slTwistSignCochain]
-  rw [sl13_eval_of_vals hn (sl13_val_axis0 n hn) (sl13_val_w2_xor_a2 n hn) (by decide : 1 < 16) (by decide : 7 < 16),
-      sl13_eval_of_vals hn (sl13_val_work2 n hn) (sl13_val_axis2 n hn) (by decide : 3 < 16) (by decide : 4 < 16),
-      sl13_eval_of_vals hn (sl13_val_a0_xor_w2 n hn) (sl13_val_axis2 n hn) (by decide : 2 < 16) (by decide : 4 < 16),
-      sl13_eval_of_vals hn (sl13_val_axis0 n hn) (sl13_val_work2 n hn) (by decide : 1 < 16) (by decide : 3 < 16),
-      sl13_c4_1_7, sl13_c4_3_4, sl13_c4_2_4, sl13_c4_1_3]
-  decide
-
-theorem slTwist_comm_L0_R2_entry_ij (n : Nat) (hn : 4 ≤ n) :
-    RankJump.matComm
-      (RankJump.compressedL (slTwistSignCochain n) (RankJump.axis0 hn))
-      (RankJump.compressedR (slTwistSignCochain n) (RankJump.axis2 hn))
-      (sl13Work2 n hn) (sl13Work5 n hn) = 2 := by
-  have h16 := sl13_two_pow_ge_16 n hn
-  rw [RankJump.matComm_LR_entry]
-  have hc : RankJump.xorIdx
-      (RankJump.xorIdx (RankJump.genIdx (RankJump.axis0 hn)) (RankJump.embedWork (sl13Work5 n hn)))
-      (RankJump.genIdx (RankJump.axis2 hn)) = RankJump.embedWork (sl13Work2 n hn) :=
-    Fin.ext (by decide : (2 ^ 0 ^^^ (5 + 1)) ^^^ 2 ^ 2 = 2 + 1)
-  have hR := sl13_inWorkMask_of_val (sl13_val_w5_xor_a2 n hn) (by decide) (by omega)
-  have hL := sl13_inWorkMask_of_val (sl13_val_a0_xor_w5 n hn) (by decide) (by omega)
-  rw [ite_eq_left hc, ite_eq_left hR, ite_eq_left hL]
-  dsimp only [slTwistSignCochain]
-  rw [sl13_eval_of_vals hn (sl13_val_axis0 n hn) (sl13_val_w5_xor_a2 n hn) (by decide : 1 < 16) (by decide : 2 < 16),
-      sl13_eval_of_vals hn (sl13_val_work5 n hn) (sl13_val_axis2 n hn) (by decide : 6 < 16) (by decide : 4 < 16),
-      sl13_eval_of_vals hn (sl13_val_a0_xor_w5 n hn) (sl13_val_axis2 n hn) (by decide : 7 < 16) (by decide : 4 < 16),
-      sl13_eval_of_vals hn (sl13_val_axis0 n hn) (sl13_val_work5 n hn) (by decide : 1 < 16) (by decide : 6 < 16),
-      sl13_c4_1_2, sl13_c4_6_4, sl13_c4_7_4, sl13_c4_1_6]
-  decide
-
-private theorem sl13_pm_four_prod_twice_ne_neg {a b c d : Int}
-    (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1)
-    (hc : c = 1 ∨ c = -1) (hd : d = 1 ∨ d = -1) :
-    a * b * c * d * 2 ≠ - (a * b * d * c * 2) := by
-  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;>
-  rcases hc with rfl | rfl <;> rcases hd with rfl | rfl <;> decide
-
-theorem slTwist_escapes_so_for_all_n_ge_4 (n : Nat) (hn : 4 ≤ n)
-    (s : RankJump.SignGauge n) (hs : RankJump.IsValidGauge s) :
-    ¬ RankJump.IsSkewMat (RankJump.matComm
-      (RankJump.compressedL (RankJump.applyGauge s (slTwistSignCochain n)) (RankJump.axis0 hn))
-      (RankJump.compressedR (RankJump.applyGauge s (slTwistSignCochain n)) (RankJump.axis2 hn))) := by
-  intro hSkew
-  have hsym := hSkew (sl13Work2 n hn) (sl13Work5 n hn)
-  rw [RankJump.matComm_LR_applyGauge s hs (slTwistSignCochain n)
-        (RankJump.axis0 hn) (RankJump.axis2 hn) (sl13Work5 n hn) (sl13Work2 n hn),
-      RankJump.matComm_LR_applyGauge s hs (slTwistSignCochain n)
-        (RankJump.axis0 hn) (RankJump.axis2 hn) (sl13Work2 n hn) (sl13Work5 n hn),
-      slTwist_comm_L0_R2_entry_ji n hn, slTwist_comm_L0_R2_entry_ij n hn] at hsym
-  exact sl13_pm_four_prod_twice_ne_neg
-    (hs.1 (RankJump.genIdx (RankJump.axis0 hn)))
-    (hs.1 (RankJump.genIdx (RankJump.axis2 hn)))
-    (hs.1 (RankJump.embedWork (sl13Work5 n hn)))
-    (hs.1 (RankJump.embedWork (sl13Work2 n hn))) hsym
- 
+theorem base5_full_cascade :
+    HasFullRankJumpCascade (CompressedGen (slTwistCochain 5)) :=
+  rank_jump_cascade_of_skew_reach 5 (by decide) base5_full_skew_reach
+      
 end CliffordOdd.TheoremMaximum
 
 -- === [FINAL CI VERIFICATION TESTER] ===
