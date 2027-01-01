@@ -2167,38 +2167,34 @@ private theorem cub4_E_11_12 :
 
 -- === [THEOREM-MAXIMUM BLOCK 14-CUBIC-BASE4 END] ===
 
--- === [THEOREM-MAXIMUM STEP 1: Полный каскад базы n = 5 (30/30)] ===
+-- === [THEOREM-MAXIMUM TESTER-J START: Однозначный тест сохранения J-сигнатуры so(16,14) и so(7,7)] ===
 
-theorem base5_skew_5_3 :
-    DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 5) (w5 3) := by
-  have hS5_3 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 5) (w5 3)) :=
-    sym_of_sym_skew (by decide) (by decide) (by decide)
-      base5_sym_5_13 (skew_symm base5_skew_3_13)
-  have hS3_13 : DyadicLieSpan (CompressedGen (slTwistCochain 5)) (elemSym (w5 3) (w5 13)) := by
-    rw [elemSym_comm]
-    exact sym_of_sym_skew (by decide) (by decide) (by decide)
-      (by rw [elemSym_comm]; exact base5_sym_13_29) (skew_symm base5_skew_3_13)
-  have h5_13 : DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 5) (w5 13) :=
-    skew_of_sym_sym (by decide) (by decide) (by decide)
-      hS5_3 hS3_13
-  exact dyadic_reach_trans (compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5))
-    h5_13 (skew_symm base5_skew_3_13)
+private def jSign5 (i : Fin 30) : Int :=
+  if i.val ∈ [1, 2, 3, 4, 7, 8, 13, 14, 15, 16, 21, 22, 25, 26, 27, 28] then 1 else -1
 
-theorem base5_full_skew_reach (u v : WorkIdx 5) :
-    DyadicSkewReach (CompressedGen (slTwistCochain 5)) u v := by
-  have hne := compressedGen_nonempty (by decide : 1 ≤ 5) (slTwistCochain 5)
-  obtain ⟨h16, h14⟩ := base5_split_16_14_connectivity
-  have h13_29 : DyadicSkewReach (CompressedGen (slTwistCochain 5)) (w5 13) (w5 29) :=
-    dyadic_reach_trans hne (skew_symm base5_skew_3_13)
-      (dyadic_reach_trans hne (skew_symm base5_skew_5_3) base5_skew_5_29)
-  have hto29 : ∀ x : WorkIdx 5, DyadicSkewReach (CompressedGen (slTwistCochain 5)) x (w5 29) := by
-    intro x; rcases base5_vertex_in_comp13_or_comp29 x with hx | hx
-    · exact dyadic_reach_trans hne (h16 x hx) h13_29
-    · exact h14 x hx
-  exact dyadic_reach_trans hne (hto29 u) (skew_symm (hto29 v))
+private def preservesJ5 (M : Mat 30) : Bool :=
+  (List.finRange 30).all fun i =>
+    (List.finRange 30).all fun j =>
+      M j i * jSign5 j + jSign5 i * M i j == 0
 
-theorem base5_full_cascade :
-    HasFullRankJumpCascade (CompressedGen (slTwistCochain 5)) :=
-  rank_jump_cascade_of_skew_reach 5 (by decide) base5_full_skew_reach
+#eval IO.println s!"TEST_N5_SLTWIST_PRESERVES_SO_16_14: {
+  (List.finRange 5).all (fun a => preservesJ5 (coreL30 a)) &&
+  (List.finRange 5).all (fun b => preservesJ5 (coreR30 b))
+}"
+
+private def jSign4 (i : Fin 14) : Int :=
+  if i.val ∈ [1, 2, 3, 4, 7, 8, 13] then 1 else -1
+
+private def preservesJ4 (M : Mat 14) : Bool :=
+  (List.finRange 14).all fun i =>
+    (List.finRange 14).all fun j =>
+      M j i * jSign4 j + jSign4 i * M i j == 0
+
+#eval IO.println s!"TEST_N4_CUBIC_PRESERVES_SO_7_7: {
+  (List.finRange 4).all (fun a => preservesJ4 (cubL4 a)) &&
+  (List.finRange 4).all (fun b => preservesJ4 (cubR4 b))
+}"
+
+-- === [THEOREM-MAXIMUM TESTER-J END] ===
 
 end CliffordOdd.TheoremMaximum
