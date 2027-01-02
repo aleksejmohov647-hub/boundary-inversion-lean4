@@ -3584,120 +3584,134 @@ private theorem cub_lower_elemDiag_of_hlow (n : Nat) (hn : 4 ≤ n)
   exact cub_elemDiag_of_skew_reach (fun h => hab (embedLower_inj h)) hsym (hlow a b)
 
 -- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B13-2B-1B-i-A END] ===
--- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B13-2B-1B-i-B START: Нижний экваториальный мост + тест] ===
+-- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B13-2A START: Экваториальные мосты cubicCochainMat] ===
 
-private theorem cub_compressedL_axis0_w0_zero (n : Nat) (hn : 4 ≤ n) :
-    let a0 : Fin (n + 1) := ⟨0, by omega⟩
-    let w : WorkIdx (n + 1) := embedLower ⟨0, by have := cub_sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
-    (∀ j : WorkIdx (n + 1), compressedL (cubicCochainMat (n + 1)) a0 w j = 0) ∧
-    (∀ i : WorkIdx (n + 1), compressedL (cubicCochainMat (n + 1)) a0 i w = 0) := by
-  intro a0 w
-  have hw_val : w.val = 0 := rfl
-  refine ⟨fun j => ?_, fun i => ?_⟩
-  · dsimp only [compressedL, a0, basisCubeIdx, workToCubeIdx]
-    apply ite_eq_right; intro hc
-    rw [hw_val] at hc
-    have h1 : (1 <<< 0) ^^^ ((1 <<< 0) ^^^ (j.val + 1)) = (1 <<< 0) ^^^ (0 + 1) :=
-      congrArg ((1 <<< 0) ^^^ ·) hc
-    rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor] at h1
-    have h0 : (1 <<< 0) ^^^ (0 + 1) = 0 := by decide
-    rw [h0] at h1; omega
-  · dsimp only [compressedL, a0, basisCubeIdx, workToCubeIdx]
-    apply ite_eq_right; intro hc
-    rw [hw_val] at hc
-    have h0 : (1 <<< 0) ^^^ (0 + 1) = 0 := by decide
-    rw [h0] at hc; omega
+private theorem cub_sub_one_xor_one {n : Nat} (hn : 4 ≤ n) :
+    (2 ^ n - 1) ^^^ 1 = 2 ^ n - 2 := by
+  have hp := cub_sixteen_le_two_pow hn
+  have h8 := cub_two_pow_eq_eight_mul (by omega : 3 ≤ n)
+  have h1 : (2 ^ n - 2) + 1 = (2 ^ n - 2) ^^^ 1 := by
+    apply Nat.eq_of_testBit_eq; intro k; rw [Nat.testBit_xor]
+    cases k with
+    | zero =>
+      rw [Nat.testBit_zero, Nat.testBit_zero]
+      have hev : decide ((2 ^ n - 2) % 2 = 1) = false := decide_eq_false (by rw [h8]; omega)
+      have hodd : decide ((2 ^ n - 2 + 1) % 2 = 1) = true := decide_eq_true (by rw [h8]; omega)
+      rw [hev, hodd]; decide
+    | succ m =>
+      have h2 : 2 ≤ 2 ^ (m + 1) := Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega : 1 ≤ m + 1)
+      have hdiv : (2 ^ n - 2 + 1) / 2 ^ (m + 1) = (2 ^ n - 2) / 2 ^ (m + 1) := by
+        by_cases hmn : m + 1 ≤ n
+        · obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le hmn
+          have hpow : 2 ^ n = 2 ^ (m + 1) * 2 ^ d := by rw [hd, Nat.pow_add]
+          have h1d : 1 ≤ 2 ^ d := Nat.one_le_two_pow
+          have hle : 2 ^ (m + 1) ≤ 2 ^ (m + 1) * 2 ^ d := Nat.le_mul_of_pos_right _ (by omega)
+          have hmul_sub : 2 ^ (m + 1) * 2 ^ d = 2 ^ (m + 1) * (2 ^ d - 1) + 2 ^ (m + 1) := by
+            rw [Nat.mul_sub_left_distrib, Nat.mul_one]; omega
+          have hdec1 : 2 ^ n - 2 + 1 = 2 ^ (m + 1) * (2 ^ d - 1) + (2 ^ (m + 1) - 1) := by rw [hpow, hmul_sub]; omega
+          have hdec2 : 2 ^ n - 2 = 2 ^ (m + 1) * (2 ^ d - 1) + (2 ^ (m + 1) - 2) := by rw [hpow, hmul_sub]; omega
+          rw [hdec1, hdec2, Nat.mul_add_div (by omega : 0 < 2 ^ (m + 1)),
+              Nat.mul_add_div (by omega : 0 < 2 ^ (m + 1)),
+              Nat.div_eq_of_lt (by omega : 2 ^ (m + 1) - 1 < 2 ^ (m + 1)),
+              Nat.div_eq_of_lt (by omega : 2 ^ (m + 1) - 2 < 2 ^ (m + 1))]
+        · have hlt : 2 ^ n < 2 ^ (m + 1) := Nat.pow_lt_pow_right (by decide : 1 < 2) (by omega)
+          rw [Nat.div_eq_of_lt (by omega), Nat.div_eq_of_lt (by omega)]
+      rw [Nat.testBit_eq_decide_div_mod_eq, Nat.testBit_eq_decide_div_mod_eq,
+          Nat.testBit_eq_decide_div_mod_eq, Nat.div_eq_of_lt (by omega : 1 < 2 ^ (m + 1)),
+          hdiv, Nat.zero_mod, (by decide : decide (0 = 1) = false), Bool.xor_false]
+  have h2 : ((2 ^ n - 2) ^^^ 1) ^^^ 1 = (2 ^ n - 1) ^^^ 1 :=
+    congrArg (· ^^^ 1) (by rw [← h1]; omega)
+  rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero] at h2
+  exact h2.symm
 
-private theorem cub_compressedL_axis0_ulow_off_eq (n : Nat) (hn : 4 ≤ n) :
+private def cubZtopIdx (n : Nat) (hn : 4 ≤ n) : WorkIdx n :=
+  ⟨2 ^ n - 3, by have hp : 16 ≤ 2 ^ n := cub_sixteen_le_two_pow hn; show 2 ^ n - 3 < 2 ^ n - 2; omega⟩
+
+private def cubZeroIdx (n : Nat) (hn : 4 ≤ n) : WorkIdx n :=
+  ⟨0, by have hp : 16 ≤ 2 ^ n := cub_sixteen_le_two_pow hn; show 0 < 2 ^ n - 2; omega⟩
+
+private theorem cub_eqLow_axis0_entries (n : Nat) (hn : 4 ≤ n) :
     let a0 : Fin (n + 1) := ⟨0, by omega⟩
     let elow : WorkIdx (n + 1) := eqLowIdx n (by omega)
-    let ulow : WorkIdx (n + 1) := embedLower ⟨2 ^ n - 3, by have := cub_sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
-    (∀ j : WorkIdx (n + 1), j ≠ elow → compressedL (cubicCochainMat (n + 1)) a0 ulow j = 0) ∧
-    (∀ i : WorkIdx (n + 1), i ≠ elow → compressedL (cubicCochainMat (n + 1)) a0 i ulow = 0) := by
+    let ulow : WorkIdx (n + 1) := embedLower (cubZtopIdx n hn)
+    (∀ q : WorkIdx (n + 1), compressedL (cubicCochainMat (n + 1)) a0 elow q = if q = ulow then 1 else 0) ∧
+    (∀ p : WorkIdx (n + 1), compressedL (cubicCochainMat (n + 1)) a0 p elow = if p = ulow then -1 else 0) := by
   intro a0 elow ulow
-  have hel_val : elow.val + 1 = 2 ^ n - 1 := by
-    have := cub_sixteen_le_two_pow hn; dsimp only [elow, eqLowIdx]; omega
-  have hul_val : ulow.val + 1 = 2 ^ n - 2 := by
-    have := cub_sixteen_le_two_pow hn; dsimp only [ulow, embedLower]; omega
+  have hp := cub_sixteen_le_two_pow hn
+  have hsh : (1 <<< 0 : Nat) = 1 := rfl
+  have hel_val : elow.val + 1 = 2 ^ n - 1 := by dsimp only [elow, eqLowIdx]; omega
+  have hul_val : ulow.val + 1 = 2 ^ n - 2 := by dsimp only [ulow, embedLower, cubZtopIdx]; omega
+  have hxor1 : (2 ^ n - 1) ^^^ 1 = 2 ^ n - 2 := cub_sub_one_xor_one hn
   have hxor2 : (2 ^ n - 2) ^^^ 1 = 2 ^ n - 1 := by
-    have h0 := congrArg (· ^^^ 1) (cub_sub_one_xor_one hn)
+    have h0 := congrArg (· ^^^ 1) hxor1
     rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero] at h0; exact h0.symm
-  refine ⟨fun j hje => ?_, fun i hie => ?_⟩
-  · dsimp only [compressedL, a0, basisCubeIdx, workToCubeIdx]; apply ite_eq_right; intro hc
-    rw [hul_val] at hc
-    have h1 : (1 <<< 0) ^^^ ((1 <<< 0) ^^^ (j.val + 1)) = (1 <<< 0) ^^^ (2 ^ n - 2) :=
-      congrArg ((1 <<< 0) ^^^ ·) hc
-    rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor, Nat.xor_comm (1 <<< 0) (2 ^ n - 2),
-        (by decide : (1 <<< 0 : Nat) = 1), hxor2] at h1
-    exact hje (Fin.ext (by omega))
-  · dsimp only [compressedL, a0, basisCubeIdx, workToCubeIdx]; apply ite_eq_right; intro hc
-    rw [hul_val] at hc
-    rw [Nat.xor_comm (1 <<< 0) (2 ^ n - 2), (by decide : (1 <<< 0 : Nat) = 1), hxor2] at hc
-    exact hie (Fin.ext (by omega))
+  let c1 : CubeIdx (n + 1) := ⟨1, by rw [Nat.pow_succ]; omega⟩
+  refine ⟨fun q => ?_, fun p => ?_⟩
+  · dsimp only [compressedL, a0, basisCubeIdx, workToCubeIdx]
+    by_cases hq : q = ulow
+    · have hcond : ((1 <<< 0) ^^^ (q.val + 1)) = elow.val + 1 := by
+        rw [hq, hsh, hul_val, hel_val, Nat.xor_comm 1 (2 ^ n - 2)]; exact hxor2
+      have hq_val : q.val + 1 = 2 ^ n - 2 := (congrArg (fun x : WorkIdx (n + 1) => x.val + 1) hq).trans hul_val
+      rw [ite_eq_left hq, ite_eq_left hcond]
+      exact (congrArg (fun x => cubicCochainMat (n + 1) x _) (Fin.ext hsh : _ = c1)).trans
+        ((congrArg (cubicCochainMat (n + 1) c1) (Fin.ext hq_val)).trans (cubicCochainMat_one_sub_two hn))
+    · rw [ite_eq_right hq]; apply ite_eq_right; intro hc
+      rw [hsh, hel_val] at hc
+      have hq1 : 1 ^^^ (1 ^^^ (q.val + 1)) = 1 ^^^ (2 ^ n - 1) := congrArg (1 ^^^ ·) hc
+      rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor, Nat.xor_comm 1 (2 ^ n - 1), hxor1] at hq1
+      exact hq (Fin.ext (by dsimp only [ulow, embedLower, cubZtopIdx]; omega))
+  · dsimp only [compressedL, a0, basisCubeIdx, workToCubeIdx]
+    by_cases hp' : p = ulow
+    · have hcond : ((1 <<< 0) ^^^ (elow.val + 1)) = p.val + 1 := by
+        rw [hp', hsh, hul_val, hel_val, Nat.xor_comm 1 (2 ^ n - 1)]; exact hxor1
+      rw [ite_eq_left hp', ite_eq_left hcond]
+      exact (congrArg (fun x => cubicCochainMat (n + 1) x _) (Fin.ext hsh : _ = c1)).trans
+        ((congrArg (cubicCochainMat (n + 1) c1) (Fin.ext hel_val)).trans (cubicCochainMat_one_sub_one hn))
+    · rw [ite_eq_right hp']; apply ite_eq_right; intro hc
+      rw [hsh, hel_val, Nat.xor_comm 1 (2 ^ n - 1), hxor1] at hc
+      exact hp' (Fin.ext (by dsimp only [ulow, embedLower, cubZtopIdx]; omega))
 
-private theorem cub_double_comm_elemDiag_eqLow_axis0 (n : Nat) (hn : 4 ≤ n) :
+private theorem cub_eqHigh_axis0_entries (n : Nat) (hn : 4 ≤ n) :
     let a0 : Fin (n + 1) := ⟨0, by omega⟩
-    let elow : WorkIdx (n + 1) := eqLowIdx n (by omega)
-    let ulow : WorkIdx (n + 1) := embedLower ⟨2 ^ n - 3, by have := cub_sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
-    let w : WorkIdx (n + 1) := embedLower ⟨0, by have := cub_sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
-    matComm (elemDiag ulow w) (matComm (elemDiag ulow w) (compressedL (cubicCochainMat (n + 1)) a0)) =
-      elemSkew elow ulow := by
-  intro a0 elow ulow w
-  have hel_ne_ul : elow ≠ ulow := by
-    intro h; have hv := congrArg Fin.val h; have := cub_sixteen_le_two_pow hn; dsimp only [elow, ulow, eqLowIdx, embedLower] at hv; omega
-  have hel_ne_w : elow ≠ w := by
-    intro h; have hv := congrArg Fin.val h; have := cub_sixteen_le_two_pow hn; dsimp only [elow, w, eqLowIdx, embedLower] at hv; omega
-  have hul_ne_w : ulow ≠ w := by
-    intro h; have hv := congrArg Fin.val h; have := cub_sixteen_le_two_pow hn; dsimp only [ulow, w, embedLower] at hv; omega
-  obtain ⟨hrow_el, hcol_el⟩ := cub_eqLow_axis0_entries n hn
-  obtain ⟨hw_row, hw_col⟩ := cub_compressedL_axis0_w0_zero n hn
-  obtain ⟨hul_row, hul_col⟩ := cub_compressedL_axis0_ulow_off_eq n hn
-  funext i j; rw [double_comm_elemDiag_apply]; dsimp only [diagWeight, elemSkew, matSub, elemE]
-  by_cases hie : i = elow
-  · rw [hie, hrow_el j, cub_ite_false hel_ne_ul, cub_ite_false hel_ne_w,
-        cub_ite_false (fun h : elow = ulow ∧ j = elow => hel_ne_ul h.1)]
-    by_cases hju : j = ulow
-    · rw [ite_eq_left hju, cub_ite_true hju, cub_ite_false (fun h => hul_ne_w (hju.symm.trans h)), cub_ite_true ⟨rfl, hju⟩]; decide
-    · rw [ite_eq_right hju, cub_ite_false hju, cub_ite_false (fun h : elow = elow ∧ j = ulow => hju h.2)]; simp only [Int.mul_zero, Int.sub_self]
-  · by_cases hje : j = elow
-    · rw [hje, hcol_el i, cub_ite_false hel_ne_ul, cub_ite_false hel_ne_w,
-          cub_ite_false (fun h : i = elow ∧ elow = ulow => hel_ne_ul h.2)]
-      by_cases hiu : i = ulow
-      · rw [ite_eq_left hiu, cub_ite_true hiu, cub_ite_false (fun h => hul_ne_w (hiu.symm.trans h)), cub_ite_true ⟨hiu, rfl⟩]; decide
-      · rw [ite_eq_right hiu, cub_ite_false hiu, cub_ite_false (fun h : i = ulow ∧ elow = elow => hiu h.1)]; simp only [Int.mul_zero, Int.sub_self]
-    · rw [cub_ite_false (fun h : i = elow ∧ j = ulow => hie h.1), cub_ite_false (fun h : i = ulow ∧ j = elow => hje h.2)]
-      by_cases hiu : i = ulow
-      · rw [hiu, hul_row j hje]; simp only [Int.mul_zero, Int.sub_self]
-      · by_cases hju : j = ulow
-        · rw [hju, hul_col i hie]; simp only [Int.mul_zero, Int.sub_self]
-        · rw [cub_ite_false hiu, cub_ite_false hju]
-          by_cases hiw : i = w
-          · rw [hiw, hw_row j]; simp only [Int.mul_zero, Int.sub_self]
-          · by_cases hjw : j = w
-            · rw [hjw, hw_col i]; simp only [Int.mul_zero, Int.sub_self]
-            · rw [cub_ite_false hiw, cub_ite_false hjw]; simp only [Int.zero_mul, Int.mul_zero, Int.sub_self]
+    let ehigh : WorkIdx (n + 1) := eqHighIdx n (by omega)
+    let uhigh : WorkIdx (n + 1) := embedUpper (cubZeroIdx n hn)
+    (∀ q : WorkIdx (n + 1), compressedL (cubicCochainMat (n + 1)) a0 ehigh q = if q = uhigh then 1 else 0) ∧
+    (∀ p : WorkIdx (n + 1), compressedL (cubicCochainMat (n + 1)) a0 p ehigh = if p = uhigh then 1 else 0) := by
+  intro a0 ehigh uhigh
+  have hp := cub_sixteen_le_two_pow hn
+  have hsh : (1 <<< 0 : Nat) = 1 := rfl
+  have heh_val : ehigh.val + 1 = 2 ^ n := by dsimp only [ehigh, eqHighIdx]; omega
+  have huh_val : uhigh.val + 1 = 2 ^ n + 1 := by dsimp only [uhigh, embedUpper, cubZeroIdx]; omega
+  have hxor1 : (2 ^ n) ^^^ 1 = 2 ^ n + 1 :=
+    (xor_two_pow_of_lt (by omega : 1 < 2 ^ n)).trans (Nat.add_comm 1 (2 ^ n))
+  have hxor2 : (2 ^ n + 1) ^^^ 1 = 2 ^ n := by
+    have h0 := congrArg (· ^^^ 1) hxor1
+    rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero] at h0; exact h0.symm
+  let c1 : CubeIdx (n + 1) := ⟨1, by rw [Nat.pow_succ]; omega⟩
+  refine ⟨fun q => ?_, fun p => ?_⟩
+  · dsimp only [compressedL, a0, basisCubeIdx, workToCubeIdx]
+    by_cases hq : q = uhigh
+    · have hcond : ((1 <<< 0) ^^^ (q.val + 1)) = ehigh.val + 1 := by
+        rw [hq, hsh, huh_val, heh_val, Nat.xor_comm 1 (2 ^ n + 1)]; exact hxor2
+      have hq_val : q.val + 1 = 2 ^ n + 1 := (congrArg (fun x : WorkIdx (n + 1) => x.val + 1) hq).trans huh_val
+      rw [ite_eq_left hq, ite_eq_left hcond]
+      exact (congrArg (fun x => cubicCochainMat (n + 1) x _) (Fin.ext hsh : _ = c1)).trans
+        ((congrArg (cubicCochainMat (n + 1) c1) (Fin.ext hq_val)).trans (cubicCochainMat_one_two_pow_add_one hn))
+    · rw [ite_eq_right hq]; apply ite_eq_right; intro hc
+      rw [hsh, heh_val] at hc
+      have hq1 : 1 ^^^ (1 ^^^ (q.val + 1)) = 1 ^^^ (2 ^ n) := congrArg (1 ^^^ ·) hc
+      rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor, Nat.xor_comm 1 (2 ^ n), hxor1] at hq1
+      exact hq (Fin.ext (by dsimp only [uhigh, embedUpper, cubZeroIdx]; omega))
+  · dsimp only [compressedL, a0, basisCubeIdx, workToCubeIdx]
+    by_cases hp' : p = uhigh
+    · have hcond : ((1 <<< 0) ^^^ (ehigh.val + 1)) = p.val + 1 := by
+        rw [hp', hsh, huh_val, heh_val, Nat.xor_comm 1 (2 ^ n)]; exact hxor1
+      rw [ite_eq_left hp', ite_eq_left hcond]
+      exact (congrArg (fun x => cubicCochainMat (n + 1) x _) (Fin.ext hsh : _ = c1)).trans
+        ((congrArg (cubicCochainMat (n + 1) c1) (Fin.ext heh_val)).trans (cubicCochainMat_one_two_pow hn))
+    · rw [ite_eq_right hp']; apply ite_eq_right; intro hc
+      rw [hsh, heh_val, Nat.xor_comm 1 (2 ^ n), hxor1] at hc
+      exact hp' (Fin.ext (by dsimp only [uhigh, embedUpper, cubZeroIdx]; omega))
 
-private theorem cub_build_eq_low_bridge_succ (n : Nat) (hn : 4 ≤ n)
-    (hlow : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (cubicCochainMat (n + 1))) (embedLower u) (embedLower v)) :
-    let ztop : WorkIdx n := ⟨2 ^ n - 3, by have := cub_sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
-    DyadicSkewReach (CompressedGen (cubicCochainMat (n + 1))) (eqLowIdx n (by omega)) (embedLower ztop) := by
-  intro ztop
-  let w : WorkIdx n := ⟨0, by have := cub_sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
-  have hne : ztop ≠ w := by
-    intro h; have hv := congrArg Fin.val h; have := cub_sixteen_le_two_pow hn; dsimp only [ztop, w] at hv; omega
-  have hH := cub_lower_elemDiag_of_hlow n hn hlow ztop w hne
-  let a0 : Fin (n + 1) := ⟨0, by omega⟩
-  have hc1 := DyadicLieSpan.comm hH (DyadicLieSpan.of_gen (CompressedGen.left a0))
-  have hc2 := DyadicLieSpan.comm hH hc1
-  rw [cub_double_comm_elemDiag_eqLow_axis0 n hn] at hc2
-  exact hc2
-
-private def showMat30 (M : Mat 30) : List String :=
-  (List.finRange 30).flatMap fun i =>
-    (List.finRange 30).filterMap fun j =>
-      if M i j != 0 then some s!"({i.val},{j.val})={M i j}" else none
-
-#eval IO.println s!"TEST_CUB_EQLOW_FILTER_N4: {showMat30 (matComm (elemDiag ⟨13, by decide⟩ ⟨0, by decide⟩) (matComm (elemDiag ⟨13, by decide⟩ ⟨0, by decide⟩) (compressedL (cubicCochainMat 5) ⟨0, by decide⟩)))}"
-#eval IO.println s!"TEST_CUB_EQHIGH_FILTER_N4: {showMat30 (matComm (elemDiag ⟨16, by decide⟩ ⟨19, by decide⟩) (matComm (elemDiag ⟨16, by decide⟩ ⟨17, by decide⟩) (compressedL (cubicCochainMat 5) ⟨0, by decide⟩)))}"
-
--- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B13-2B-1B-i-B END] ===
+-- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B13-2A END] ===
+  
