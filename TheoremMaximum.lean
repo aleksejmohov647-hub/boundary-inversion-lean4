@@ -3657,14 +3657,14 @@ private theorem cub_double_comm_elemDiag_eqLow_axis0 (n : Nat) (hn : 4 ≤ n) :
   · rw [hie, hrow_el j, cub_ite_false hel_ne_ul, cub_ite_false hel_ne_w,
         cub_ite_false (fun h : elow = ulow ∧ j = elow => hel_ne_ul h.1)]
     by_cases hju : j = ulow
-    · rw [ite_eq_left' hju (1 : Int) 0, cub_ite_true hju, cub_ite_false (fun h => hul_ne_w (hju.symm.trans h)), cub_ite_true ⟨rfl, hju⟩]; decide
-    · rw [ite_eq_right' hju (1 : Int) 0, cub_ite_false hju, cub_ite_false (fun h : elow = elow ∧ j = ulow => hju h.2)]; simp only [Int.mul_zero, Int.sub_self]
+    · rw [ite_eq_left hju, cub_ite_true hju, cub_ite_false (fun h => hul_ne_w (hju.symm.trans h)), cub_ite_true ⟨rfl, hju⟩]; decide
+    · rw [ite_eq_right hju, cub_ite_false hju, cub_ite_false (fun h : elow = elow ∧ j = ulow => hju h.2)]; simp only [Int.mul_zero, Int.sub_self]
   · by_cases hje : j = elow
     · rw [hje, hcol_el i, cub_ite_false hel_ne_ul, cub_ite_false hel_ne_w,
           cub_ite_false (fun h : i = elow ∧ elow = ulow => hel_ne_ul h.2)]
       by_cases hiu : i = ulow
-      · rw [ite_eq_left' hiu (-1 : Int) 0, cub_ite_true hiu, cub_ite_false (fun h => hul_ne_w (hiu.symm.trans h)), cub_ite_true ⟨hiu, rfl⟩]; decide
-      · rw [ite_eq_right' hiu (-1 : Int) 0, cub_ite_false hiu, cub_ite_false (fun h : i = ulow ∧ elow = elow => hiu h.1)]; simp only [Int.mul_zero, Int.sub_self]
+      · rw [ite_eq_left hiu, cub_ite_true hiu, cub_ite_false (fun h => hul_ne_w (hiu.symm.trans h)), cub_ite_true ⟨hiu, rfl⟩]; decide
+      · rw [ite_eq_right hiu, cub_ite_false hiu, cub_ite_false (fun h : i = ulow ∧ elow = elow => hiu h.1)]; simp only [Int.mul_zero, Int.sub_self]
     · rw [cub_ite_false (fun h : i = elow ∧ j = ulow => hie h.1), cub_ite_false (fun h : i = ulow ∧ j = elow => hje h.2)]
       by_cases hiu : i = ulow
       · rw [hiu, hul_row j hje]; simp only [Int.mul_zero, Int.sub_self]
