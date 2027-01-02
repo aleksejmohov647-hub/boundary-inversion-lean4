@@ -3005,6 +3005,4 @@ private theorem cub_compressedR2_block7_val {n : Nat} (hn : 4 ≤ n) (i j : Fin 
   · rw [ite_eq_left hcond, ite_eq_left hcond, cubicCochainMat_mod8]
   · rw [ite_eq_right hcond, ite_eq_right hcond]
 
-#eval IO.println s!"TEST_CUB_B9_OK: {(List.finRange 7).all fun i => (List.finRange 7).all fun j => compressedL (cubicCochainMat 4) 0 ⟨i.val, by omega⟩ ⟨j.val, by omega⟩ == cubL0Model7 i j}"
-
 -- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B9 END] ===
