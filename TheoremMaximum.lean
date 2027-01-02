@@ -3646,8 +3646,9 @@ private theorem cub_build_eq_low_bridge_succ (n : Nat) (hn : 4 ≤ n)
         · by_cases hj_w : j = w0
           · rw [hj_w, hw0_zero.2 i]; simp only [Fin.ext_iff, ulow, w0, elow, eqLowIdx, embedLower, ztop, z0]; split_ifs <;> omega
           · simp only [Fin.ext_iff, ulow, w0, elow, eqLowIdx, embedLower, ztop, z0]; split_ifs <;> omega
-  dsimp only [DyadicSkewReach]
-  rw [heq] at hc
+    dsimp only [DyadicSkewReach]
+  change DyadicLieSpan (CompressedGen (cubicCochainMat (n + 1))) (elemSkew elow ulow)
+  rw [← heq]
   exact hc
 
 -- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B13-2B-1B-i END] ===
