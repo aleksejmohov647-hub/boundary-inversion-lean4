@@ -3139,11 +3139,17 @@ private theorem cubSym26Mat_iso (n : Nat) (hn : 4 ≤ n) (a b : WorkIdx n)
 private theorem cubSym26Mat_in_span (n : Nat) (hn : 4 ≤ n)
     (hconn : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (cubicCochainMat n)) u v) :
     DyadicLieSpan (CompressedGen (cubicCochainMat n)) (cubSym26Mat n hn) := by
-  let L0 := DyadicLieSpan.of_gen (CompressedGen.left (⟨0, by omega⟩ : Fin n))
-  let R1 := DyadicLieSpan.of_gen (CompressedGen.right (⟨1, by omega⟩ : Fin n))
-  let R2 := DyadicLieSpan.of_gen (CompressedGen.right (⟨2, by omega⟩ : Fin n))
-  have hM26 := DyadicLieSpan.comm R1 (DyadicLieSpan.comm R1
-    (DyadicLieSpan.comm L0 (DyadicLieSpan.comm R1 (DyadicLieSpan.comm R1 (DyadicLieSpan.comm L0 R2)))))
+  have hL0 : DyadicLieSpan (CompressedGen (cubicCochainMat n))
+      (compressedL (cubicCochainMat n) ⟨0, by omega⟩) :=
+    DyadicLieSpan.of_gen (CompressedGen.left (⟨0, by omega⟩ : Fin n))
+  have hR1 : DyadicLieSpan (CompressedGen (cubicCochainMat n))
+      (compressedR (cubicCochainMat n) ⟨1, by omega⟩) :=
+    DyadicLieSpan.of_gen (CompressedGen.right (⟨1, by omega⟩ : Fin n))
+  have hR2 : DyadicLieSpan (CompressedGen (cubicCochainMat n))
+      (compressedR (cubicCochainMat n) ⟨2, by omega⟩) :=
+    DyadicLieSpan.of_gen (CompressedGen.right (⟨2, by omega⟩ : Fin n))
+  have hM26 := DyadicLieSpan.comm hR1 (DyadicLieSpan.comm hR1
+    (DyadicLieSpan.comm hL0 (DyadicLieSpan.comm hR1 (DyadicLieSpan.comm hR1 (DyadicLieSpan.comm hL0 hR2)))))
   have hsub := DyadicLieSpan.add hM26 (DyadicLieSpan.smul (-10) (hconn (cubDefU2 n hn) (cubDefV6 n hn)))
   have heq : matAdd (matComm (compressedR (cubicCochainMat n) ⟨1, by omega⟩)
       (matComm (compressedR (cubicCochainMat n) ⟨1, by omega⟩)
@@ -3156,16 +3162,70 @@ private theorem cubSym26Mat_in_span (n : Nat) (hn : 4 ≤ n)
     funext i j; dsimp only [cubSym26Mat, matAdd, matSub, matSmul]; omega
   rwa [heq] at hsub
 
+private theorem cub_foldl_mul_left {m : Nat} (c : Int) (f : Fin m → Int) :
+    Fin.foldl m (fun acc k => acc + c * f k) 0 = c * Fin.foldl m (fun acc k => acc + f k) 0 := by
+  have gen : ∀ (lim : Nat) (hl : lim ≤ m),
+      Fin.foldl lim (fun acc (k : Fin lim) => acc + c * f ⟨k.val, Nat.lt_of_lt_of_le k.isLt hl⟩) 0 =
+      c * Fin.foldl lim (fun acc (k : Fin lim) => acc + f ⟨k.val, Nat.lt_of_lt_of_le k.isLt hl⟩) 0 := by
+    intro lim; induction lim with
+    | zero => intro _; simp [Fin.foldl_zero]
+    | succ d ih =>
+      intro hl; rw [Fin.foldl_succ_last, Fin.foldl_succ_last]; dsimp only [Fin.val_castSucc, Fin.val_last]
+      rw [ih (Nat.le_of_succ_le hl), Int.mul_add]
+  exact gen m (Nat.le_refl m)
+
+private theorem cubSym26Mat_comm_skew (n : Nat) (hn : 4 ≤ n) :
+    matComm (cubSym26Mat n hn) (elemSkew (cubDefU2 n hn) (cubDefV6 n hn)) =
+      matSmul (-2) (matSmul 2 (elemDiag (cubDefU2 n hn) (cubDefV6 n hn))) := by
+  let u := cubDefU2 n hn
+  let v := cubDefV6 n hn
+  have huv : u ≠ v := cubDefU2_ne_V6 n hn
+  have h1 : matMul (cubSym26Mat n hn) (elemSkew u v) =
+      matMul (matSmul 2 (elemSym u v)) (elemSkew u v) := by
+    funext i j; dsimp only [matMul]; congr 1; funext k
+    by_cases hk : k = u ∨ k = v
+    · have hiso := cubSym26Mat_iso n hn i k (Or.inr (Or.inr hk))
+      dsimp only [u, v] at hiso ⊢; rw [hiso]
+    · have hsk : elemSkew u v k j = 0 := by
+        dsimp only [elemSkew, matSub, elemE]; push_neg at hk
+        rw [ite_eq_right (fun h => hk.1 h.1), ite_eq_right (fun h => hk.2 h.1)]; rfl
+      rw [hsk, Int.mul_zero, Int.mul_zero]
+  have h2 : matMul (elemSkew u v) (cubSym26Mat n hn) =
+      matMul (elemSkew u v) (matSmul 2 (elemSym u v)) := by
+    funext i j; dsimp only [matMul]; congr 1; funext k
+    by_cases hk : k = u ∨ k = v
+    · have hiso := cubSym26Mat_iso n hn k j hk
+      dsimp only [u, v] at hiso ⊢; rw [hiso]
+    · have hsk : elemSkew u v i k = 0 := by
+        dsimp only [elemSkew, matSub, elemE]; push_neg at hk
+        rw [ite_eq_right (fun h => hk.1 h.2), ite_eq_right (fun h => hk.2 h.2)]; rfl
+      rw [hsk, Int.zero_mul, Int.zero_mul]
+  change matSub (matMul (cubSym26Mat n hn) (elemSkew u v))
+    (matMul (elemSkew u v) (cubSym26Mat n hn)) = matSmul (-2) (matSmul 2 (elemDiag u v))
+  rw [h1, h2]
+  have hcomm2 : matComm (matSmul 2 (elemSym u v)) (elemSkew u v) =
+      matSmul 2 (matComm (elemSym u v) (elemSkew u v)) := by
+    funext i j; dsimp only [matComm, matSub, matMul, matSmul]
+    have hmul_l : (fun acc k => acc + (2 * elemSym u v i k) * elemSkew u v k j) =
+        (fun acc k => acc + 2 * (elemSym u v i k * elemSkew u v k j)) := by
+      funext acc k; rw [Int.mul_assoc]
+    have hmul_r : (fun acc k => acc + elemSkew u v i k * (2 * elemSym u v k j)) =
+        (fun acc k => acc + 2 * (elemSkew u v i k * elemSym u v k j)) := by
+      funext acc k; rw [← Int.mul_assoc, Int.mul_comm (elemSkew u v i k) 2, Int.mul_assoc]
+    rw [hmul_l, hmul_r, cub_foldl_mul_left, cub_foldl_mul_left]; omega
+  change matComm (matSmul 2 (elemSym u v)) (elemSkew u v) = matSmul (-2) (matSmul 2 (elemDiag u v))
+  rw [hcomm2, comm_elemSym_elemSkew_diag u v huv]
+  funext i j; dsimp only [matSmul]; omega
+
 theorem cub_cascade_of_skew_reach (n : Nat) (hn : 4 ≤ n)
     (hconn : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (cubicCochainMat n)) u v) :
     HasFullRankJumpCascade (CompressedGen (cubicCochainMat n)) := by
   have hc := DyadicLieSpan.comm (cubSym26Mat_in_span n hn hconn) (hconn (cubDefU2 n hn) (cubDefV6 n hn))
-  rw [isolated_defect_comm_eq_diag (cubSym26Mat n hn) (cubDefU2 n hn) (cubDefV6 n hn)
-    (cubDefU2_ne_V6 n hn) 2 (cubSym26Mat_iso n hn)] at hc
-  have hpos : matSmul (-1) (matSmul (-2 * 2) (elemDiag (cubDefU2 n hn) (cubDefV6 n hn))) =
+  rw [cubSym26Mat_comm_skew n hn] at hc
+  have hc2 := DyadicLieSpan.smul (-1) hc
+  have hpos : matSmul (-1) (matSmul (-2) (matSmul 2 (elemDiag (cubDefU2 n hn) (cubDefV6 n hn)))) =
       matSmul 2 (matSmul 2 (elemDiag (cubDefU2 n hn) (cubDefV6 n hn))) := by
     funext i j; dsimp only [matSmul]; omega
-  have hc2 := DyadicLieSpan.smul (-1) hc
   rw [hpos] at hc2
   have hH₀ := DyadicLieSpan.div2 (DyadicLieSpan.div2 hc2)
   have hsym2 := DyadicLieSpan.comm hH₀ (hconn (cubDefU2 n hn) (cubDefV6 n hn))
@@ -3180,3 +3240,4 @@ theorem cub_cascade_of_skew_reach (n : Nat) (hn : 4 ≤ n)
 #print axioms cub_cascade_of_skew_reach
 
 -- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B12 END] ===
+
