@@ -2917,7 +2917,7 @@ private theorem cub_matMul_block7_row_zero {m : Nat} (A B : Mat m)
     (hBz : ∀ i k : Fin m, i.val < 7 → 7 ≤ k.val → B i k = 0)
     (i k : Fin m) (hi : i.val < 7) (hk : 7 ≤ k.val) :
     matMul A B i k = 0 := by
-  dsimp only [matMul]; apply foldl_zero_int; intro r
+  dsimp only [matMul]; apply RankJump.foldl_all_zero; intro r
   by_cases hr : r.val < 7
   · rw [hBz r k hr hk, Int.mul_zero]
   · rw [hAz i r hi (by omega), Int.zero_mul]
@@ -2927,7 +2927,7 @@ private theorem cub_matMul_block7_col_zero {m : Nat} (A B : Mat m)
     (hBz : ∀ k j : Fin m, 7 ≤ k.val → j.val < 7 → B k j = 0)
     (k j : Fin m) (hk : 7 ≤ k.val) (hj : j.val < 7) :
     matMul A B k j = 0 := by
-  dsimp only [matMul]; apply foldl_zero_int; intro r
+  dsimp only [matMul]; apply RankJump.foldl_all_zero; intro r
   by_cases hr : r.val < 7
   · rw [hAz k r hk hr, Int.zero_mul]
   · rw [hBz r j (by omega) hj, Int.mul_zero]
