@@ -3134,7 +3134,7 @@ private theorem cubSym26Mat_iso (n : Nat) (hn : 4 ≤ n) (a b : WorkIdx n)
           ite_eq_right (by dsimp only [cubDefU2, cubDefV6]; omega)]; rfl
 
 -- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B11 END] ===
- -- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B12 START] ===
+-- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B12 START] ===
 
 private theorem cubSym26Mat_in_span (n : Nat) (hn : 4 ≤ n)
     (hconn : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (cubicCochainMat n)) u v) :
@@ -3194,11 +3194,14 @@ private theorem cubSym26Mat_comm_skew (n : Nat) (hn : 4 ≤ n) :
       matMul (elemSkew u v) (matSmul 2 (elemSym u v)) := by
     funext i j; dsimp only [matMul]; congr 1; funext acc k
     by_cases hk : k = u ∨ k = v
-    · have hiso := cubSym26Mat_iso n hn k j hk
-      dsimp only [u, v] at hiso ⊢; rw [hiso]
+    · rcases hk with hku | hkv
+      · have hiso := cubSym26Mat_iso n hn k j (Or.inl hku)
+        dsimp only [u, v] at hiso ⊢; rw [hiso]
+      · have hiso := cubSym26Mat_iso n hn k j (Or.inr (Or.inl hkv))
+        dsimp only [u, v] at hiso ⊢; rw [hiso]
     · have hsk : elemSkew u v i k = 0 := by
         dsimp only [elemSkew, matSub, elemE]
-        rw [ite_eq_right (fun h => hk (Or.inl h.2)), ite_eq_right (fun h => hk (Or.inr h.2))]; rfl
+        rw [ite_eq_right (fun h => hk (Or.inr h.2)), ite_eq_right (fun h => hk (Or.inl h.2))]; rfl
       rw [hsk, Int.zero_mul, Int.zero_mul]
   change matSub (matMul (cubSym26Mat n hn) (elemSkew u v))
     (matMul (elemSkew u v) (cubSym26Mat n hn)) = matSmul (-2) (matSmul 2 (elemDiag u v))
@@ -3240,4 +3243,3 @@ theorem cub_cascade_of_skew_reach (n : Nat) (hn : 4 ≤ n)
 #print axioms cub_cascade_of_skew_reach
 
 -- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B12 END] ===
- 
