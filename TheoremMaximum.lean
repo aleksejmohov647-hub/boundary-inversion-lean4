@@ -2984,7 +2984,7 @@ private theorem cub_compressedL0_block7_val {n : Nat} (hn : 4 ≤ n) (i j : Fin 
       ⟨j.val, Nat.lt_of_lt_of_le j.isLt hm⟩ = cubL0Model7 i j := by
   intro hm; dsimp only [compressedL, cubL0Model7, basisCubeIdx, workToCubeIdx]
   by_cases hcond : ((1 <<< 0) ^^^ (j.val + 1)) = i.val + 1
-  · rw [ite_eq_left hcond, ite_eq_left hcond, cubicCochainMat_mod8]; rfl
+  · rw [ite_eq_left hcond, ite_eq_left hcond, cubicCochainMat_mod8]
   · rw [ite_eq_right hcond, ite_eq_right hcond]
 
 private theorem cub_compressedR1_block7_val {n : Nat} (hn : 4 ≤ n) (i j : Fin 7) :
@@ -2993,7 +2993,7 @@ private theorem cub_compressedR1_block7_val {n : Nat} (hn : 4 ≤ n) (i j : Fin 
       ⟨j.val, Nat.lt_of_lt_of_le j.isLt hm⟩ = cubR1Model7 i j := by
   intro hm; dsimp only [compressedR, cubR1Model7, basisCubeIdx, workToCubeIdx]
   by_cases hcond : ((j.val + 1) ^^^ (1 <<< 1)) = i.val + 1
-  · rw [ite_eq_left hcond, ite_eq_left hcond, cubicCochainMat_mod8]; rfl
+  · rw [ite_eq_left hcond, ite_eq_left hcond, cubicCochainMat_mod8]
   · rw [ite_eq_right hcond, ite_eq_right hcond]
 
 private theorem cub_compressedR2_block7_val {n : Nat} (hn : 4 ≤ n) (i j : Fin 7) :
@@ -3002,7 +3002,9 @@ private theorem cub_compressedR2_block7_val {n : Nat} (hn : 4 ≤ n) (i j : Fin 
       ⟨j.val, Nat.lt_of_lt_of_le j.isLt hm⟩ = cubR2Model7 i j := by
   intro hm; dsimp only [compressedR, cubR2Model7, basisCubeIdx, workToCubeIdx]
   by_cases hcond : ((j.val + 1) ^^^ (1 <<< 2)) = i.val + 1
-  · rw [ite_eq_left hcond, ite_eq_left hcond, cubicCochainMat_mod8]; rfl
+  · rw [ite_eq_left hcond, ite_eq_left hcond, cubicCochainMat_mod8]
   · rw [ite_eq_right hcond, ite_eq_right hcond]
+
+#eval IO.println s!"TEST_CUB_B9_OK: {(List.finRange 7).all fun i => (List.finRange 7).all fun j => compressedL (cubicCochainMat 4) 0 ⟨i.val, by omega⟩ ⟨j.val, by omega⟩ == cubL0Model7 i j}"
 
 -- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B9 END] ===
