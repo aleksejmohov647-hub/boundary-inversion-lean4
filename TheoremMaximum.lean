@@ -3541,20 +3541,29 @@ private theorem cub_lower_elemDiag_of_hlow (n : Nat) (hn : 4 ≤ n)
           (fun h => by rw [hu2] at huw; exact huw (embedLower_inj h))
           (fun h => hw6 (embedLower_inj h).symm)
           h26 (hlow v6 w)
-    · have hS_u6 : DyadicLieSpan (CompressedGen (cubicCochainMat (n + 1))) (elemSym (embedLower u) (embedLower v6)) := by
-        rw [elemSym_comm]
-        exact sym_of_sym_skew
-          (fun h => by have := congrArg Fin.val (embedLower_inj h); dsimp only [v6, u2] at this; omega)
-          (fun h => by have := congrArg Fin.val (embedLower_inj h); dsimp only [v6, workDim] at this; omega)
-          (fun h => hu2 (embedLower_inj h).symm)
-          (by rw [elemSym_comm]; exact h26) (hlow u2 u)
-      by_cases hw6 : w = v6
-      · rw [hw6]; exact hS_u6
-      · exact sym_of_sym_skew
-          (fun h => by have := congrArg Fin.val (embedLower_inj h); dsimp only [v6, workDim] at this; omega)
-          (fun h => huw (embedLower_inj h))
-          (fun h => hw6 (embedLower_inj h).symm)
-          hS_u6 (hlow v6 w)
+    · by_cases hu6 : u = v6
+      · rw [hu6]
+        by_cases hw2 : w = u2
+        · rw [hw2, elemSym_comm]; exact h26
+        · exact sym_of_sym_skew
+            (fun h => by have := congrArg Fin.val (embedLower_inj h); dsimp only [v6, u2] at this; omega)
+            (fun h => by rw [hu6] at huw; exact huw (embedLower_inj h))
+            (fun h => hw2 (embedLower_inj h).symm)
+            (by rw [elemSym_comm]; exact h26) (hlow u2 w)
+      · have hS_u6 : DyadicLieSpan (CompressedGen (cubicCochainMat (n + 1))) (elemSym (embedLower u) (embedLower v6)) := by
+          rw [elemSym_comm]
+          exact sym_of_sym_skew
+            (fun h => by have := congrArg Fin.val (embedLower_inj h); dsimp only [v6, u2] at this; omega)
+            (fun h => hu6 (embedLower_inj h).symm)
+            (fun h => hu2 (embedLower_inj h).symm)
+            (by rw [elemSym_comm]; exact h26) (hlow u2 u)
+        by_cases hw6 : w = v6
+        · rw [hw6]; exact hS_u6
+        · exact sym_of_sym_skew
+            (fun h => hu6 (embedLower_inj h))
+            (fun h => huw (embedLower_inj h))
+            (fun h => hw6 (embedLower_inj h).symm)
+            hS_u6 (hlow v6 w)
   exact cub_elemDiag_of_skew_reach (fun h => huw (embedLower_inj h)) hS_uw (hlow u w)
 
 private theorem cub_build_eq_low_bridge_succ (n : Nat) (hn : 4 ≤ n)
@@ -3603,16 +3612,13 @@ private theorem cub_build_eq_low_bridge_succ (n : Nat) (hn : 4 ≤ n)
     by_cases hi_u : i = ulow
     · rw [hi_u]
       by_cases hj_u : j = ulow
-      · rw [hj_u]; simp only [↓reduceIte]; omega
+      · rw [hj_u]; simp only [Fin.ext_iff, ulow, w0, elow, eqLowIdx, embedLower, ztop, z0]; split_ifs <;> omega
       · by_cases hj_w : j = w0
-        · rw [hj_w, hw0_zero.2 ulow]; simp only [huw, ↓reduceIte]; omega
+        · rw [hj_w, hw0_zero.2 ulow]; simp only [Fin.ext_iff, ulow, w0, elow, eqLowIdx, embedLower, ztop, z0]; split_ifs <;> omega
         · by_cases hj_el : j = elow
           · rw [hj_el]
             have hv := hcol_el ulow; simp only [↓reduceIte] at hv
-            rw [hv]
-            have h1 : elow ≠ ulow := by
-              intro h; have := congrArg Fin.val h; dsimp only [elow, ulow, eqLowIdx, embedLower, ztop] at this; omega
-            simp only [huw, h1, h1.symm, ↓reduceIte]; omega
+            rw [hv]; simp only [Fin.ext_iff, ulow, w0, elow, eqLowIdx, embedLower, ztop, z0]; split_ifs <;> omega
           · have hL0 : compressedL (cubicCochainMat (n + 1)) a0 ulow j = 0 := by
               dsimp only [compressedL, a0, ulow, embedLower, ztop, basisCubeIdx, workToCubeIdx]
               apply ite_eq_right; intro hcond
@@ -3621,34 +3627,27 @@ private theorem cub_build_eq_low_bridge_succ (n : Nat) (hn : 4 ≤ n)
               have hsub2 : 2 ^ n - 3 + 1 = 2 ^ n - 2 := by omega
               rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor, hsub2, Nat.xor_comm 1 (2 ^ n - 2), hxor2] at hq1
               exact hj_el (Fin.ext (by dsimp only [elow, eqLowIdx]; omega))
-            rw [hL0]
-            have h1 : ulow ≠ elow := by
-              intro h; have := congrArg Fin.val h; dsimp only [elow, ulow, eqLowIdx, embedLower, ztop] at this; omega
-            simp only [huw, hj_u, hj_w, hj_el, h1, ↓reduceIte]; omega
+            rw [hL0]; simp only [Fin.ext_iff, ulow, w0, elow, eqLowIdx, embedLower, ztop, z0]; split_ifs <;> omega
     · by_cases hi_w : i = w0
-      · rw [hi_w, hw0_zero.1 j]; simp only [huw.symm, ↓reduceIte]; omega
+      · rw [hi_w, hw0_zero.1 j]; simp only [Fin.ext_iff, ulow, w0, elow, eqLowIdx, embedLower, ztop, z0]; split_ifs <;> omega
       · by_cases hj_u : j = ulow
         · rw [hj_u]
           by_cases hi_el : i = elow
           · rw [hi_el]
             have hv := hrow_el ulow; simp only [↓reduceIte] at hv
-            rw [hv]
-            have h1 : elow ≠ ulow := by
-              intro h; have := congrArg Fin.val h; dsimp only [elow, ulow, eqLowIdx, embedLower, ztop] at this; omega
-            simp only [h1, h1.symm, ↓reduceIte]; omega
+            rw [hv]; simp only [Fin.ext_iff, ulow, w0, elow, eqLowIdx, embedLower, ztop, z0]; split_ifs <;> omega
           · have hL0 : compressedL (cubicCochainMat (n + 1)) a0 i ulow = 0 := by
               dsimp only [compressedL, a0, ulow, embedLower, ztop, basisCubeIdx, workToCubeIdx]
               apply ite_eq_right; intro hcond
               have hsub2 : 2 ^ n - 3 + 1 = 2 ^ n - 2 := by omega
               rw [hsh, hsub2, Nat.xor_comm 1 (2 ^ n - 2), hxor2] at hcond
               exact hi_el (Fin.ext (by dsimp only [elow, eqLowIdx]; omega))
-            rw [hL0]; simp only [hi_u, hi_w, hi_el, ↓reduceIte]; omega
+            rw [hL0]; simp only [Fin.ext_iff, ulow, w0, elow, eqLowIdx, embedLower, ztop, z0]; split_ifs <;> omega
         · by_cases hj_w : j = w0
-          · rw [hj_w, hw0_zero.2 i]; simp only [hi_u, hi_w, ↓reduceIte]; omega
-          · simp only [hi_u, hi_w, hj_u, hj_w, ↓reduceIte]; omega
+          · rw [hj_w, hw0_zero.2 i]; simp only [Fin.ext_iff, ulow, w0, elow, eqLowIdx, embedLower, ztop, z0]; split_ifs <;> omega
+          · simp only [Fin.ext_iff, ulow, w0, elow, eqLowIdx, embedLower, ztop, z0]; split_ifs <;> omega
   dsimp only [DyadicSkewReach]
   rw [heq] at hc
   exact hc
 
 -- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B13-2B-1B-i END] ===
-
