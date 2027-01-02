@@ -2965,44 +2965,52 @@ private theorem cub_matMul_block7_restrict {m : Nat} (hm : 7 ≤ m) (A B : Mat m
       hA7 i ⟨6, by decide⟩, hB7 ⟨6, by decide⟩ j]
 
 -- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B8 END] ===
--- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B9 START] ===
+-- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B10 START] ===
 
-private theorem cub_matComm_block7_restrict {m : Nat} (hm : 7 ≤ m) (A B : Mat m) (A7 B7 : Mat 7)
-    (hAz : ∀ i k : Fin m, i.val < 7 → 7 ≤ k.val → A i k = 0)
-    (hBz : ∀ i k : Fin m, i.val < 7 → 7 ≤ k.val → B i k = 0)
-    (hA7 : ∀ i j : Fin 7, A ⟨i.val, Nat.lt_of_lt_of_le i.isLt hm⟩ ⟨j.val, Nat.lt_of_lt_of_le j.isLt hm⟩ = A7 i j)
-    (hB7 : ∀ i j : Fin 7, B ⟨i.val, Nat.lt_of_lt_of_le i.isLt hm⟩ ⟨j.val, Nat.lt_of_lt_of_le j.isLt hm⟩ = B7 i j)
-    (i j : Fin 7) :
-    matComm A B ⟨i.val, Nat.lt_of_lt_of_le i.isLt hm⟩ ⟨j.val, Nat.lt_of_lt_of_le j.isLt hm⟩ = matComm A7 B7 i j := by
-  dsimp only [matComm, matSub]
-  rw [cub_matMul_block7_restrict hm A B A7 B7 hAz hA7 hB7 i j,
-      cub_matMul_block7_restrict hm B A B7 A7 hBz hB7 hA7 i j]
+private def cubDefU2 (n : Nat) (hn : 4 ≤ n) : WorkIdx n :=
+  ⟨2, by have := cub_sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
 
-private theorem cub_compressedL0_block7_val {n : Nat} (hn : 4 ≤ n) (i j : Fin 7) :
-    let hm : 7 ≤ workDim n := by have := cub_sixteen_le_two_pow hn; dsimp only [workDim]; omega
-    compressedL (cubicCochainMat n) ⟨0, by omega⟩ ⟨i.val, Nat.lt_of_lt_of_le i.isLt hm⟩
-      ⟨j.val, Nat.lt_of_lt_of_le j.isLt hm⟩ = cubL0Model7 i j := by
-  intro hm; dsimp only [compressedL, cubL0Model7, basisCubeIdx, workToCubeIdx]
-  by_cases hcond : ((1 <<< 0) ^^^ (j.val + 1)) = i.val + 1
-  · rw [ite_eq_left hcond, ite_eq_left hcond, cubicCochainMat_mod8]
-  · rw [ite_eq_right hcond, ite_eq_right hcond]
+private def cubDefV6 (n : Nat) (hn : 4 ≤ n) : WorkIdx n :=
+  ⟨6, by have := cub_sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
 
-private theorem cub_compressedR1_block7_val {n : Nat} (hn : 4 ≤ n) (i j : Fin 7) :
-    let hm : 7 ≤ workDim n := by have := cub_sixteen_le_two_pow hn; dsimp only [workDim]; omega
-    compressedR (cubicCochainMat n) ⟨1, by omega⟩ ⟨i.val, Nat.lt_of_lt_of_le i.isLt hm⟩
-      ⟨j.val, Nat.lt_of_lt_of_le j.isLt hm⟩ = cubR1Model7 i j := by
-  intro hm; dsimp only [compressedR, cubR1Model7, basisCubeIdx, workToCubeIdx]
-  by_cases hcond : ((j.val + 1) ^^^ (1 <<< 1)) = i.val + 1
-  · rw [ite_eq_left hcond, ite_eq_left hcond, cubicCochainMat_mod8]
-  · rw [ite_eq_right hcond, ite_eq_right hcond]
+private theorem cubDefU2_ne_V6 (n : Nat) (hn : 4 ≤ n) : cubDefU2 n hn ≠ cubDefV6 n hn := by
+  intro h; have hv := congrArg Fin.val h; dsimp only [cubDefU2, cubDefV6] at hv; omega
 
-private theorem cub_compressedR2_block7_val {n : Nat} (hn : 4 ≤ n) (i j : Fin 7) :
-    let hm : 7 ≤ workDim n := by have := cub_sixteen_le_two_pow hn; dsimp only [workDim]; omega
-    compressedR (cubicCochainMat n) ⟨2, by omega⟩ ⟨i.val, Nat.lt_of_lt_of_le i.isLt hm⟩
-      ⟨j.val, Nat.lt_of_lt_of_le j.isLt hm⟩ = cubR2Model7 i j := by
-  intro hm; dsimp only [compressedR, cubR2Model7, basisCubeIdx, workToCubeIdx]
-  by_cases hcond : ((j.val + 1) ^^^ (1 <<< 2)) = i.val + 1
-  · rw [ite_eq_left hcond, ite_eq_left hcond, cubicCochainMat_mod8]
-  · rw [ite_eq_right hcond, ite_eq_right hcond]
+private def cubSym26Mat (n : Nat) (hn : 4 ≤ n) : Mat (workDim n) :=
+  let L0 := compressedL (cubicCochainMat n) ⟨0, by omega⟩
+  let R1 := compressedR (cubicCochainMat n) ⟨1, by omega⟩
+  let R2 := compressedR (cubicCochainMat n) ⟨2, by omega⟩
+  let M52 := matComm R1 (matComm R1 (matComm L0 R2))
+  let M26 := matComm R1 (matComm R1 (matComm L0 M52))
+  matSub M26 (matSmul 10 (elemSkew (cubDefU2 n hn) (cubDefV6 n hn)))
 
--- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B9 END] ===
+private theorem cubSym26Mat_row_zero (n : Nat) (hn : 4 ≤ n)
+    (i k : WorkIdx n) (hi : i.val < 7) (hk : 7 ≤ k.val) :
+    cubSym26Mat n hn i k = 0 := by
+  dsimp only [cubSym26Mat]
+  have hL0 := cub_L_block7_row_zero (⟨0, by omega⟩ : Fin n) (by decide)
+  have hR1 := cub_R_block7_row_zero (⟨1, by omega⟩ : Fin n) (by decide)
+  have hR2 := cub_R_block7_row_zero (⟨2, by omega⟩ : Fin n) (by decide)
+  have h52 := cub_matComm_block7_row_zero _ _ hR1 (cub_matComm_block7_row_zero _ _ hR1 (cub_matComm_block7_row_zero _ _ hL0 hR2))
+  have h26 := cub_matComm_block7_row_zero _ _ hR1 (cub_matComm_block7_row_zero _ _ hR1 (cub_matComm_block7_row_zero _ _ hL0 h52))
+  dsimp only [matSub, matSmul, elemSkew, elemE, cubDefU2, cubDefV6]
+  rw [h26 i k hi hk,
+      ite_eq_right (fun h => by have hv := congrArg Fin.val h.2; dsimp at hv; omega),
+      ite_eq_right (fun h => by have hv := congrArg Fin.val h.2; dsimp at hv; omega)]; omega
+
+private theorem cubSym26Mat_col_zero (n : Nat) (hn : 4 ≤ n)
+    (k j : WorkIdx n) (hk : 7 ≤ k.val) (hj : j.val < 7) :
+    cubSym26Mat n hn k j = 0 := by
+  dsimp only [cubSym26Mat]
+  have hL0 := cub_L_block7_col_zero (⟨0, by omega⟩ : Fin n) (by decide)
+  have hR1 := cub_R_block7_col_zero (⟨1, by omega⟩ : Fin n) (by decide)
+  have hR2 := cub_R_block7_col_zero (⟨2, by omega⟩ : Fin n) (by decide)
+  have h52 := cub_matComm_block7_col_zero _ _ hR1 (cub_matComm_block7_col_zero _ _ hR1 (cub_matComm_block7_col_zero _ _ hL0 hR2))
+  have h26 := cub_matComm_block7_col_zero _ _ hR1 (cub_matComm_block7_col_zero _ _ hR1 (cub_matComm_block7_col_zero _ _ hL0 h52))
+  dsimp only [matSub, matSmul, elemSkew, elemE, cubDefU2, cubDefV6]
+  rw [h26 k j hk hj,
+      ite_eq_right (fun h => by have hv := congrArg Fin.val h.1; dsimp at hv; omega),
+      ite_eq_right (fun h => by have hv := congrArg Fin.val h.1; dsimp at hv; omega)]; omega
+
+-- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B10 END] ===
+
