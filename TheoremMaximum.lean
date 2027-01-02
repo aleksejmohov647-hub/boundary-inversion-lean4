@@ -3587,6 +3587,14 @@ private theorem cub_lower_elemDiag_of_hlow (n : Nat) (hn : 4 ≤ n)
 
 -- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B13-2B-1B-i-B START] ===
 
+private theorem cub_ite_any_left {α : Type} {c : Prop} [h : Decidable c] (hc : c) (t e : α) :
+    @ite α c h t e = t := by
+  cases h with | isFalse hn => exact absurd hc hn | isTrue _ => rfl
+
+private theorem cub_ite_any_right {α : Type} {c : Prop} [h : Decidable c] (hc : ¬c) (t e : α) :
+    @ite α c h t e = e := by
+  cases h with | isFalse _ => rfl | isTrue hp => exact absurd hp hc
+
 private theorem cub_compressedL_axis0_w0_zero (n : Nat) (hn : 4 ≤ n) :
     let a0 : Fin (n + 1) := ⟨0, by omega⟩
     let w : WorkIdx (n + 1) := embedLower ⟨0, by have := cub_sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
@@ -3649,42 +3657,42 @@ private theorem cub_build_eq_low_bridge_succ (n : Nat) (hn : 4 ≤ n)
       elemSkew elow ulow := by
     funext i j; rw [double_comm_elemDiag_apply]; dsimp only [diagWeight, elemSkew, matSub, elemE]
     by_cases hie : i = elow
-    · rw [hie, hr_e j, cub_ite_false hne_eu, cub_ite_false hne_ew,
-          cub_ite_false (fun h : elow = ulow ∧ j = elow => hne_eu h.1)]
+    · rw [hie, hr_e j, cub_ite_any_right hne_eu, cub_ite_any_right hne_ew,
+          cub_ite_any_right (fun h : elow = ulow ∧ j = elow => hne_eu h.1)]
       by_cases hju : j = ulow
-      · rw [hju, cub_ite_true (rfl : ulow = embedLower _), cub_ite_false hne_uw,
-            cub_ite_true (⟨rfl, rfl⟩ : elow = elow ∧ ulow = ulow)]; decide
-      · rw [cub_ite_false (fun h : j = embedLower _ => hju h),
-            cub_ite_false hju,
-            cub_ite_false (fun h : elow = elow ∧ j = ulow => hju h.2)]
+      · rw [hju, cub_ite_any_left (Fin.ext rfl : ulow = _), cub_ite_any_right hne_uw,
+            cub_ite_any_left (⟨rfl, rfl⟩ : elow = elow ∧ ulow = ulow)]; decide
+      · rw [cub_ite_any_right (fun h => hju (Fin.ext (congrArg Fin.val h))),
+            cub_ite_any_right hju,
+            cub_ite_any_right (fun h : elow = elow ∧ j = ulow => hju h.2)]
         simp only [Int.mul_zero, Int.sub_self]
     · by_cases hje : j = elow
-      · rw [hje, hc_e i, cub_ite_false hne_eu, cub_ite_false hne_ew,
-            cub_ite_false (fun h : i = elow ∧ elow = ulow => hne_eu h.2)]
+      · rw [hje, hc_e i, cub_ite_any_right hne_eu, cub_ite_any_right hne_ew,
+            cub_ite_any_right (fun h : i = elow ∧ elow = ulow => hne_eu h.2)]
         by_cases hiu : i = ulow
-        · rw [hiu, cub_ite_true (rfl : ulow = embedLower _), cub_ite_false hne_uw,
-              cub_ite_false (fun h : ulow = elow ∧ elow = ulow => hne_eu h.1),
-              cub_ite_true (⟨rfl, rfl⟩ : ulow = ulow ∧ elow = elow)]; decide
-        · rw [cub_ite_false (fun h : i = embedLower _ => hiu h),
-              cub_ite_false hiu,
-              cub_ite_false (fun h : i = ulow ∧ elow = elow => hiu h.1)]
+        · rw [hiu, cub_ite_any_left (Fin.ext rfl : ulow = _), cub_ite_any_right hne_uw,
+              cub_ite_any_right (fun h : ulow = elow ∧ elow = ulow => hne_eu h.1),
+              cub_ite_any_left (⟨rfl, rfl⟩ : ulow = ulow ∧ elow = elow)]; decide
+        · rw [cub_ite_any_right (fun h => hiu (Fin.ext (congrArg Fin.val h))),
+              cub_ite_any_right hiu,
+              cub_ite_any_right (fun h : i = ulow ∧ elow = elow => hiu h.1)]
           simp only [Int.mul_zero, Int.sub_self]
-      · rw [cub_ite_false (fun h : i = elow ∧ j = ulow => hie h.1),
-            cub_ite_false (fun h : i = ulow ∧ j = elow => hje h.2)]
+      · rw [cub_ite_any_right (fun h : i = elow ∧ j = ulow => hie h.1),
+            cub_ite_any_right (fun h : i = ulow ∧ j = elow => hje h.2)]
         by_cases hiu : i = ulow
         · rw [hiu, (hr_u j hje : compressedL (cubicCochainMat (n + 1)) ⟨0, by omega⟩ ulow j = 0)]
           simp only [Int.mul_zero, Int.sub_self]
         · by_cases hju : j = ulow
           · rw [hju, (hc_u i hie : compressedL (cubicCochainMat (n + 1)) ⟨0, by omega⟩ i ulow = 0)]
             simp only [Int.mul_zero, Int.sub_self]
-          · rw [cub_ite_false hiu, cub_ite_false hju]
+          · rw [cub_ite_any_right hiu, cub_ite_any_right hju]
             by_cases hiw : i = wlow
             · rw [hiw, (hr_w j : compressedL (cubicCochainMat (n + 1)) ⟨0, by omega⟩ wlow j = 0)]
               simp only [Int.mul_zero, Int.sub_self]
             · by_cases hjw : j = wlow
               · rw [hjw, (hc_w i : compressedL (cubicCochainMat (n + 1)) ⟨0, by omega⟩ i wlow = 0)]
                 simp only [Int.mul_zero, Int.sub_self]
-              · rw [cub_ite_false hiw, cub_ite_false hjw]; simp only [Int.zero_mul, Int.mul_zero, Int.sub_self]
+              · rw [cub_ite_any_right hiw, cub_ite_any_right hjw]; simp only [Int.zero_mul, Int.mul_zero, Int.sub_self]
   dsimp only [DyadicSkewReach]; rwa [hm] at hc
 
 -- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B13-2B-1B-i-B END] ===
