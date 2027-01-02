@@ -3495,3 +3495,29 @@ private theorem cub_eqHigh_axis0_entries (n : Nat) (hn : 4 ≤ n) :
       exact hp' (Fin.ext (by dsimp only [uhigh, embedUpper]; omega))
 
 -- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B13-2A END] ===
+-- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B13-2B-1A START] ===
+
+private theorem cub_elemDiag_double_comm_eq {m : Nat} (u w : Fin m) (_huw : u ≠ w) (M : Mat m) :
+    matComm (elemDiag u w) (matComm (elemDiag u w) M) =
+      fun i j =>
+        let wi : Int := (if i = u then 1 else 0) - (if i = w then 1 else 0)
+        let wj : Int := (if j = u then 1 else 0) - (if j = w then 1 else 0)
+        (wi - wj) * (wi - wj) * M i j := by
+  funext i j
+  rw [double_comm_elemDiag_apply M u w i j]
+  dsimp only [diagWeight]
+  rw [← Int.mul_assoc]
+
+private theorem cub_elemDiag_of_skew_reach {n : Nat} {G : Mat (workDim n) → Prop} {u w : WorkIdx n}
+    (huw : u ≠ w)
+    (hS : DyadicLieSpan G (elemSym u w)) (hA : DyadicSkewReach G u w) :
+    DyadicLieSpan G (elemDiag u w) := by
+  dsimp only [DyadicSkewReach] at hA
+  have hc := DyadicLieSpan.smul (-1) (DyadicLieSpan.comm hS hA)
+  rw [comm_elemSym_elemSkew_diag u w huw] at hc
+  have hpos : matSmul (-1) (matSmul (-2) (elemDiag u w)) = matSmul 2 (elemDiag u w) := by
+    funext i j; dsimp only [matSmul]; omega
+  rw [hpos] at hc
+  exact DyadicLieSpan.div2 hc
+
+-- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B13-2B-1A END] ===
