@@ -3093,7 +3093,7 @@ private theorem cubSym26Mat_block7_val (n : Nat) (hn : 4 ≤ n) (i j : Fin 7) :
   change matSub M26 (matSmul 10 (elemSkew (cubDefU2 n hn) (cubDefV6 n hn)))
     ⟨i.val, Nat.lt_of_lt_of_le i.isLt hm⟩ ⟨j.val, Nat.lt_of_lt_of_le j.isLt hm⟩ =
     matSub (matComm cubR1Model7 A1052) (matSmul 10 (elemSkew ⟨2, by decide⟩ ⟨6, by decide⟩)) i j
-  dsimp only [matSub, matSmul]; rw [h26 i j]
+  dsimp only [M26, matSub, matSmul]; rw [h26 i j]
   dsimp only [elemSkew, matSub, elemE, cubDefU2, cubDefV6]; simp only [Fin.ext_iff]
 
 private theorem cubSym26Mat_iso (n : Nat) (hn : 4 ≤ n) (a b : WorkIdx n)
@@ -3109,28 +3109,28 @@ private theorem cubSym26Mat_iso (n : Nat) (hn : 4 ≤ n) (a b : WorkIdx n)
         (cubSym26Raw7_cross_spec ⟨2, by decide⟩ ⟨b.val, hb⟩ (Or.inl rfl))
       rw [happly] at h1; rw [happly]; exact h1
     · rw [cubSym26Mat_row_zero n hn _ b (by dsimp only [cubDefU2]; omega) (by omega),
-          happly, ite_eq_right (fun h => by have hv := congrArg Fin.val h.2; dsimp only [cubDefU2, cubDefV6] at hv; omega),
-          ite_eq_right (fun h => by have hv := congrArg Fin.val h.2; dsimp only [cubDefU2, cubDefV6] at hv; omega)]; rfl
+          happly, ite_eq_right (by dsimp only [cubDefU2, cubDefV6]; omega),
+          ite_eq_right (by dsimp only [cubDefU2, cubDefV6]; omega)]; rfl
   · by_cases hb : b.val < 7
     · have h1 := (cubSym26Mat_block7_val n hn ⟨6, by decide⟩ ⟨b.val, hb⟩).trans
         (cubSym26Raw7_cross_spec ⟨6, by decide⟩ ⟨b.val, hb⟩ (Or.inr (Or.inl rfl)))
       rw [happly] at h1; rw [happly]; exact h1
     · rw [cubSym26Mat_row_zero n hn _ b (by dsimp only [cubDefV6]; omega) (by omega),
-          happly, ite_eq_right (fun h => by have hv := congrArg Fin.val h.2; dsimp only [cubDefU2, cubDefV6] at hv; omega),
-          ite_eq_right (fun h => by have hv := congrArg Fin.val h.2; dsimp only [cubDefU2, cubDefV6] at hv; omega)]; rfl
+          happly, ite_eq_right (by dsimp only [cubDefU2, cubDefV6]; omega),
+          ite_eq_right (by dsimp only [cubDefU2, cubDefV6]; omega)]; rfl
   · by_cases ha : a.val < 7
     · have h1 := (cubSym26Mat_block7_val n hn ⟨a.val, ha⟩ ⟨2, by decide⟩).trans
         (cubSym26Raw7_cross_spec ⟨a.val, ha⟩ ⟨2, by decide⟩ (Or.inr (Or.inr (Or.inl rfl))))
       rw [happly] at h1; rw [happly]; exact h1
     · rw [cubSym26Mat_col_zero n hn a _ (by omega) (by dsimp only [cubDefU2]; omega),
-          happly, ite_eq_right (fun h => by have hv := congrArg Fin.val h.1; dsimp only [cubDefU2, cubDefV6] at hv; omega),
-          ite_eq_right (fun h => by have hv := congrArg Fin.val h.1; dsimp only [cubDefU2, cubDefV6] at hv; omega)]; rfl
+          happly, ite_eq_right (by dsimp only [cubDefU2, cubDefV6]; omega),
+          ite_eq_right (by dsimp only [cubDefU2, cubDefV6]; omega)]; rfl
   · by_cases ha : a.val < 7
     · have h1 := (cubSym26Mat_block7_val n hn ⟨a.val, ha⟩ ⟨6, by decide⟩).trans
         (cubSym26Raw7_cross_spec ⟨a.val, ha⟩ ⟨6, by decide⟩ (Or.inr (Or.inr (Or.inr rfl))))
       rw [happly] at h1; rw [happly]; exact h1
     · rw [cubSym26Mat_col_zero n hn a _ (by omega) (by dsimp only [cubDefV6]; omega),
-          happly, ite_eq_right (fun h => by have hv := congrArg Fin.val h.1; dsimp only [cubDefU2, cubDefV6] at hv; omega),
-          ite_eq_right (fun h => by have hv := congrArg Fin.val h.1; dsimp only [cubDefU2, cubDefV6] at hv; omega)]; rfl
+          happly, ite_eq_right (by dsimp only [cubDefU2, cubDefV6]; omega),
+          ite_eq_right (by dsimp only [cubDefU2, cubDefV6]; omega)]; rfl
 
 -- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B11 END] ===
