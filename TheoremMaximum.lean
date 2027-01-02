@@ -2988,9 +2988,9 @@ private theorem cubSym26Mat_row_zero (n : Nat) (hn : 4 ≤ n)
     (i k : WorkIdx n) (hi : i.val < 7) (hk : 7 ≤ k.val) :
     cubSym26Mat n hn i k = 0 := by
   dsimp only [cubSym26Mat]
-  have hL0 := cub_L_block7_row_zero (⟨0, by omega⟩ : Fin n) (by decide)
-  have hR1 := cub_R_block7_row_zero (⟨1, by omega⟩ : Fin n) (by decide)
-  have hR2 := cub_R_block7_row_zero (⟨2, by omega⟩ : Fin n) (by decide)
+  have hL0 := cub_L_block7_row_zero (⟨0, by omega⟩ : Fin n) (by dsimp only; omega)
+  have hR1 := cub_R_block7_row_zero (⟨1, by omega⟩ : Fin n) (by dsimp only; omega)
+  have hR2 := cub_R_block7_row_zero (⟨2, by omega⟩ : Fin n) (by dsimp only; omega)
   have h52 := cub_matComm_block7_row_zero _ _ hR1 (cub_matComm_block7_row_zero _ _ hR1 (cub_matComm_block7_row_zero _ _ hL0 hR2))
   have h26 := cub_matComm_block7_row_zero _ _ hR1 (cub_matComm_block7_row_zero _ _ hR1 (cub_matComm_block7_row_zero _ _ hL0 h52))
   dsimp only [matSub, matSmul, elemSkew, elemE, cubDefU2, cubDefV6]
@@ -3002,9 +3002,9 @@ private theorem cubSym26Mat_col_zero (n : Nat) (hn : 4 ≤ n)
     (k j : WorkIdx n) (hk : 7 ≤ k.val) (hj : j.val < 7) :
     cubSym26Mat n hn k j = 0 := by
   dsimp only [cubSym26Mat]
-  have hL0 := cub_L_block7_col_zero (⟨0, by omega⟩ : Fin n) (by decide)
-  have hR1 := cub_R_block7_col_zero (⟨1, by omega⟩ : Fin n) (by decide)
-  have hR2 := cub_R_block7_col_zero (⟨2, by omega⟩ : Fin n) (by decide)
+  have hL0 := cub_L_block7_col_zero (⟨0, by omega⟩ : Fin n) (by dsimp only; omega)
+  have hR1 := cub_R_block7_col_zero (⟨1, by omega⟩ : Fin n) (by dsimp only; omega)
+  have hR2 := cub_R_block7_col_zero (⟨2, by omega⟩ : Fin n) (by dsimp only; omega)
   have h52 := cub_matComm_block7_col_zero _ _ hR1 (cub_matComm_block7_col_zero _ _ hR1 (cub_matComm_block7_col_zero _ _ hL0 hR2))
   have h26 := cub_matComm_block7_col_zero _ _ hR1 (cub_matComm_block7_col_zero _ _ hR1 (cub_matComm_block7_col_zero _ _ hL0 h52))
   dsimp only [matSub, matSmul, elemSkew, elemE, cubDefU2, cubDefV6]
@@ -3013,4 +3013,3 @@ private theorem cubSym26Mat_col_zero (n : Nat) (hn : 4 ≤ n)
       ite_eq_right (fun h => by have hv := congrArg Fin.val h.1; dsimp at hv; omega)]; omega
 
 -- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B10 END] ===
-
