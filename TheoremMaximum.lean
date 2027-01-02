@@ -3243,3 +3243,131 @@ theorem cub_cascade_of_skew_reach (n : Nat) (hn : 4 ≤ n)
 #print axioms cub_cascade_of_skew_reach
 
 -- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B12 END] ===
+-- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B13-1 START: Межслойный и экваториальные мосты для cubicCochainMat] ===
+
+private theorem cub_compressedL_top_comm_elemSkew_lower {n : Nat} (hn : 4 ≤ n) (u v : WorkIdx n) :
+    let top : Fin (n + 1) := ⟨n, Nat.lt_succ_self n⟩
+    matComm (compressedL (cubicCochainMat (n + 1)) top) (elemSkew (embedLower u) (embedLower v)) =
+      matSub (elemSym (embedUpper u) (embedLower v)) (elemSym (embedUpper v) (embedLower u)) := by
+  intro top
+  rw [cub_compressedL_top_eq_sl n hn]
+  exact sl_compressedL_top_comm_elemSkew_lower hn u v
+
+private theorem cub_extract_interlayer_sym_of_skew {n : Nat} (hn : 4 ≤ n) (u v w : WorkIdx n)
+    (huv : u ≠ v) (huw : u ≠ w) (hvw : v ≠ w)
+    (hlow_uv : DyadicSkewReach (CompressedGen (cubicCochainMat (n + 1))) (embedLower u) (embedLower v))
+    (hup_uw : DyadicSkewReach (CompressedGen (cubicCochainMat (n + 1))) (embedUpper u) (embedUpper w)) :
+    DyadicLieSpan (CompressedGen (cubicCochainMat (n + 1))) (elemSym (embedUpper w) (embedLower v)) := by
+  let top : Fin (n + 1) := ⟨n, Nat.lt_succ_self n⟩
+  have hc1 := DyadicLieSpan.comm (DyadicLieSpan.of_gen (CompressedGen.left top)) hlow_uv
+  rw [cub_compressedL_top_comm_elemSkew_lower hn u v] at hc1
+  have hc2 := DyadicLieSpan.comm hc1 hup_uw
+  have hsub_left : ∀ (A B C : Mat (workDim (n + 1))),
+      matComm (matSub A B) C = matSub (matComm A C) (matComm B C) := by
+    intro A B C; dsimp only [matComm]; rw [matMul_sub_left, matMul_sub_right]
+    funext i j; dsimp only [matSub]; omega
+  have hdisj : ∀ (a b c d : WorkIdx (n + 1)), a ≠ c → a ≠ d → b ≠ c → b ≠ d →
+      matComm (elemSym a b) (elemSkew c d) = fun _ _ => (0 : Int) := by
+    intro a b c d hac had hbc hbd
+    dsimp only [matComm, elemSym, elemSkew]
+    rw [matMul_add_left (elemE a b) (elemE b a), matMul_sub_right (elemE a b),
+        matMul_sub_right (elemE b a), matMul_sub_left (elemE c d) (elemE d c),
+        matMul_add_right (elemE c d), matMul_add_right (elemE d c),
+        matMul_elemE_ne a b c d hbc, matMul_elemE_ne a b d c hbd,
+        matMul_elemE_ne b a c d hac, matMul_elemE_ne b a d c had,
+        matMul_elemE_ne c d a b had.symm, matMul_elemE_ne c d b a hbd.symm,
+        matMul_elemE_ne d c a b hac.symm, matMul_elemE_ne d c b a hbc.symm]
+    funext i j; dsimp only [matAdd, matSub]; omega
+  rw [hsub_left, elemSym_symm (embedUpper u) (embedLower v),
+      comm_elemSym_elemSkew (embedLower v) (embedUpper u) (embedUpper w)
+        (embedLower_ne_embedUpper v u) (embedLower_ne_embedUpper v w) (fun h => huw (embedUpper_inj h)),
+      hdisj (embedUpper v) (embedLower u) (embedUpper u) (embedUpper w)
+        (fun h => huv.symm (embedUpper_inj h)) (fun h => hvw (embedUpper_inj h))
+        (embedLower_ne_embedUpper u u) (embedLower_ne_embedUpper u w),
+      elemSym_symm (embedLower v) (embedUpper w)] at hc2
+  have hsub0 : matSub (elemSym (embedUpper w) (embedLower v)) (fun _ _ => (0 : Int)) =
+      elemSym (embedUpper w) (embedLower v) := by
+    funext i j; dsimp only [matSub]; omega
+  rwa [hsub0] at hc2
+
+private theorem cub_lower_elemSym_26_of_hlow (n : Nat) (hn : 4 ≤ n)
+    (hlow : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (cubicCochainMat (n + 1))) (embedLower u) (embedLower v)) :
+    let u2 : WorkIdx n := ⟨2, by have := cub_sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+    let v6 : WorkIdx n := ⟨6, by have := cub_sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+    DyadicLieSpan (CompressedGen (cubicCochainMat (n + 1))) (elemSym (embedLower u2) (embedLower v6)) := by
+  intro u2 v6
+  have hn1 : 4 ≤ n + 1 := by omega
+  have hu2_eq : cubDefU2 (n + 1) hn1 = embedLower u2 := Fin.ext rfl
+  have hv6_eq : cubDefV6 (n + 1) hn1 = embedLower v6 := Fin.ext rfl
+  have hne : embedLower u2 ≠ embedLower v6 := by
+    intro h; have := congrArg Fin.val h; dsimp only [embedLower, u2, v6] at this; omega
+  have hL0 : DyadicLieSpan (CompressedGen (cubicCochainMat (n + 1)))
+      (compressedL (cubicCochainMat (n + 1)) ⟨0, by omega⟩) :=
+    DyadicLieSpan.of_gen (CompressedGen.left (⟨0, by omega⟩ : Fin (n + 1)))
+  have hR1 : DyadicLieSpan (CompressedGen (cubicCochainMat (n + 1)))
+      (compressedR (cubicCochainMat (n + 1)) ⟨1, by omega⟩) :=
+    DyadicLieSpan.of_gen (CompressedGen.right (⟨1, by omega⟩ : Fin (n + 1)))
+  have hR2 : DyadicLieSpan (CompressedGen (cubicCochainMat (n + 1)))
+      (compressedR (cubicCochainMat (n + 1)) ⟨2, by omega⟩) :=
+    DyadicLieSpan.of_gen (CompressedGen.right (⟨2, by omega⟩ : Fin (n + 1)))
+  have hM26 := DyadicLieSpan.comm hR1 (DyadicLieSpan.comm hR1
+    (DyadicLieSpan.comm hL0 (DyadicLieSpan.comm hR1 (DyadicLieSpan.comm hR1 (DyadicLieSpan.comm hL0 hR2)))))
+  have hsk26 : DyadicLieSpan (CompressedGen (cubicCochainMat (n + 1)))
+      (elemSkew (cubDefU2 (n + 1) hn1) (cubDefV6 (n + 1) hn1)) := by
+    rw [hu2_eq, hv6_eq]; exact hlow u2 v6
+  have hsub := DyadicLieSpan.add hM26 (DyadicLieSpan.smul (-10) hsk26)
+  have hdef_span : DyadicLieSpan (CompressedGen (cubicCochainMat (n + 1))) (cubSym26Mat (n + 1) hn1) := by
+    have heq : matAdd (matComm (compressedR (cubicCochainMat (n + 1)) ⟨1, by omega⟩)
+        (matComm (compressedR (cubicCochainMat (n + 1)) ⟨1, by omega⟩)
+          (matComm (compressedL (cubicCochainMat (n + 1)) ⟨0, by omega⟩)
+            (matComm (compressedR (cubicCochainMat (n + 1)) ⟨1, by omega⟩)
+              (matComm (compressedR (cubicCochainMat (n + 1)) ⟨1, by omega⟩)
+                (matComm (compressedL (cubicCochainMat (n + 1)) ⟨0, by omega⟩)
+                  (compressedR (cubicCochainMat (n + 1)) ⟨2, by omega⟩)))))))
+        (matSmul (-10) (elemSkew (cubDefU2 (n + 1) hn1) (cubDefV6 (n + 1) hn1))) =
+        cubSym26Mat (n + 1) hn1 := by
+      funext i j; dsimp only [cubSym26Mat, matAdd, matSub, matSmul]; omega
+    rwa [heq] at hsub
+  have hc1 := DyadicLieSpan.comm hdef_span hsk26
+  rw [cubSym26Mat_comm_skew (n + 1) hn1, hu2_eq, hv6_eq] at hc1
+  have hc2 := DyadicLieSpan.smul (-1) hc1
+  have hpos : matSmul (-1) (matSmul (-2) (matSmul 2 (elemDiag (embedLower u2) (embedLower v6)))) =
+      matSmul 2 (matSmul 2 (elemDiag (embedLower u2) (embedLower v6))) := by
+    funext i j; dsimp only [matSmul]; omega
+  rw [hpos] at hc2
+  have hH := DyadicLieSpan.div2 (DyadicLieSpan.div2 hc2)
+  have hsym2 := DyadicLieSpan.comm hH (hlow u2 v6)
+  rw [matComm_elemDiag_elemSkew_self2 (embedLower u2) (embedLower v6) hne] at hsym2
+  exact DyadicLieSpan.div2 hsym2
+
+private theorem cub_build_interlayer_bridge_succ (n : Nat) (hn : 4 ≤ n)
+    (hlow : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (cubicCochainMat (n + 1))) (embedLower u) (embedLower v))
+    (hup : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (cubicCochainMat (n + 1))) (embedUpper u) (embedUpper v)) :
+    let z₀ : WorkIdx n := ⟨0, by have := cub_sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
+    DyadicSkewReach (CompressedGen (cubicCochainMat (n + 1))) (embedLower z₀) (embedUpper z₀) := by
+  intro z₀
+  have hm : 14 ≤ workDim n := by have := cub_sixteen_le_two_pow hn; dsimp only [workDim]; omega
+  let u2 : WorkIdx n := ⟨2, by omega⟩
+  let v6 : WorkIdx n := ⟨6, by omega⟩
+  have h26 := cub_lower_elemSym_26_of_hlow n hn hlow
+  have h06 := DyadicLieSpan.comm h26 (hlow u2 z₀)
+  rw [elemSym_symm (embedLower u2) (embedLower v6),
+      comm_elemSym_elemSkew (embedLower v6) (embedLower u2) (embedLower z₀)
+        (fun h => by have := congrArg Fin.val (embedLower_inj h); dsimp only [v6, u2] at this; omega)
+        (fun h => by have := congrArg Fin.val (embedLower_inj h); dsimp only [v6, z₀] at this; omega)
+        (fun h => by have := congrArg Fin.val (embedLower_inj h); dsimp only [u2, z₀] at this; omega)] at h06
+  have hinter := cub_extract_interlayer_sym_of_skew hn u2 v6 z₀
+    (fun h => by have := congrArg Fin.val h; dsimp only [u2, v6] at this; omega)
+    (fun h => by have := congrArg Fin.val h; dsimp only [u2, z₀] at this; omega)
+    (fun h => by have := congrArg Fin.val h; dsimp only [v6, z₀] at this; omega)
+    (hlow u2 v6) (hup u2 z₀)
+  have hbr := DyadicLieSpan.comm h06 hinter
+  rw [elemSym_symm (embedLower v6) (embedLower z₀),
+      elemSym_symm (embedUpper z₀) (embedLower v6),
+      comm_elemSym_chain_work (embedLower z₀) (embedLower v6) (embedUpper z₀)
+        (fun h => by have := congrArg Fin.val (embedLower_inj h); dsimp only [z₀, v6] at this; omega)
+        (embedLower_ne_embedUpper z₀ z₀)
+        (embedLower_ne_embedUpper v6 z₀)] at hbr
+  exact hbr
+
+-- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B13-1 END] ===
