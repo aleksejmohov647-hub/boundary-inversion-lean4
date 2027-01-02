@@ -3134,3 +3134,49 @@ private theorem cubSym26Mat_iso (n : Nat) (hn : 4 ≤ n) (a b : WorkIdx n)
           ite_eq_right (by dsimp only [cubDefU2, cubDefV6]; omega)]; rfl
 
 -- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B11 END] ===
+-- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B12 START] ===
+
+private theorem cubSym26Mat_in_span (n : Nat) (hn : 4 ≤ n)
+    (hconn : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (cubicCochainMat n)) u v) :
+    DyadicLieSpan (CompressedGen (cubicCochainMat n)) (cubSym26Mat n hn) := by
+  let L0 := DyadicLieSpan.of_gen (CompressedGen.left (⟨0, by omega⟩ : Fin n))
+  let R1 := DyadicLieSpan.of_gen (CompressedGen.right (⟨1, by omega⟩ : Fin n))
+  let R2 := DyadicLieSpan.of_gen (CompressedGen.right (⟨2, by omega⟩ : Fin n))
+  have hM26 := DyadicLieSpan.comm R1 (DyadicLieSpan.comm R1
+    (DyadicLieSpan.comm L0 (DyadicLieSpan.comm R1 (DyadicLieSpan.comm R1 (DyadicLieSpan.comm L0 R2)))))
+  have hsub := DyadicLieSpan.add hM26 (DyadicLieSpan.smul (-10) (hconn (cubDefU2 n hn) (cubDefV6 n hn)))
+  have heq : matAdd (matComm (compressedR (cubicCochainMat n) ⟨1, by omega⟩)
+      (matComm (compressedR (cubicCochainMat n) ⟨1, by omega⟩)
+        (matComm (compressedL (cubicCochainMat n) ⟨0, by omega⟩)
+          (matComm (compressedR (cubicCochainMat n) ⟨1, by omega⟩)
+            (matComm (compressedR (cubicCochainMat n) ⟨1, by omega⟩)
+              (matComm (compressedL (cubicCochainMat n) ⟨0, by omega⟩)
+                (compressedR (cubicCochainMat n) ⟨2, by omega⟩)))))))
+      (matSmul (-10) (elemSkew (cubDefU2 n hn) (cubDefV6 n hn))) = cubSym26Mat n hn := by
+    funext i j; dsimp only [cubSym26Mat, matAdd, matSub, matSmul]; omega
+  rwa [heq] at hsub
+
+theorem cub_cascade_of_skew_reach (n : Nat) (hn : 4 ≤ n)
+    (hconn : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (cubicCochainMat n)) u v) :
+    HasFullRankJumpCascade (CompressedGen (cubicCochainMat n)) := by
+  have hc := DyadicLieSpan.comm (cubSym26Mat_in_span n hn hconn) (hconn (cubDefU2 n hn) (cubDefV6 n hn))
+  rw [isolated_defect_comm_eq_diag (cubSym26Mat n hn) (cubDefU2 n hn) (cubDefV6 n hn)
+    (cubDefU2_ne_V6 n hn) 2 (cubSym26Mat_iso n hn)] at hc
+  have hpos : matSmul (-1) (matSmul (-2 * 2) (elemDiag (cubDefU2 n hn) (cubDefV6 n hn))) =
+      matSmul 2 (matSmul 2 (elemDiag (cubDefU2 n hn) (cubDefV6 n hn))) := by
+    funext i j; dsimp only [matSmul]; omega
+  have hc2 := DyadicLieSpan.smul (-1) hc
+  rw [hpos] at hc2
+  have hH₀ := DyadicLieSpan.div2 (DyadicLieSpan.div2 hc2)
+  have hsym2 := DyadicLieSpan.comm hH₀ (hconn (cubDefU2 n hn) (cubDefV6 n hn))
+  rw [matComm_elemDiag_elemSkew_self2 (cubDefU2 n hn) (cubDefV6 n hn) (cubDefU2_ne_V6 n hn)] at hsym2
+  obtain ⟨hE, hH⟩ := cartan_full_expansion hconn (cubDefU2 n hn) (cubDefV6 n hn)
+    (cubDefU2_ne_V6 n hn) (DyadicLieSpan.div2 hsym2)
+  have hchev : HasFullChevalleySpan (CompressedGen (cubicCochainMat n)) :=
+    ⟨hE, hH, fun _ hX => trace_zero_of_compressed_span (cubicCochainMat n) hX⟩
+  exact ⟨hchev, unitary_cascade_of_chevalley hchev⟩
+
+#print axioms cubSym26Mat_iso
+#print axioms cub_cascade_of_skew_reach
+
+-- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B12 END] ===
