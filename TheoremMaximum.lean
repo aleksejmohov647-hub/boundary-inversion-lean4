@@ -3644,11 +3644,11 @@ private theorem cub_double_comm_elemDiag_eqLow_axis0 (n : Nat) (hn : 4 ≤ n) :
       elemSkew elow ulow := by
   intro a0 elow ulow w
   have hel_ne_ul : elow ≠ ulow := by
-    intro h; have := congrArg Fin.val h; have := cub_sixteen_le_two_pow hn; dsimp only [elow, ulow, eqLowIdx, embedLower] at *; omega
+    intro h; have hv := congrArg Fin.val h; have := cub_sixteen_le_two_pow hn; dsimp only [elow, ulow, eqLowIdx, embedLower] at hv; omega
   have hel_ne_w : elow ≠ w := by
-    intro h; have := congrArg Fin.val h; have := cub_sixteen_le_two_pow hn; dsimp only [elow, w, eqLowIdx, embedLower] at *; omega
+    intro h; have hv := congrArg Fin.val h; have := cub_sixteen_le_two_pow hn; dsimp only [elow, w, eqLowIdx, embedLower] at hv; omega
   have hul_ne_w : ulow ≠ w := by
-    intro h; have := congrArg Fin.val h; have := cub_sixteen_le_two_pow hn; dsimp only [ulow, w, embedLower] at *; omega
+    intro h; have hv := congrArg Fin.val h; have := cub_sixteen_le_two_pow hn; dsimp only [ulow, w, embedLower] at hv; omega
   obtain ⟨hrow_el, hcol_el⟩ := cub_eqLow_axis0_entries n hn
   obtain ⟨hw_row, hw_col⟩ := cub_compressedL_axis0_w0_zero n hn
   obtain ⟨hul_row, hul_col⟩ := cub_compressedL_axis0_ulow_off_eq n hn
@@ -3684,7 +3684,7 @@ private theorem cub_build_eq_low_bridge_succ (n : Nat) (hn : 4 ≤ n)
   intro ztop
   let w : WorkIdx n := ⟨0, by have := cub_sixteen_le_two_pow hn; dsimp only [workDim]; omega⟩
   have hne : ztop ≠ w := by
-    intro h; have := congrArg Fin.val h; have := cub_sixteen_le_two_pow hn; dsimp only [ztop, w] at *; omega
+    intro h; have hv := congrArg Fin.val h; have := cub_sixteen_le_two_pow hn; dsimp only [ztop, w] at hv; omega
   have hH := cub_lower_elemDiag_of_hlow n hn hlow ztop w hne
   let a0 : Fin (n + 1) := ⟨0, by omega⟩
   have hc1 := DyadicLieSpan.comm hH (DyadicLieSpan.of_gen (CompressedGen.left a0))
