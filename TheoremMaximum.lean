@@ -3134,7 +3134,7 @@ private theorem cubSym26Mat_iso (n : Nat) (hn : 4 ≤ n) (a b : WorkIdx n)
           ite_eq_right (by dsimp only [cubDefU2, cubDefV6]; omega)]; rfl
 
 -- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B11 END] ===
--- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B12 START] ===
+ -- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B12 START] ===
 
 private theorem cubSym26Mat_in_span (n : Nat) (hn : 4 ≤ n)
     (hconn : ∀ u v : WorkIdx n, DyadicSkewReach (CompressedGen (cubicCochainMat n)) u v) :
@@ -3182,23 +3182,23 @@ private theorem cubSym26Mat_comm_skew (n : Nat) (hn : 4 ≤ n) :
   have huv : u ≠ v := cubDefU2_ne_V6 n hn
   have h1 : matMul (cubSym26Mat n hn) (elemSkew u v) =
       matMul (matSmul 2 (elemSym u v)) (elemSkew u v) := by
-    funext i j; dsimp only [matMul]; congr 1; funext k
+    funext i j; dsimp only [matMul]; congr 1; funext acc k
     by_cases hk : k = u ∨ k = v
     · have hiso := cubSym26Mat_iso n hn i k (Or.inr (Or.inr hk))
       dsimp only [u, v] at hiso ⊢; rw [hiso]
     · have hsk : elemSkew u v k j = 0 := by
-        dsimp only [elemSkew, matSub, elemE]; push_neg at hk
-        rw [ite_eq_right (fun h => hk.1 h.1), ite_eq_right (fun h => hk.2 h.1)]; rfl
+        dsimp only [elemSkew, matSub, elemE]
+        rw [ite_eq_right (fun h => hk (Or.inl h.1)), ite_eq_right (fun h => hk (Or.inr h.1))]; rfl
       rw [hsk, Int.mul_zero, Int.mul_zero]
   have h2 : matMul (elemSkew u v) (cubSym26Mat n hn) =
       matMul (elemSkew u v) (matSmul 2 (elemSym u v)) := by
-    funext i j; dsimp only [matMul]; congr 1; funext k
+    funext i j; dsimp only [matMul]; congr 1; funext acc k
     by_cases hk : k = u ∨ k = v
     · have hiso := cubSym26Mat_iso n hn k j hk
       dsimp only [u, v] at hiso ⊢; rw [hiso]
     · have hsk : elemSkew u v i k = 0 := by
-        dsimp only [elemSkew, matSub, elemE]; push_neg at hk
-        rw [ite_eq_right (fun h => hk.1 h.2), ite_eq_right (fun h => hk.2 h.2)]; rfl
+        dsimp only [elemSkew, matSub, elemE]
+        rw [ite_eq_right (fun h => hk (Or.inl h.2)), ite_eq_right (fun h => hk (Or.inr h.2))]; rfl
       rw [hsk, Int.zero_mul, Int.zero_mul]
   change matSub (matMul (cubSym26Mat n hn) (elemSkew u v))
     (matMul (elemSkew u v) (cubSym26Mat n hn)) = matSmul (-2) (matSmul 2 (elemDiag u v))
@@ -3240,4 +3240,4 @@ theorem cub_cascade_of_skew_reach (n : Nat) (hn : 4 ≤ n)
 #print axioms cub_cascade_of_skew_reach
 
 -- === [THEOREM-MAXIMUM BLOCK 15-CUBIC-INDUCTION-B12 END] ===
-
+ 
